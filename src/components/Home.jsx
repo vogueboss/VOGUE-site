@@ -8,8 +8,8 @@ const BIO = [
 
 const STATS = [
   { value: "2020", label: "первые биты" },
-  { value: "[N]", label: "студийных альбомов" },
-  { value: "[N]", label: "синглов" },
+  { value: "7", label: "альбомов" },
+  { value: "41", label: "синглов" },
 ];
 
 export default function Home() {
@@ -60,9 +60,6 @@ export default function Home() {
             <span>VOGUE</span>
           </div>
         )}
-        <div className="cover-wordmark" aria-hidden="true">
-          VOGUE
-        </div>
       </div>
     </section>
   );
