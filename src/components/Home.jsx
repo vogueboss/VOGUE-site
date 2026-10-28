@@ -2,9 +2,14 @@ import { getCovers } from "../data/catalog.js";
 import TelegramIcon from "./TelegramIcon.jsx";
 
 const BIO = [
-  "музыкант из Москвы, работающий на стыке хип-хопа и музыкальных экспериментов.",
-  "Творческий путь начался в 2020 году с создания битов, постепенно переросшего в самостоятельное вокальное и музыкальное дело.",
-  "Хип-хоп остаётся основой творчества, но не ограничивает его рамками одного направления. Каждый релиз — от импровизационного сета до полноценной работы — отражает желание экспериментировать, искать новые формы и не останавливаться на достигнутом.",
+  "Творческий путь начался в 2020 году с создания битов, постепенно переросшего в самостоятельное вокальное и музыкальное творчество.",
+  "Хип-хоп остаётся основой творчества, но не ограничивает его рамками одного направления. Каждый релиз — от студийных альбомов до синглов — отражает поиски нового звучания и формы.",
+];
+
+const STATS = [
+  { value: "2020", label: "первые биты" },
+  { value: "7", label: "альбомов" },
+  { value: "41", label: "синглов" },
 ];
 
 export default function Home() {
@@ -12,20 +17,21 @@ export default function Home() {
 
   return (
     <section className="home">
-      {covers.portrait ? (
-        <figure className="home-photo">
-          <img src={covers.portrait} alt="Портрет VOGUE" />
-        </figure>
-      ) : (
-        <p className="empty-note">Портрет av не найден в проекте.</p>
-      )}
       <div className="home-copy">
-        <h1>VOGUE –</h1>
+        <h1>
+          Музыкант из Москвы.
+          <br />
+          Хип-хоп и музыкальные
+          <br />
+          эксперименты.
+        </h1>
+
         <div className="bio">
           {BIO.map((paragraph) => (
             <p key={paragraph}>{paragraph}</p>
           ))}
         </div>
+
         <a
           className="telegram-link"
           href="https://t.me/voguebosss"
@@ -33,11 +39,27 @@ export default function Home() {
           rel="noopener noreferrer"
         >
           <TelegramIcon className="telegram-icon" />
-          <span>TELEGRAM</span>
-          <span className="telegram-arrow" aria-hidden="true">
-            ↗
-          </span>
+          <span>Канал в Telegram</span>
         </a>
+
+        <div className="home-stats" aria-label="Статистика артиста">
+          {STATS.map((stat) => (
+            <div key={stat.label} className="stat-item">
+              <span className="stat-value">{stat.value}</span>
+              <span className="stat-label">{stat.label}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div className="home-art">
+        {covers.portrait ? (
+          <img src={covers.portrait} alt="VOGUE" className="home-cover" />
+        ) : (
+          <div className="home-cover placeholder-cover" aria-label="Обложка VOGUE">
+            <span>VOGUE</span>
+          </div>
+        )}
       </div>
     </section>
   );
