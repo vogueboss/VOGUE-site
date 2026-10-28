@@ -24,6 +24,7 @@ body,
 #root {
   margin: 0;
   min-height: 100%;
+  height: 100%;
 }
 
 body {
@@ -78,6 +79,11 @@ input:focus-visible {
   min-height: 100vh;
   background: var(--bg);
   max-width: 100%;
+}
+
+.app-shell.page-home {
+  height: 100vh;
+  overflow: hidden;
 }
 
 .site-header {
@@ -163,16 +169,23 @@ main {
   margin: 0 auto;
 }
 
+.app-shell.page-home main {
+  height: calc(100vh - 72px);
+  overflow: hidden;
+  padding-bottom: 0;
+}
+
 .home {
   display: grid;
   grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
   align-items: stretch;
   min-height: calc(100vh - 72px);
   width: 100%;
+  height: 100%;
 }
 
 .home-copy {
-  padding: clamp(2rem, 4vw, 4rem) clamp(1.25rem, 3vw, 3.5rem) 2rem;
+  padding: clamp(1.5rem, 3vw, 3.4rem) clamp(1.25rem, 3vw, 3.5rem) 0.5rem;
   display: flex;
   flex-direction: column;
   justify-content: flex-start;
@@ -180,7 +193,7 @@ main {
 }
 
 .home-copy h1 {
-  margin: 0 0 1.7rem;
+  margin: 0 0 1.2rem;
   max-width: 16em;
   color: var(--ink);
   font-family: var(--display);
@@ -236,8 +249,8 @@ main {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 0;
   max-width: 42rem;
-  margin-top: auto;
-  padding-top: 1rem;
+  margin-top: 1.3rem;
+  padding-top: 0.8rem;
   border-top: 1px solid var(--line-soft);
   width: 100%;
 }
@@ -246,9 +259,9 @@ main {
   display: flex;
   flex-direction: column;
   gap: 0.6rem;
-  min-height: 86px;
-  padding-top: 16px;
-  border-top: 1px solid var(--line-soft);
+  min-height: 76px;
+  padding-top: 0;
+  border-top: none;
   min-width: 0;
 }
 
@@ -280,6 +293,7 @@ main {
   background: #cfcfcf;
   overflow: hidden;
   width: 100%;
+  height: 100%;
 }
 
 .home-cover {
@@ -382,6 +396,11 @@ main {
   color: var(--ink);
 }
 
+.player-bar-play,
+.player-main-play {
+  color: #000;
+}
+
 .player-bar-play {
   width: 56px !important;
   height: 56px !important;
@@ -421,8 +440,13 @@ main {
   height: 0;
   border-top: 7px solid transparent;
   border-bottom: 7px solid transparent;
-  border-left: 11px solid currentColor;
+  border-left: 11px solid #000;
   margin-left: 3px;
+}
+
+.player-bar-play .icon-play,
+.player-main-play .icon-play {
+  border-left-color: #000;
 }
 
 .icon-pause {
@@ -643,19 +667,29 @@ input[type="range"]::-moz-range-thumb {
     padding: 0 0.45rem;
   }
 
+  .app-shell.page-home {
+    height: 100vh;
+  }
+
+  .app-shell.page-home main {
+    height: calc(100vh - 72px);
+  }
+
   .home {
     grid-template-columns: 1fr;
     min-height: auto;
+    height: 100%;
   }
 
   .home-copy {
-    padding: 32px 24px 24px;
+    padding: 32px 24px 0.5rem;
     order: 1;
   }
 
   .home-art {
     min-height: 420px;
     order: 0;
+    height: 100%;
   }
 
   .home-cover,
@@ -666,7 +700,7 @@ input[type="range"]::-moz-range-thumb {
   .home-stats {
     grid-template-columns: 1fr;
     gap: 0.5rem;
-    margin-top: 2rem;
+    margin-top: 1rem;
   }
 
   .stat-item + .stat-item {
