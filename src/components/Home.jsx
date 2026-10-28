@@ -14,7 +14,7 @@ const STATS = [
 
 export default function Home() {
   const covers = getCovers();
-  const heroImage = covers.artwork ?? covers.portrait ?? null;
+  const heroImage = covers.portrait || "/covers/av.jpg";
 
   return (
     <section className="home">
