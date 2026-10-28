@@ -17,19 +17,6 @@ export default function Header({ route }) {
       </div>
 
       <nav className="site-nav" aria-label="Навигация по разделам">
-        <a
-          href="#/"
-          className={route.type === "home" ? "is-active" : ""}
-          onClick={(event) => {
-            event.preventDefault();
-            navigate("/");
-          }}
-        >
-          Об артисте
-        </a>
-
-        <span className="site-nav-divider" aria-hidden="true" />
-
         {YEARS.map((year) => {
           const active = route.type === "year" && route.year === year;
           return (
