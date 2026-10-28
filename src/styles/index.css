@@ -453,8 +453,15 @@ main {
   display: block;
   width: 12px;
   height: 14px;
-  border-left: 3px solid currentColor;
-  border-right: 3px solid currentColor;
+  border-left: 3px solid #000;
+  border-right: 3px solid #000;
+  box-sizing: border-box;
+}
+
+.player-bar-play .icon-pause,
+.player-main-play .icon-pause {
+  border-left-color: #000;
+  border-right-color: #000;
 }
 
 .player-bar-seek-inline {
