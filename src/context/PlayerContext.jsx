@@ -1,0 +1,194 @@
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
+import { flattenQueue, getCatalog } from "../data/catalog.js";
+import { encodeMediaPath } from "../utils/media.js";
+
+const PlayerContext = createContext(null);
+
+export function PlayerProvider({ children }) {
+  const catalog = getCatalog();
+  const queue = useMemo(() => flattenQueue(catalog), [catalog]);
+  const audioRef = useRef(null);
+  const indexRef = useRef(-1);
+  const playAtRef = useRef(null);
+  const [currentIndex, setCurrentIndex] = useState(-1);
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [currentTime, setCurrentTime] = useState(0);
+  const [duration, setDuration] = useState(0);
+  const [volume, setVolumeState] = useState(0.9);
+  const [expanded, setExpanded] = useState(false);
+  const [error, setError] = useState(null);
+
+  useEffect(() => {
+    const audio = new Audio();
+    audio.preload = "none";
+    audio.volume = 0.9;
+    audioRef.current = audio;
+
+    const onTime = () => setCurrentTime(audio.currentTime || 0);
+    const onDuration = () => setDuration(Number.isFinite(audio.duration) ? audio.duration : 0);
+    const onPlay = () => setIsPlaying(true);
+    const onPause = () => setIsPlaying(false);
+    const onEnded = () => {
+      const next = indexRef.current + 1;
+      if (next < queue.length) {
+        playAtRef.current?.(next);
+      } else {
+        setIsPlaying(false);
+      }
+    };
+    const onError = () => {
+      setError("Не удалось загрузить аудиофайл.");
+      setIsPlaying(false);
+    };
+
+    audio.addEventListener("timeupdate", onTime);
+    audio.addEventListener("durationchange", onDuration);
+    audio.addEventListener("loadedmetadata", onDuration);
+    audio.addEventListener("play", onPlay);
+    audio.addEventListener("pause", onPause);
+    audio.addEventListener("ended", onEnded);
+    audio.addEventListener("error", onError);
+
+    return () => {
+      audio.pause();
+      audio.removeAttribute("src");
+      audio.load();
+      audio.removeEventListener("timeupdate", onTime);
+      audio.removeEventListener("durationchange", onDuration);
+      audio.removeEventListener("loadedmetadata", onDuration);
+      audio.removeEventListener("play", onPlay);
+      audio.removeEventListener("pause", onPause);
+      audio.removeEventListener("ended", onEnded);
+      audio.removeEventListener("error", onError);
+    };
+  }, []);
+
+  const playAt = useCallback(
+    (index) => {
+      const audio = audioRef.current;
+      const track = queue[index];
+      if (!audio || !track) return;
+
+      indexRef.current = index;
+      setCurrentIndex(index);
+      setError(null);
+      setCurrentTime(0);
+
+      const nextSrc = encodeMediaPath(track.src);
+      const absolute = new URL(nextSrc, window.location.origin).href;
+      if (audio.src !== absolute) {
+        audio.src = nextSrc;
+      }
+      const playPromise = audio.play();
+      if (playPromise) {
+        playPromise.catch(() => {
+          setError("Воспроизведение заблокировано браузером. Нажмите Play ещё раз.");
+        });
+      }
+    },
+    [queue],
+  );
+
+  useEffect(() => {
+    playAtRef.current = playAt;
+  }, [playAt]);
+
+  const playTrack = useCallback(
+    (id) => {
+      const index = queue.findIndex((track) => track.id === id);
+      if (index === -1) {
+        setError("Трек не найден в каталоге.");
+        return;
+      }
+      if (index === indexRef.current && audioRef.current) {
+        if (audioRef.current.paused) {
+          audioRef.current.play().catch(() => {});
+        } else {
+          audioRef.current.pause();
+        }
+        return;
+      }
+      playAt(index);
+    },
+    [playAt, queue],
+  );
+
+  const toggle = useCallback(() => {
+    const audio = audioRef.current;
+    if (!audio) return;
+    if (indexRef.current < 0) {
+      if (queue[0]) playAt(0);
+      return;
+    }
+    if (audio.paused) {
+      audio.play().catch(() => {});
+    } else {
+      audio.pause();
+    }
+  }, [playAt, queue]);
+
+  const next = useCallback(() => {
+    const upcoming = indexRef.current + 1;
+    if (upcoming < queue.length) playAt(upcoming);
+  }, [playAt, queue]);
+
+  const prev = useCallback(() => {
+    const audio = audioRef.current;
+    if (audio && audio.currentTime > 3) {
+      audio.currentTime = 0;
+      return;
+    }
+    const previous = indexRef.current - 1;
+    if (previous >= 0) playAt(previous);
+  }, [playAt]);
+
+  const seek = useCallback((time) => {
+    const audio = audioRef.current;
+    if (!audio || !Number.isFinite(time)) return;
+    audio.currentTime = Math.min(Math.max(time, 0), audio.duration || time);
+    setCurrentTime(audio.currentTime);
+  }, []);
+
+  const setVolume = useCallback((value) => {
+    const nextVolume = Math.min(Math.max(value, 0), 1);
+    setVolumeState(nextVolume);
+    if (audioRef.current) audioRef.current.volume = nextVolume;
+  }, []);
+
+  const currentTrack = currentIndex >= 0 ? queue[currentIndex] : null;
+  const hasNext = currentIndex >= 0 && currentIndex < queue.length - 1;
+  const hasPrev = currentIndex > 0 || (currentTrack && currentTime > 0);
+
+  const value = {
+    queue,
+    covers: catalog.covers,
+    currentTrack,
+    currentIndex,
+    isPlaying,
+    currentTime,
+    duration,
+    volume,
+    expanded,
+    error,
+    hasNext,
+    hasPrev,
+    playTrack,
+    toggle,
+    next,
+    prev,
+    seek,
+    setVolume,
+    openExpanded: () => setExpanded(true),
+    closeExpanded: () => setExpanded(false),
+  };
+
+  return <PlayerContext.Provider value={value}>{children}</PlayerContext.Provider>;
+}
+
+export function usePlayer() {
+  const value = useContext(PlayerContext);
+  if (!value) {
+    throw new Error("usePlayer должен вызываться внутри PlayerProvider");
+  }
+  return value;
+}

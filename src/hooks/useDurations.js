@@ -1,0 +1,95 @@
+import { useEffect, useSyncExternalStore } from "react";
+import { encodeMediaPath } from "../utils/media.js";
+
+const durations = new Map();
+const listeners = new Set();
+const queued = [];
+const queuedSet = new Set();
+let version = 0;
+let busy = false;
+let probe = null;
+
+function emit() {
+  version += 1;
+  listeners.forEach((listener) => listener());
+}
+
+function finishCurrent() {
+  if (probe) {
+    probe.removeAttribute("src");
+    probe.load();
+  }
+  busy = false;
+  pump();
+}
+
+function pump() {
+  if (busy) return;
+
+  while (queued.length > 0) {
+    const src = queued.shift();
+    queuedSet.delete(src);
+    if (!durations.has(src)) {
+      loadDuration(src);
+      return;
+    }
+  }
+}
+
+function loadDuration(src) {
+  busy = true;
+  if (!probe) {
+    probe = new Audio();
+    probe.preload = "metadata";
+  }
+
+  const onMeta = () => {
+    durations.set(src, probe.duration);
+    cleanup();
+    emit();
+    finishCurrent();
+  };
+
+  const onError = () => {
+    durations.set(src, null);
+    cleanup();
+    emit();
+    finishCurrent();
+  };
+
+  const cleanup = () => {
+    probe.removeEventListener("loadedmetadata", onMeta);
+    probe.removeEventListener("error", onError);
+  };
+
+  probe.addEventListener("loadedmetadata", onMeta);
+  probe.addEventListener("error", onError);
+  probe.src = encodeMediaPath(src);
+}
+
+export function requestDuration(src) {
+  if (!src || durations.has(src) || queuedSet.has(src)) return;
+  queuedSet.add(src);
+  queued.push(src);
+  pump();
+}
+
+function subscribe(listener) {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
+}
+
+function getSnapshot() {
+  return version;
+}
+
+export function useDuration(src) {
+  useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
+
+  useEffect(() => {
+    requestDuration(src);
+  }, [src]);
+
+  if (!src || !durations.has(src)) return undefined;
+  return durations.get(src);
+}
