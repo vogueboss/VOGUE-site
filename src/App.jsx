@@ -7,10 +7,11 @@ import { useHashRoute } from "./hooks/useHashRoute.js";
 
 export default function App() {
   const route = useHashRoute();
+  const shellClass = route.type === "home" ? "app-shell page-home" : "app-shell";
 
   return (
     <PlayerProvider>
-      <div className="app-shell">
+      <div className={shellClass}>
         <Header route={route} />
         <main>
           {route.type === "home" ? <Home /> : <YearPage year={route.year} />}
