@@ -3,7 +3,7 @@ import TelegramIcon from "./TelegramIcon.jsx";
 
 const BIO = [
   "Творческий путь начался в 2020 году с создания битов, постепенно переросшего в самостоятельное вокальное и музыкальное творчество.",
-  "Хип-хоп остаётся основой творчества, но не ограничивает его рамками одного направления. Каждый релиз — от студийных альбомов до синглов — отражает поиски нового звучания и формы.",
+  "Хип-хоп остаётся основой творчества, но не ограничивает его рамками одного направления. Каждый релиз — от микстейпов до синглов — отражает желание пробовать новое и строить собственный звук.",
 ];
 
 const STATS = [
@@ -14,6 +14,7 @@ const STATS = [
 
 export default function Home() {
   const covers = getCovers();
+  const heroImage = covers.artwork ?? covers.portrait ?? null;
 
   return (
     <section className="home">
@@ -53,8 +54,8 @@ export default function Home() {
       </div>
 
       <div className="home-art">
-        {covers.portrait ? (
-          <img src={covers.portrait} alt="VOGUE" className="home-cover" />
+        {heroImage ? (
+          <img src={heroImage} alt="VOGUE" className="home-cover" />
         ) : (
           <div className="home-cover placeholder-cover" aria-label="Обложка VOGUE">
             <span>VOGUE</span>

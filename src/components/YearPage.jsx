@@ -34,20 +34,20 @@ export default function YearPage({ year }) {
       {singles.length > 0 ? (
         <div className="release-section singles-section">
           <h2>SINGLES</h2>
-          <div className="singles-block">
-            {covers.artwork ? (
-              <figure className="singles-cover">
-                <img src={covers.artwork} alt="VOGUE" />
-              </figure>
-            ) : null}
-            <ol className="singles-list">
-              {singles.map((track, index) => (
-                <li key={track.id}>
+          <ol className="singles-list">
+            {singles.map((track, index) => (
+              <li key={track.id} className="single-list-item">
+                {covers.artwork ? (
+                  <figure className="single-track-cover">
+                    <img src={covers.artwork} alt="" />
+                  </figure>
+                ) : null}
+                <div className="single-track-row">
                   <TrackRow track={track} index={index + 1} compact />
-                </li>
-              ))}
-            </ol>
-          </div>
+                </div>
+              </li>
+            ))}
+          </ol>
         </div>
       ) : null}
 
