@@ -487,8 +487,10 @@ main {
 .player-bar-center {
   justify-self: center;
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 1.6rem;
+  gap: 0.8rem;
+  min-width: min(28rem, 50vw);
 }
 
 .player-bar-controls {
@@ -511,13 +513,15 @@ main {
   justify-self: end;
   display: flex;
   align-items: center;
-  min-width: 200px;
+  min-width: 180px;
+  width: min(180px, 22vw);
 }
 
 .player-bar-seek-inline {
   display: flex;
   align-items: center;
-  min-width: clamp(220px, 28vw, 380px);
+  width: min(420px, 40vw);
+  min-width: clamp(220px, 26vw, 380px);
 }
 
 .player-thumb {
@@ -615,13 +619,16 @@ main {
 
 .player-modal {
   position: relative;
-  width: min(520px, calc(100vw - 2rem));
+  width: min(560px, calc(100vw - 2rem));
   max-height: calc(100vh - 2rem);
   overflow: auto;
   background: var(--bg-raised);
   border: 1px solid var(--line);
-  padding: 1.5rem 1.5rem 1.75rem;
+  padding: 1.75rem 1.5rem 1.75rem;
   z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
 }
 
 .player-close {
@@ -634,7 +641,7 @@ main {
 }
 
 .player-cover {
-  width: min(280px, 70%);
+  width: min(440px, 72vw);
   margin: 1.2rem auto 1.4rem;
   aspect-ratio: 3 / 4;
   object-fit: cover;
@@ -644,7 +651,7 @@ main {
 .player-modal-title {
   margin: 0;
   font-family: var(--display);
-  font-size: 1.9rem;
+  font-size: clamp(1.7rem, 5vw, 2.6rem);
   font-weight: 500;
   letter-spacing: 0.08em;
   text-align: center;
@@ -662,16 +669,19 @@ main {
   align-items: center;
   gap: 1rem;
   margin-bottom: 0.8rem;
+  width: 100%;
 }
 
 .player-expanded-seek {
   justify-self: start;
   min-width: 160px;
+  width: min(180px, 28vw);
 }
 
 .player-expanded-volume {
   justify-self: end;
   min-width: 160px;
+  width: min(180px, 28vw);
 }
 
 .player-controls {
@@ -699,6 +709,7 @@ main {
   font-variant-numeric: tabular-nums;
   font-size: 0.78rem;
   color: var(--muted);
+  width: 100%;
 }
 
 .volume-row {
@@ -804,3 +815,4 @@ input[type="range"]::-moz-range-thumb {
     transform: translateX(-50%) scaleX(1.08);
   }
 }
+
