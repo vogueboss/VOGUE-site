@@ -91,20 +91,8 @@ export default function Player() {
             {displayArtist ? <span className="player-bar-artist">{displayArtist}</span> : null}
           </span>
         </button>
+
         <div className="player-bar-center">
-          <div className="player-bar-seek-inline">
-            <input
-              className="player-bar-seek"
-              type="range"
-              min="0"
-              max={duration || 0}
-              step="0.1"
-              value={Math.min(currentTime, duration || 0)}
-              onChange={onSeek}
-              disabled={!currentTrack || !duration}
-              aria-label="Перемотка"
-            />
-          </div>
           <div className="player-bar-controls">
             <button type="button" onClick={prev} disabled={!hasPrev} aria-label="Предыдущий трек">
               <span className="icon-prev" aria-hidden="true" />
@@ -122,7 +110,22 @@ export default function Player() {
               <span className="icon-next" aria-hidden="true" />
             </button>
           </div>
+
+          <div className="player-bar-seek-inline">
+            <input
+              className="player-bar-seek"
+              type="range"
+              min="0"
+              max={duration || 0}
+              step="0.1"
+              value={Math.min(currentTime, duration || 0)}
+              onChange={onSeek}
+              disabled={!currentTrack || !duration}
+              aria-label="Перемотка"
+            />
+          </div>
         </div>
+
         <div className="player-bar-volume">
           <input
             type="range"
@@ -134,6 +137,7 @@ export default function Player() {
             aria-label="Громкость"
           />
         </div>
+
         <div className="player-bar-progress" aria-hidden="true">
           <span style={{ transform: `scaleX(${progress})` }} />
         </div>
@@ -220,3 +224,4 @@ export default function Player() {
     </>
   );
 }
+
