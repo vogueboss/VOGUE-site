@@ -112,6 +112,7 @@ export default function Player() {
           </div>
 
           <div className="player-bar-seek-inline">
+            <span className="player-time player-time-current">{formatTime(currentTime)}</span>
             <input
               className="player-bar-seek"
               type="range"
@@ -123,6 +124,7 @@ export default function Player() {
               disabled={!currentTrack || !duration}
               aria-label="Перемотка"
             />
+            <span className="player-time player-time-total">{formatTime(duration || undefined)}</span>
           </div>
         </div>
 
@@ -174,16 +176,20 @@ export default function Player() {
             {displayArtist ? <p className="player-modal-artist">{displayArtist}</p> : null}
             <div className="player-expanded-row">
               <div className="player-expanded-seek">
-                <input
-                  type="range"
-                  min="0"
-                  max={duration || 0}
-                  step="0.1"
-                  value={Math.min(currentTime, duration || 0)}
-                  onChange={onSeek}
-                  disabled={!currentTrack || !duration}
-                  aria-label="Перемотка"
-                />
+                <div className="player-seek-group">
+                  <span className="player-time player-time-current">{formatTime(currentTime)}</span>
+                  <input
+                    type="range"
+                    min="0"
+                    max={duration || 0}
+                    step="0.1"
+                    value={Math.min(currentTime, duration || 0)}
+                    onChange={onSeek}
+                    disabled={!currentTrack || !duration}
+                    aria-label="Перемотка"
+                  />
+                  <span className="player-time player-time-total">{formatTime(duration || undefined)}</span>
+                </div>
               </div>
               <div className="player-controls">
                 <button type="button" onClick={prev} disabled={!hasPrev} aria-label="Предыдущий трек">
