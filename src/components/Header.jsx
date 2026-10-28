@@ -2,15 +2,16 @@ import { YEARS } from "../data/catalog.js";
 import { navigate } from "../hooks/useHashRoute.js";
 
 export default function Header({ route }) {
-  const navItems = ["Об артисте", ...YEARS.map(String)];
-
   return (
     <header className="site-header">
       <div className="site-brand" aria-label="VOGUE home">
-        <a href="#/" onClick={(event) => {
-          event.preventDefault();
-          navigate("/");
-        }}>
+        <a
+          href="#/"
+          onClick={(event) => {
+            event.preventDefault();
+            navigate("/");
+          }}
+        >
           VOGUE
         </a>
       </div>
