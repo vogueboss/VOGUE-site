@@ -293,7 +293,7 @@ main {
   display: flex;
   align-items: stretch;
   justify-content: flex-end;
-  background: #cfcfcf;
+  background: transparent;
   overflow: hidden;
   width: 100%;
   height: 100%;
@@ -305,7 +305,7 @@ main {
   min-height: clamp(26rem, 58vw, 48rem);
   object-fit: contain;
   object-position: center center;
-  background: #cfcfcf;
+  background: transparent;
   display: block;
 }
 
@@ -313,7 +313,7 @@ main {
   display: grid;
   place-items: center;
   width: 100%;
-  background: var(--panel);
+  background: transparent;
   color: rgba(0, 0, 0, 0.9);
   font-family: var(--display);
   font-size: clamp(8rem, 18vw, 24rem);
@@ -380,7 +380,7 @@ main {
   align-items: center;
   gap: 0.7rem;
   justify-self: center;
-  min-width: min(40rem, 44vw);
+  min-width: min(42rem, 48vw);
 }
 
 .player-bar-controls {
@@ -467,9 +467,21 @@ main {
 }
 
 .player-bar-seek-inline {
-  display: flex;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
-  width: min(460px, 52vw);
+  gap: 0.75rem;
+  width: min(500px, 52vw);
+}
+
+.player-time {
+  min-width: 2.7rem;
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  text-align: center;
 }
 
 .player-bar-seek {
@@ -599,7 +611,15 @@ main {
 
 .player-expanded-seek,
 .player-expanded-volume {
-  width: min(180px, 28vw);
+  width: min(220px, 28vw);
+}
+
+.player-seek-group {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.6rem;
+  width: 100%;
 }
 
 .player-expanded-seek {
@@ -709,7 +729,7 @@ input[type="range"]::-moz-range-thumb {
 
 .album-block {
   display: grid;
-  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
   gap: clamp(1.5rem, 3vw, 2.5rem);
   align-items: flex-start;
   padding-top: 1.5rem;
@@ -718,11 +738,11 @@ input[type="range"]::-moz-range-thumb {
 
 .album-cover {
   position: relative;
-  width: min(100%, 420px);
+  width: min(100%, 560px);
   max-width: 100%;
   border-radius: 0;
   overflow: hidden;
-  background: #1d1d1d;
+  background: transparent;
   aspect-ratio: 1.18 / 1;
   margin: 0 auto;
 }
@@ -876,7 +896,7 @@ input[type="range"]::-moz-range-thumb {
   width: 60px;
   aspect-ratio: 1 / 1;
   overflow: hidden;
-  background: #1d1d1d;
+  background: transparent;
   margin: 0;
   border-radius: 0;
 }
