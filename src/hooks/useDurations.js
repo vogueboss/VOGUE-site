@@ -36,6 +36,12 @@ function pump() {
   }
 }
 
+const PROBE_TIMEOUT_MS = 20000;
+
+function isValidDuration(value) {
+  return typeof value === "number" && Number.isFinite(value) && value > 0;
+}
+
 function loadDuration(src) {
   busy = true;
   if (!probe) {
@@ -43,27 +49,49 @@ function loadDuration(src) {
     probe.preload = "metadata";
   }
 
-  const onMeta = () => {
-    durations.set(src, probe.duration);
+  let settled = false;
+  let timeoutId = null;
+
+  const finish = (value) => {
+    if (settled) return;
+    settled = true;
+    if (timeoutId !== null) window.clearTimeout(timeoutId);
     cleanup();
+    // Отключаем проигрывание/загрузку, чтобы освободить соединение.
+    probe.pause();
+    probe.removeAttribute("src");
+    probe.load();
+    durations.set(src, value);
     emit();
     finishCurrent();
   };
 
-  const onError = () => {
-    durations.set(src, null);
-    cleanup();
-    emit();
-    finishCurrent();
+  const onMeta = () => {
+    // У некоторых MP3 duration приходит как NaN/Infinity на loadedmetadata —
+    // ждём durationchange, но не дольше таймаута.
+    if (isValidDuration(probe.duration)) {
+      finish(probe.duration);
+    }
   };
+
+  const onDurationChange = () => {
+    if (isValidDuration(probe.duration)) {
+      finish(probe.duration);
+    }
+  };
+
+  const onError = () => finish(null);
 
   const cleanup = () => {
     probe.removeEventListener("loadedmetadata", onMeta);
+    probe.removeEventListener("durationchange", onDurationChange);
     probe.removeEventListener("error", onError);
   };
 
   probe.addEventListener("loadedmetadata", onMeta);
+  probe.addEventListener("durationchange", onDurationChange);
   probe.addEventListener("error", onError);
+  timeoutId = window.setTimeout(() => finish(null), PROBE_TIMEOUT_MS);
   probe.src = encodeMediaPath(src);
 }
 
