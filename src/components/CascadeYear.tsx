@@ -6,7 +6,7 @@ export type Track = { title: string; artist: string | null; src?: string; id?: s
 export type Album = { title: string; cover?: string; tracks: Track[] };
 export type YearEntry = { year: number; albums: Album[]; singles: (Track & { cover?: string })[] };
 
-type PlayState = { current: string | null; toggle: (id: string, t: Track) => void };
+type PlayState = { current: string | null; isPlaying: boolean; toggle: (id: string, t: Track) => void };
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
@@ -50,12 +50,13 @@ function Eq() {
 
 function Row({ id, idx, t, play, thumb, fallback }: { id: string; idx: number; t: Track & { cover?: string }; play: PlayState; thumb?: string; fallback: string }) {
   const on = play.current === id;
+  const showPause = on && play.isPlaying;
   const duration = useDuration(t.src);
 
   return (
     <button type="button" onClick={() => play.toggle(id, t)} className={`vc-row ${on ? "is-on" : ""}`}>
-      <span className="vc-idx">{on ? <Eq /> : pad(idx)}</span>
-      <span className="vc-row-play" aria-hidden="true">{on ? <span className="vc-icon-pause" /> : <span className="vc-icon-play" />}</span>
+      <span className="vc-idx">{showPause ? <Eq /> : pad(idx)}</span>
+      <span className="vc-row-play" aria-hidden="true">{showPause ? <span className="vc-icon-pause" /> : <span className="vc-icon-play" />}</span>
       {thumb ? <SafeImage src={thumb} alt="" className="vc-thumb" fallback={fallback} /> : null}
       <span className="vc-meta">
         <span className="vc-title">{t.title}</span>
@@ -88,11 +89,13 @@ export function CascadeYear({
   fallbackCover,
   onPlay,
   activeId,
+  isPlaying = false,
 }: {
   entry: YearEntry;
   fallbackCover: string;
   onPlay?: (t: Track | null) => void;
   activeId?: string | null;
+  isPlaying?: boolean;
 }) {
   const [current, setCurrent] = useState<string | null>(activeId ?? null);
   const hasAlbums = entry.albums.length > 0;
@@ -103,6 +106,7 @@ export function CascadeYear({
 
   const play: PlayState = {
     current,
+    isPlaying,
     toggle: (id, t) => {
       const next = current === id ? null : id;
       setCurrent(next);
