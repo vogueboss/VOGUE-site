@@ -18,7 +18,7 @@
 
 .vc-section-heading {
   display: flex;
-  justify-content: center;
+  justify-content: flex-start;
   margin: 0 0 1.5rem;
 }
 
