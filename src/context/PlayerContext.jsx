@@ -10,6 +10,8 @@ export function PlayerProvider({ children }) {
   const audioRef = useRef(null);
   const indexRef = useRef(-1);
   const playAtRef = useRef(null);
+  const cancelPendingPlayRef = useRef(null);
+  const pendingResumeRef = useRef(false);
   const [currentIndex, setCurrentIndex] = useState(-1);
   const [isPlaying, setIsPlaying] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
@@ -20,7 +22,10 @@ export function PlayerProvider({ children }) {
 
   useEffect(() => {
     const audio = new Audio();
-    audio.preload = "none";
+    // preload=auto: метаданные (в т.ч. duration) начинают грузиться сразу,
+    // без этого при первом клике play() может бросить NotAllowedError/AbortError,
+    // а в панели плеера показывается 0:00 до начала загрузки.
+    audio.preload = "auto";
     audio.volume = 0.9;
     audioRef.current = audio;
 
@@ -50,6 +55,10 @@ export function PlayerProvider({ children }) {
     audio.addEventListener("error", onError);
 
     return () => {
+      if (cancelPendingPlayRef.current) {
+        cancelPendingPlayRef.current();
+        cancelPendingPlayRef.current = null;
+      }
       audio.pause();
       audio.removeAttribute("src");
       audio.load();
@@ -73,18 +82,66 @@ export function PlayerProvider({ children }) {
       setCurrentIndex(index);
       setError(null);
       setCurrentTime(0);
+      pendingResumeRef.current = false;
+      if (cancelPendingPlayRef.current) {
+        cancelPendingPlayRef.current();
+        cancelPendingPlayRef.current = null;
+      }
 
       const nextSrc = encodeMediaPath(track.src);
       const absolute = new URL(nextSrc, window.location.origin).href;
       if (audio.src !== absolute) {
         audio.src = nextSrc;
       }
-      const playPromise = audio.play();
-      if (playPromise) {
-        playPromise.catch(() => {
-          setError("Воспроизведение заблокировано браузером. Нажмите Play ещё раз.");
-        });
+
+      // Не запускаем play() до готовности метаданных: вызов на пустом буфере
+      // прерывается (AbortError) или блокируется политикой браузера и даёт
+      // ложное «Воспроизведение заблокировано браузером». Ждём loadeddata
+      // (короткий таймаут — на случай медленной сети), затем играем.
+      let cancelled = false;
+      const startPlayback = () => {
+        if (cancelled) return;
+        const promise = audio.play();
+        if (promise) {
+          promise.catch((err) => {
+            if (cancelled || err?.name === "AbortError") return;
+            if (err?.name === "NotAllowedError") {
+              // Браузер заблокировал автоплей. Запоминаем намерение:
+              // следующее нажатие Play (жест пользователя) продолжит трек
+              // с начала без повторной загрузки.
+              pendingResumeRef.current = true;
+              audio.currentTime = 0;
+              setError("Воспроизведение заблокировано браузером. Нажмите Play ещё раз.");
+            } else if (err?.name !== "NotSupportedError") {
+              // Ошибки загрузки/декодирования ловит обработчик события error.
+              setError("Не удалось запустить воспроизведение. Нажмите Play ещё раз.");
+            }
+          });
+        }
+      };
+
+      const onReady = () => {
+        audio.removeEventListener("loadeddata", onReady);
+        startPlayback();
+      };
+
+      if (audio.readyState >= 2) {
+        startPlayback();
+      } else {
+        audio.addEventListener("loadeddata", onReady);
+        window.setTimeout(() => {
+          audio.removeEventListener("loadeddata", onReady);
+          if (!cancelled && audio.paused) startPlayback();
+        }, 15000);
       }
+
+      // Отменяем предыдущую ожидающую запуска попытку, если трек сменился.
+      const prevCancel = cancelPendingPlayRef.current;
+      cancelPendingPlayRef.current = () => {
+        cancelled = true;
+        audio.removeEventListener("loadeddata", onReady);
+        if (prevCancel) prevCancel();
+      };
     },
     [queue],
   );
@@ -102,6 +159,10 @@ export function PlayerProvider({ children }) {
       }
       if (index === indexRef.current && audioRef.current) {
         if (audioRef.current.paused) {
+          // Если предыдущая попытка была заблокирована автоплеем, это нажатие
+          // — жест пользователя: просто возобновляем без смены src.
+          pendingResumeRef.current = false;
+          setError(null);
           audioRef.current.play().catch(() => {});
         } else {
           audioRef.current.pause();
@@ -121,6 +182,8 @@ export function PlayerProvider({ children }) {
       return;
     }
     if (audio.paused) {
+      pendingResumeRef.current = false;
+      setError(null);
       audio.play().catch(() => {});
     } else {
       audio.pause();
