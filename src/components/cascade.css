@@ -151,7 +151,7 @@
 }
 
 .vc-row.is-playing {
-  color: var(--vc-white);
+  color: var(--vc-blue);
 }
 
 .vc-row.is-playing .vc-title,
@@ -159,11 +159,11 @@
 .vc-row.is-playing .vc-idx,
 .vc-row.is-playing .vc-duration,
 .vc-row.is-playing .vc-row-play {
-  color: var(--vc-white);
+  color: var(--vc-blue);
 }
 
 .vc-row.is-selected.is-playing {
-  color: var(--vc-white);
+  color: var(--vc-blue);
 }
 
 .vc-row.is-selected.is-playing .vc-title,
@@ -173,7 +173,7 @@
 .vc-row.is-selected.is-playing .vc-row-play,
 .vc-row.is-selected.is-playing .vc-icon-play,
 .vc-row.is-selected.is-playing .vc-icon-pause {
-  color: var(--vc-white);
+  color: var(--vc-blue);
 }
 
 .vc-row.is-on {
@@ -271,7 +271,7 @@
 }
 
 .vc-row.is-selected.is-playing .vc-eq span {
-  background: var(--vc-white);
+  background: var(--vc-blue);
 }
 
 @keyframes vc-eq {
