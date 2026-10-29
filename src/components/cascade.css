@@ -1,0 +1,267 @@
+/* VOGUE — «Каскад» (наслоение обложек). Шрифты: Unbounded, Manrope, IBM Plex Mono */
+:root {
+  --vc-bg: #141414;
+  --vc-fg: #ece9e4;
+  --vc-muted: #9a958d;
+  --vc-border: #333;
+  --vc-fire: #f0a752;
+  --vc-ghost: rgba(236, 233, 228, 0.06);
+}
+
+.vc-root {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6rem;
+  overflow-x: hidden;
+}
+
+.vc-album {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: 2.5rem;
+  align-items: start;
+}
+
+.vc-cascade {
+  position: relative;
+  width: min(100%, 720px);
+  max-width: 100%;
+  aspect-ratio: 4 / 4.6;
+  overflow-x: hidden;
+}
+
+.vc-cascade-img {
+  position: absolute;
+  width: 54%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7);
+  transition: transform 0.5s ease-out;
+  background: #111;
+}
+
+.vc-cascade:hover .vc-cascade-img {
+  transform: translate(var(--vc-d), var(--vc-d));
+}
+
+.vc-kicker,
+.vc-count,
+.vc-artist,
+.vc-idx {
+  font-family: "IBM Plex Mono", monospace;
+  color: var(--vc-muted);
+}
+
+.vc-kicker {
+  font-size: 12px;
+  letter-spacing: 0.3em;
+}
+
+.vc-h {
+  margin-top: 0.75rem;
+  font-family: Unbounded, sans-serif;
+  font-weight: 600;
+  text-transform: uppercase;
+  font-size: clamp(2rem, 4vw, 4rem);
+  line-height: 1.15;
+}
+
+.vc-count {
+  margin-top: 0.75rem;
+  font-size: 12px;
+}
+
+.vc-list {
+  margin-top: 2rem;
+  border-top: 1px solid var(--vc-border);
+}
+
+.vc-singles-h {
+  font-family: Unbounded, sans-serif;
+  font-weight: 600;
+  font-size: clamp(1.8rem, 3vw, 3rem);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  margin-bottom: 2rem;
+}
+
+.vc-singles-wrap {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 2.5rem;
+  align-items: start;
+}
+
+.vc-singles-list {
+  border-top: 1px solid var(--vc-border);
+}
+
+.vc-row {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.625rem 0;
+  border: 0;
+  border-bottom: 1px solid var(--vc-border);
+  background: none;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  font-family: Manrope, sans-serif;
+  transition: background 0.2s ease;
+}
+
+.vc-row:hover {
+  background: var(--vc-ghost);
+}
+
+.vc-row.is-on {
+  color: var(--vc-fire);
+}
+
+.vc-row.is-on .vc-title {
+  text-shadow: 0 0 18px rgba(240, 167, 82, 0.55);
+}
+
+.vc-idx {
+  width: 1.75rem;
+  font-size: 12px;
+}
+
+.vc-thumb {
+  width: 2.25rem;
+  height: 2.25rem;
+  object-fit: cover;
+}
+
+.vc-meta {
+  flex: 1;
+  min-width: 0;
+}
+
+.vc-title,
+.vc-artist {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.vc-artist {
+  font-size: 11px;
+}
+
+.vc-icon {
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.vc-row:hover .vc-icon {
+  opacity: 1;
+}
+
+.vc-icon-play,
+.vc-icon-pause {
+  display: inline-block;
+  vertical-align: middle;
+}
+
+.vc-icon-play {
+  width: 0;
+  height: 0;
+  border-top: 6px solid transparent;
+  border-bottom: 6px solid transparent;
+  border-left: 10px solid currentColor;
+  margin-left: 2px;
+}
+
+.vc-icon-pause {
+  width: 12px;
+  height: 14px;
+  border-left: 3px solid currentColor;
+  border-right: 3px solid currentColor;
+  box-sizing: border-box;
+}
+
+.vc-eq {
+  display: inline-flex;
+  height: 12px;
+  align-items: flex-end;
+  gap: 2px;
+}
+
+.vc-eq span {
+  width: 2px;
+  height: 100%;
+  background: var(--vc-fire);
+  transform-origin: bottom;
+  animation: vc-eq 0.9s ease-in-out infinite;
+}
+
+@keyframes vc-eq {
+  0%,
+  100% {
+    transform: scaleY(0.3);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+.vc-rise {
+  animation: vc-rise 0.5s ease-out both;
+}
+
+@keyframes vc-rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (max-width: 900px) {
+  .vc-root {
+    gap: 4rem;
+  }
+
+  .vc-album,
+  .vc-singles-wrap {
+    grid-template-columns: 1fr;
+  }
+
+  .vc-singles-list {
+    margin-top: 0;
+  }
+}
+
+@media (max-width: 480px) {
+  .vc-root {
+    gap: 3.5rem;
+    overflow-x: hidden;
+  }
+
+  .vc-cascade {
+    width: min(100%, 380px);
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .vc-cascade-img {
+    width: 58%;
+    left: 0 !important;
+  }
+
+  .vc-row {
+    gap: 0.7rem;
+  }
+
+  .vc-title {
+    font-size: 0.92rem;
+  }
+}
