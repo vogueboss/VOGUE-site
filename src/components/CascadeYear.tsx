@@ -114,6 +114,12 @@ export function CascadeYear({
     },
   };
 
+  const singlesColumns = (() => {
+    if (entry.singles.length === 0) return [];
+    const splitIndex = Math.ceil(entry.singles.length / 2);
+    return [entry.singles.slice(0, splitIndex), entry.singles.slice(splitIndex)];
+  })();
+
   return (
     <div className="vc-root">
       {hasAlbums ? (
@@ -145,17 +151,22 @@ export function CascadeYear({
           <div className="vc-section-heading vc-section-heading--singles">
             <h2 className="vc-heading">SINGLES</h2>
           </div>
-          <div className="vc-singles-list">
-            {entry.singles.map((t, i) => (
-              <Row
-                key={`s-${i}`}
-                id={`s-${i}`}
-                idx={i + 1}
-                t={t}
-                play={play}
-                thumb={t.cover ?? fallbackCover}
-                fallback={fallbackCover}
-              />
+
+          <div className="vc-singles-grid">
+            {singlesColumns.map((column, columnIndex) => (
+              <div key={`single-col-${columnIndex}`} className="vc-singles-list">
+                {column.map((t, i) => (
+                  <Row
+                    key={`s-${columnIndex}-${i}`}
+                    id={`s-${columnIndex}-${i}`}
+                    idx={columnIndex * Math.ceil(entry.singles.length / 2) + i + 1}
+                    t={t}
+                    play={play}
+                    thumb={t.cover ?? fallbackCover}
+                    fallback={fallbackCover}
+                  />
+                ))}
+              </div>
             ))}
           </div>
         </section>
