@@ -37,7 +37,7 @@ export default function YearPage({ year }) {
   const actualEntry = useMemo(() => buildYearEntry(entry), [entry]);
   const covers = getCovers();
   const fallbackCover = covers.artwork || "/covers/av2.jpg";
-  const { currentTrack, playTrack, toggle } = usePlayer();
+  const { currentTrack, isPlaying, playTrack, toggle } = usePlayer();
   const currentIndex = YEARS.indexOf(year);
   const prevYear = currentIndex > 0 ? YEARS[currentIndex - 1] : null;
   const nextYear = currentIndex >= 0 && currentIndex < YEARS.length - 1 ? YEARS[currentIndex + 1] : null;
@@ -65,6 +65,7 @@ export default function YearPage({ year }) {
         fallbackCover={fallbackCover}
         onPlay={onPlay}
         activeId={currentTrack?.id ?? null}
+        isPlaying={isPlaying}
       />
 
       {(prevYear || nextYear) ? (
