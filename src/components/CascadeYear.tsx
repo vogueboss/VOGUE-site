@@ -1,0 +1,145 @@
+import { useEffect, useState } from "react";
+
+export type Track = { title: string; artist: string | null; src?: string };
+export type Album = { title: string; cover?: string; tracks: Track[] };
+export type YearEntry = { year: number; albums: Album[]; singles: (Track & { cover?: string })[] };
+
+type PlayState = { current: string | null; toggle: (id: string, t: Track) => void };
+
+const pad = (n: number) => String(n).padStart(2, "0");
+
+function SafeImage({
+  src,
+  alt,
+  className,
+  style,
+  fallback,
+}: {
+  src?: string;
+  alt: string;
+  className?: string;
+  style?: Record<string, string | number>;
+  fallback: string;
+}) {
+  const [imageSrc, setImageSrc] = useState(src || fallback);
+
+  useEffect(() => {
+    setImageSrc(src || fallback);
+  }, [src, fallback]);
+
+  return (
+    <img
+      src={imageSrc}
+      alt={alt}
+      className={className}
+      style={style}
+      onError={() => setImageSrc(fallback)}
+    />
+  );
+}
+
+function Eq() {
+  return (
+    <span className="vc-eq" aria-hidden>
+      {[0, 0.2, 0.4].map((d) => <span key={d} style={{ animationDelay: `${d}s` }} />)}
+    </span>
+  );
+}
+
+function Row({ id, idx, t, play, thumb, fallback }: { id: string; idx: number; t: Track & { cover?: string }; play: PlayState; thumb?: string; fallback: string }) {
+  const on = play.current === id;
+  return (
+    <button type="button" onClick={() => play.toggle(id, t)} className={`vc-row ${on ? "is-on" : ""}`}>
+      <span className="vc-idx">{on ? <Eq /> : pad(idx)}</span>
+      {thumb ? <SafeImage src={thumb} alt="" className="vc-thumb" fallback={fallback} /> : null}
+      <span className="vc-meta">
+        <span className="vc-title">{t.title}</span>
+        {t.artist ? <span className="vc-artist">{t.artist}</span> : null}
+      </span>
+      <span className="vc-icon">{on ? <span className="vc-icon-pause" aria-hidden="true" /> : <span className="vc-icon-play" aria-hidden="true" />}</span>
+    </button>
+  );
+}
+
+function CascadeCover({ src, alt, fallback }: { src: string; alt: string; fallback: string }) {
+  return (
+    <div className="vc-cascade">
+      {[2, 1, 0].map((i) => (
+        <SafeImage
+          key={i}
+          src={src}
+          alt={i === 0 ? alt : ""}
+          className="vc-cascade-img"
+          fallback={fallback}
+          style={{ left: `${i * 23}%`, top: `${i * 14}%`, zIndex: 3 - i, ["--vc-d" as string]: `${i * 14}px` }}
+        />
+      ))}
+    </div>
+  );
+}
+
+export function CascadeYear({
+  entry,
+  fallbackCover,
+  onPlay,
+  activeId,
+}: {
+  entry: YearEntry;
+  fallbackCover: string;
+  onPlay?: (t: Track | null) => void;
+  activeId?: string | null;
+}) {
+  const [current, setCurrent] = useState<string | null>(activeId ?? null);
+
+  useEffect(() => {
+    if (activeId !== undefined) setCurrent(activeId ?? null);
+  }, [activeId]);
+
+  const play: PlayState = {
+    current,
+    toggle: (id, t) => {
+      const next = current === id ? null : id;
+      setCurrent(next);
+      onPlay?.(next ? t : null);
+    },
+  };
+
+  return (
+    <div className="vc-root">
+      {entry.albums.map((a, ai) => (
+        <article key={a.title} className="vc-album vc-rise" style={{ animationDelay: `${ai * 0.08}s` }}>
+          <CascadeCover src={a.cover ?? fallbackCover} alt={a.title} fallback={fallbackCover} />
+          <div>
+            <p className="vc-kicker">АЛЬБОМ · {entry.year}</p>
+            <h3 className="vc-h">{a.title}</h3>
+            <p className="vc-count">{a.tracks.length} треков</p>
+            <div className="vc-list">
+              {a.tracks.map((t, i) => <Row key={`${a.title}-${i}`} id={`${a.title}-${i}`} idx={i + 1} t={t} play={play} fallback={fallbackCover} />)}
+            </div>
+          </div>
+        </article>
+      ))}
+      {entry.singles.length > 0 && (
+        <section className="vc-singles-wrap vc-rise">
+          <div>
+            <h3 className="vc-singles-h">Singles</h3>
+            <CascadeCover src={entry.singles[0]?.cover ?? fallbackCover} alt={entry.singles[0]?.title ?? "singles"} fallback={fallbackCover} />
+          </div>
+          <div className="vc-singles-list">
+            {entry.singles.map((t, i) => (
+              <Row
+                key={`s-${i}`}
+                id={`s-${i}`}
+                idx={i + 1}
+                t={t}
+                play={play}
+                thumb={t.cover ?? fallbackCover}
+                fallback={fallbackCover}
+              />
+            ))}
+          </div>
+        </section>
+      )}
+    </div>
+  );
+}
