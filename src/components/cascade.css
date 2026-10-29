@@ -5,6 +5,8 @@
   --vc-muted: #9a958d;
   --vc-border: #333;
   --vc-fire: #f0a752;
+  --vc-blue: #5ea6ff;
+  --vc-white: #ffffff;
   --vc-ghost: rgba(236, 233, 228, 0.06);
 }
 
@@ -124,11 +126,54 @@
   text-align: left;
   cursor: pointer;
   font-family: Manrope, sans-serif;
-  transition: background 0.2s ease;
+  transition: background 0.2s ease, color 0.2s ease;
 }
 
 .vc-row:hover {
   background: var(--vc-ghost);
+}
+
+.vc-row.is-selected {
+  color: var(--vc-blue);
+}
+
+.vc-row.is-selected .vc-title,
+.vc-row.is-selected .vc-artist,
+.vc-row.is-selected .vc-idx,
+.vc-row.is-selected .vc-duration {
+  color: var(--vc-blue);
+}
+
+.vc-row.is-selected .vc-icon-play,
+.vc-row.is-selected .vc-icon-pause,
+.vc-row.is-selected .vc-row-play {
+  color: var(--vc-blue);
+}
+
+.vc-row.is-playing {
+  color: var(--vc-white);
+}
+
+.vc-row.is-playing .vc-title,
+.vc-row.is-playing .vc-artist,
+.vc-row.is-playing .vc-idx,
+.vc-row.is-playing .vc-duration,
+.vc-row.is-playing .vc-row-play {
+  color: var(--vc-white);
+}
+
+.vc-row.is-selected.is-playing {
+  color: var(--vc-white);
+}
+
+.vc-row.is-selected.is-playing .vc-title,
+.vc-row.is-selected.is-playing .vc-artist,
+.vc-row.is-selected.is-playing .vc-idx,
+.vc-row.is-selected.is-playing .vc-duration,
+.vc-row.is-selected.is-playing .vc-row-play,
+.vc-row.is-selected.is-playing .vc-icon-play,
+.vc-row.is-selected.is-playing .vc-icon-pause {
+  color: var(--vc-white);
 }
 
 .vc-row.is-on {
@@ -186,6 +231,7 @@
 .vc-icon-pause {
   display: inline-block;
   vertical-align: middle;
+  color: inherit;
 }
 
 .vc-icon-play {
@@ -215,9 +261,17 @@
 .vc-eq span {
   width: 2px;
   height: 100%;
-  background: var(--vc-fire);
+  background: currentColor;
   transform-origin: bottom;
   animation: vc-eq 0.9s ease-in-out infinite;
+}
+
+.vc-row.is-selected .vc-eq span {
+  background: var(--vc-blue);
+}
+
+.vc-row.is-selected.is-playing .vc-eq span {
+  background: var(--vc-white);
 }
 
 @keyframes vc-eq {
