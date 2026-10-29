@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
 const YEARS = [2021, 2022, 2023, 2024, 2025, 2026];
@@ -48,6 +49,25 @@ function listMp3(dir) {
     .map((entry) => entry.name);
 }
 
+// Длительность считается офлайн через ffprobe и попадает в каталог полем
+// duration. Браузер не всегда может определить длительность VBR-MP3 по
+// метаданным (NaN/Infinity без Xing-головы), поэтому полагаться только на
+// <audio> нельзя. Если ffprobe недоступен — поле просто не записывается,
+// и сайт для таких треков использует запасной живой прогон.
+function probeDuration(filePath) {
+  try {
+    const out = execFileSync(
+      "ffprobe",
+      ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", filePath],
+      { encoding: "utf8", timeout: 60000 },
+    ).trim();
+    const value = Number.parseFloat(out);
+    return Number.isFinite(value) && value > 0 ? Math.round(value * 100) / 100 : null;
+  } catch {
+    return null;
+  }
+}
+
 function buildTrack(year, releaseType, releaseTitle, fileName) {
   const stem = fileName.replace(/\.mp3$/i, "");
   const parsed = parseStem(stem);
@@ -55,7 +75,7 @@ function buildTrack(year, releaseType, releaseTitle, fileName) {
     .filter((part) => part !== "")
     .join("/");
 
-  return {
+  const track = {
     id: relative,
     src: `/${relative}`,
     fileName,
@@ -67,6 +87,13 @@ function buildTrack(year, releaseType, releaseTitle, fileName) {
     releaseType,
     releaseTitle,
   };
+
+  const duration = probeDuration(path.join(root, "public", relative));
+  if (duration !== null) {
+    track.duration = duration;
+  }
+
+  return track;
 }
 
 function findCover(stem) {

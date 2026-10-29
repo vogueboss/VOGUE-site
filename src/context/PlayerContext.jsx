@@ -1,17 +1,28 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { flattenQueue, getCatalog } from "../data/catalog.js";
 import { encodeMediaPath } from "../utils/media.js";
+import { markUnresolved, primeDurations } from "../hooks/useDurations.js";
 
 const PlayerContext = createContext(null);
 
 export function PlayerProvider({ children }) {
   const catalog = getCatalog();
   const queue = useMemo(() => flattenQueue(catalog), [catalog]);
+
+  // Длительности из каталога (ffprobe) засасываем в общий store до рендера
+  // списков: треки сразу показывают корректное время, живые Audio-пробники
+  // больше не запускаются массово и не создают шторм запросов.
+  useMemo(() => {
+    primeDurations(queue);
+    markUnresolved(queue);
+  }, [queue]);
   const audioRef = useRef(null);
   const indexRef = useRef(-1);
   const playAtRef = useRef(null);
   const cancelPendingPlayRef = useRef(null);
   const pendingResumeRef = useRef(false);
+  const lastErrorSrcRef = useRef(null);
+  const retriedSrcRef = useRef(null);
   const [currentIndex, setCurrentIndex] = useState(-1);
   const [isPlaying, setIsPlaying] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
@@ -42,7 +53,22 @@ export function PlayerProvider({ children }) {
       }
     };
     const onError = () => {
-      setError("Не удалось загрузить аудиофайл.");
+      const failedSrc = audio.currentSrc || audio.src;
+      // Разовые сетевые сбои на GitHub Pages (обрыв соединения при загрузке
+      // больших файлов) дают MEDIA_ELEMENT_ERROR без реальной проблемы с
+      // файлом. Для каждого src делаем одну автоматическую перезагрузку:
+      // сбрасываем src, грузим файл заново и продолжаем играть.
+      if (failedSrc && lastErrorSrcRef.current === failedSrc && retriedSrcRef.current !== failedSrc) {
+        retriedSrcRef.current = failedSrc;
+        window.setTimeout(() => {
+          if ((audioRef.current ?? audio) !== audio) return;
+          if (!audio.paused) return;
+          audio.load();
+          audio.play().catch(() => {});
+        }, 800);
+        return;
+      }
+      setError("Не удалось загрузить аудиофайл. Нажмите Play ещё раз.");
       setIsPlaying(false);
     };
 
@@ -159,8 +185,10 @@ export function PlayerProvider({ children }) {
       }
       if (index === indexRef.current && audioRef.current) {
         if (audioRef.current.paused) {
-          // Если предыдущая попытка была заблокирована автоплеем, это нажатие
-          // — жест пользователя: просто возобновляем без смены src.
+          // Если предыдущая попытка была заблокирована автоплеем или сорвана
+          // ошибкой загрузки, это нажатие — жест пользователя: возобновляем
+          // без смены src. При повторной ошибке сработает обработчик события
+          // error и запустит одну автоматическую перезагрузку файла.
           pendingResumeRef.current = false;
           setError(null);
           audioRef.current.play().catch(() => {});
