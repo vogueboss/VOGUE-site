@@ -1,6 +1,15 @@
 import { useEffect, useSyncExternalStore } from "react";
 import { encodeMediaPath } from "../utils/media.js";
 
+// Длительность определяется офлайн-скриптом scripts/generate-catalog.js
+// (ffprobe) и хранится в discography.json как поле track.duration.
+// Это единственный надёжный способ: браузерные <audio> при preload="metadata"
+// часто не могут посчитать длительность VBR-MP3 без точных Xing-голов
+// (получают NaN/Infinity или вовсе не дожидаются loadedmetadata), а при
+// слабых соединениях запросы метаданных отваливаются по таймауту.
+// Живой прогон через Audio остаётся только как запасной путь для треков,
+// у которых duration не записан в каталоге.
+
 const durations = new Map();
 const listeners = new Set();
 const queued = [];
@@ -102,6 +111,33 @@ export function requestDuration(src) {
   pump();
 }
 
+export function primeDurations(tracks) {
+  let changed = false;
+  for (const track of tracks ?? []) {
+    if (!track?.src) continue;
+    if (isValidDuration(track.duration) && !durations.has(track.src)) {
+      durations.set(track.src, track.duration);
+      changed = true;
+    }
+  }
+  if (changed) emit();
+}
+
+// Отмечаем треки без записанной длительности как «не определена» сразу:
+// иначе UI показывал бы «–:––» бесконечно и очередь живых пробников
+// тянулась бы по всему сайту. Повторный прогон через Audio не делается.
+export function markUnresolved(tracks) {
+  let changed = false;
+  for (const track of tracks ?? []) {
+    if (!track?.src) continue;
+    if (!isValidDuration(track.duration) && !durations.has(track.src)) {
+      durations.set(track.src, null);
+      changed = true;
+    }
+  }
+  if (changed) emit();
+}
+
 function subscribe(listener) {
   listeners.add(listener);
   return () => listeners.delete(listener);
@@ -115,7 +151,11 @@ export function useDuration(src) {
   useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
 
   useEffect(() => {
-    requestDuration(src);
+    // Длительность берётся из каталога (поле duration, посчитанное ffprobe).
+    // Живой Audio-прогон запускаем только если записи нет вообще —
+    // так не создаётся шторм из 106 параллельных запросов метаданных,
+    // который при слабых соединениях давал «нет длительности» и ошибки.
+    if (src && !durations.has(src)) requestDuration(src);
   }, [src]);
 
   if (!src || !durations.has(src)) return undefined;
