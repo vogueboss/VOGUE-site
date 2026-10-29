@@ -49,14 +49,21 @@ function Eq() {
 }
 
 function Row({ id, idx, t, play, thumb, fallback }: { id: string; idx: number; t: Track & { cover?: string }; play: PlayState; thumb?: string; fallback: string }) {
-  const on = play.current === id;
+  const currentId = t.id ?? id;
+  const on = play.current === currentId;
   const showPause = on && play.isPlaying;
   const duration = useDuration(t.src);
 
   return (
-    <button type="button" onClick={() => play.toggle(id, t)} className={`vc-row ${on ? "is-on" : ""}`}>
+    <button
+      type="button"
+      onClick={() => play.toggle(currentId, t)}
+      className={`vc-row ${on ? "is-on" : ""}`}
+    >
       <span className="vc-idx">{showPause ? <Eq /> : pad(idx)}</span>
-      <span className="vc-row-play" aria-hidden="true">{showPause ? <span className="vc-icon-pause" /> : <span className="vc-icon-play" />}</span>
+      <span className="vc-row-play" aria-hidden="true">
+        {showPause ? <span className="vc-icon-pause" /> : <span className="vc-icon-play" />}
+      </span>
       {thumb ? <SafeImage src={thumb} alt="" className="vc-thumb" fallback={fallback} /> : null}
       <span className="vc-meta">
         <span className="vc-title">{t.title}</span>
@@ -137,7 +144,14 @@ export function CascadeYear({
                 <p className="vc-count">{a.tracks.length} треков</p>
                 <div className="vc-list">
                   {a.tracks.map((t, i) => (
-                    <Row key={`${a.title}-${i}`} id={`${a.title}-${i}`} idx={i + 1} t={t} play={play} fallback={fallbackCover} />
+                    <Row
+                      key={`${a.title}-${i}`}
+                      id={`${a.title}-${i}`}
+                      idx={i + 1}
+                      t={t}
+                      play={play}
+                      fallback={fallbackCover}
+                    />
                   ))}
                 </div>
               </div>
