@@ -95,6 +95,7 @@ export function CascadeYear({
   activeId?: string | null;
 }) {
   const [current, setCurrent] = useState<string | null>(activeId ?? null);
+  const hasAlbums = entry.albums.length > 0;
 
   useEffect(() => {
     if (activeId !== undefined) setCurrent(activeId ?? null);
@@ -111,25 +112,29 @@ export function CascadeYear({
 
   return (
     <div className="vc-root">
-      <div className="vc-section-heading">
-        <h2 className="vc-heading">ALBUMS</h2>
-      </div>
-
-      {entry.albums.map((a, ai) => (
-        <article key={a.title} className="vc-album vc-rise" style={{ animationDelay: `${ai * 0.08}s` }}>
-          <CascadeCover src={a.cover ?? fallbackCover} alt={a.title} fallback={fallbackCover} />
-          <div>
-            <p className="vc-kicker">АЛЬБОМ · {entry.year}</p>
-            <h3 className="vc-h">{a.title}</h3>
-            <p className="vc-count">{a.tracks.length} треков</p>
-            <div className="vc-list">
-              {a.tracks.map((t, i) => (
-                <Row key={`${a.title}-${i}`} id={`${a.title}-${i}`} idx={i + 1} t={t} play={play} fallback={fallbackCover} />
-              ))}
-            </div>
+      {hasAlbums ? (
+        <>
+          <div className="vc-section-heading">
+            <h2 className="vc-heading">ALBUMS</h2>
           </div>
-        </article>
-      ))}
+
+          {entry.albums.map((a, ai) => (
+            <article key={a.title} className="vc-album vc-rise" style={{ animationDelay: `${ai * 0.08}s` }}>
+              <CascadeCover src={a.cover ?? fallbackCover} alt={a.title} fallback={fallbackCover} />
+              <div>
+                <p className="vc-kicker">АЛЬБОМ · {entry.year}</p>
+                <h3 className="vc-h">{a.title}</h3>
+                <p className="vc-count">{a.tracks.length} треков</p>
+                <div className="vc-list">
+                  {a.tracks.map((t, i) => (
+                    <Row key={`${a.title}-${i}`} id={`${a.title}-${i}`} idx={i + 1} t={t} play={play} fallback={fallbackCover} />
+                  ))}
+                </div>
+              </div>
+            </article>
+          ))}
+        </>
+      ) : null}
 
       {entry.singles.length > 0 && (
         <section className="vc-singles-wrap vc-rise">
