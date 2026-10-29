@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
+import { useDuration } from "../hooks/useDurations.js";
+import { formatTime } from "../utils/media.js";
 
-export type Track = { title: string; artist: string | null; src?: string };
+export type Track = { title: string; artist: string | null; src?: string; id?: string };
 export type Album = { title: string; cover?: string; tracks: Track[] };
 export type YearEntry = { year: number; albums: Album[]; singles: (Track & { cover?: string })[] };
 
@@ -48,15 +50,18 @@ function Eq() {
 
 function Row({ id, idx, t, play, thumb, fallback }: { id: string; idx: number; t: Track & { cover?: string }; play: PlayState; thumb?: string; fallback: string }) {
   const on = play.current === id;
+  const duration = useDuration(t.src);
+
   return (
     <button type="button" onClick={() => play.toggle(id, t)} className={`vc-row ${on ? "is-on" : ""}`}>
       <span className="vc-idx">{on ? <Eq /> : pad(idx)}</span>
+      <span className="vc-row-play" aria-hidden="true">{on ? <span className="vc-icon-pause" /> : <span className="vc-icon-play" />}</span>
       {thumb ? <SafeImage src={thumb} alt="" className="vc-thumb" fallback={fallback} /> : null}
       <span className="vc-meta">
         <span className="vc-title">{t.title}</span>
         {t.artist ? <span className="vc-artist">{t.artist}</span> : null}
       </span>
-      <span className="vc-icon">{on ? <span className="vc-icon-pause" aria-hidden="true" /> : <span className="vc-icon-play" aria-hidden="true" />}</span>
+      <span className="vc-duration">{duration ? formatTime(duration) : "–:––"}</span>
     </button>
   );
 }
@@ -106,6 +111,10 @@ export function CascadeYear({
 
   return (
     <div className="vc-root">
+      <div className="vc-section-heading">
+        <h2 className="vc-heading">ALBUMS</h2>
+      </div>
+
       {entry.albums.map((a, ai) => (
         <article key={a.title} className="vc-album vc-rise" style={{ animationDelay: `${ai * 0.08}s` }}>
           <CascadeCover src={a.cover ?? fallbackCover} alt={a.title} fallback={fallbackCover} />
@@ -114,16 +123,18 @@ export function CascadeYear({
             <h3 className="vc-h">{a.title}</h3>
             <p className="vc-count">{a.tracks.length} треков</p>
             <div className="vc-list">
-              {a.tracks.map((t, i) => <Row key={`${a.title}-${i}`} id={`${a.title}-${i}`} idx={i + 1} t={t} play={play} fallback={fallbackCover} />)}
+              {a.tracks.map((t, i) => (
+                <Row key={`${a.title}-${i}`} id={`${a.title}-${i}`} idx={i + 1} t={t} play={play} fallback={fallbackCover} />
+              ))}
             </div>
           </div>
         </article>
       ))}
+
       {entry.singles.length > 0 && (
         <section className="vc-singles-wrap vc-rise">
-          <div>
-            <h3 className="vc-singles-h">Singles</h3>
-            <CascadeCover src={entry.singles[0]?.cover ?? fallbackCover} alt={entry.singles[0]?.title ?? "singles"} fallback={fallbackCover} />
+          <div className="vc-section-heading vc-section-heading--singles">
+            <h2 className="vc-heading">SINGLES</h2>
           </div>
           <div className="vc-singles-list">
             {entry.singles.map((t, i) => (
