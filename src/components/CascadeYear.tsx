@@ -50,15 +50,16 @@ function Eq() {
 
 function Row({ id, idx, t, play, thumb, fallback }: { id: string; idx: number; t: Track & { cover?: string }; play: PlayState; thumb?: string; fallback: string }) {
   const currentId = t.id ?? id;
-  const on = play.current === currentId;
-  const showPause = on && play.isPlaying;
+  const resolvedCurrent = play.current ?? null;
+  const selected = resolvedCurrent === currentId;
+  const showPause = selected && play.isPlaying;
   const duration = useDuration(t.src);
 
   return (
     <button
       type="button"
       onClick={() => play.toggle(currentId, t)}
-      className={`vc-row ${on ? "is-on" : ""}`}
+      className={`vc-row ${selected ? "is-selected" : ""} ${showPause ? "is-playing" : ""}`}
     >
       <span className="vc-idx">{showPause ? <Eq /> : pad(idx)}</span>
       <span className="vc-row-play" aria-hidden="true">
@@ -112,10 +113,10 @@ export function CascadeYear({
   }, [activeId]);
 
   const play: PlayState = {
-    current,
+    current: activeId ?? current,
     isPlaying,
     toggle: (id, t) => {
-      const next = current === id ? null : id;
+      const next = (activeId ?? current) === id ? null : id;
       setCurrent(next);
       onPlay?.(next ? t : null);
     },
