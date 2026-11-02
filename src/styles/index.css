@@ -514,24 +514,6 @@ main {
   opacity: 0.9;
 }
 
-.player-bar-progress {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 2px;
-  background: rgba(255, 255, 255, 0.12);
-}
-
-.player-bar-progress span {
-  display: block;
-  height: 100%;
-  width: 100%;
-  background: #fff;
-  transform-origin: left center;
-  transform: scaleX(0);
-}
-
 .player-error {
   position: absolute;
   right: 56px;

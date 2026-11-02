@@ -27,7 +27,6 @@ export default function Player() {
   const closeRef = useRef(null);
   const compactPlayRef = useRef(null);
   const titleId = useId();
-  const progress = duration > 0 ? Math.min(currentTime / duration, 1) : 0;
   const artwork = covers.artwork;
   const displayTitle = currentTrack?.title || "VOGUE";
   const displayArtist = currentTrack?.artist || (currentTrack ? null : "Выберите трек");
@@ -140,9 +139,6 @@ export default function Player() {
           />
         </div>
 
-        <div className="player-bar-progress" aria-hidden="true">
-          <span style={{ transform: `scaleX(${progress})` }} />
-        </div>
         {error ? <p className="player-error">{error}</p> : null}
       </div>
 
