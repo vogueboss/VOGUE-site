@@ -87,7 +87,27 @@ export function PlayerProvider({ children }) {
     const onPause = () => setIsPlaying(false);
     const onEnded = () => {
       if (repeatOneRef.current) {
-        playAtRef.current?.(indexRef.current);
+        const trackIndex = indexRef.current;
+        try {
+          audio.currentTime = 0;
+          setCurrentTime(0);
+          setError(null);
+          pendingResumeRef.current = false;
+          const restart = audio.play();
+          restart?.catch((err) => {
+            if (err?.name === "AbortError" || indexRef.current !== trackIndex) return;
+            if (err?.name === "NotAllowedError") {
+              pendingResumeRef.current = true;
+              setError("Воспроизведение заблокировано браузером. Нажмите Play ещё раз.");
+            } else {
+              setError("Не удалось запустить повтор трека.");
+            }
+            setIsPlaying(false);
+          });
+        } catch {
+          setError("Не удалось запустить повтор трека.");
+          setIsPlaying(false);
+        }
       } else {
         if (advancePlaybackRef.current?.() === false) setIsPlaying(false);
       }

@@ -27,6 +27,10 @@ body,
   height: 100%;
 }
 
+html {
+  scrollbar-gutter: stable;
+}
+
 body {
   background: var(--bg);
   color: var(--ink);
@@ -88,6 +92,7 @@ input:focus-visible {
 
 .site-header {
   height: 72px;
+  min-height: 72px;
   display: flex;
   align-items: center;
   justify-content: space-between;
