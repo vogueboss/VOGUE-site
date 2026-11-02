@@ -2,6 +2,7 @@ import { useMemo } from "react";
 import { YEARS, getCovers, getYearEntry } from "../data/catalog.js";
 import { navigate } from "../hooks/useHashRoute.js";
 import { usePlayer } from "../context/PlayerContext.jsx";
+import { encodeMediaPath } from "../utils/media.js";
 import { CascadeYear } from "./CascadeYear.tsx";
 import "./cascade.css";
 
@@ -14,7 +15,11 @@ function buildYearEntry(sourceYearEntry) {
     year: sourceYearEntry.year,
     albums: (sourceYearEntry.albums ?? []).map((album) => ({
       title: album.title,
-      cover: folderCover(`/music/${sourceYearEntry.year}/albums/${encodeURIComponent(album.title)}`),
+      // encodeMediaPath, а не encodeURIComponent: название альбома может
+      // содержать "&", "," и т.п., которые decodeURI() в dev-сервере не
+      // декодирует — иначе обложка не находилась бы (тот же дефект, что у
+      // URL треков).
+      cover: folderCover(`/music/${sourceYearEntry.year}/albums/${encodeMediaPath(album.title)}`),
       tracks: (album.tracks ?? []).map((track) => ({
         title: track.title,
         artist: track.artist ?? null,
