@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { usePlayer } from "../context/PlayerContext.jsx";
 import { formatTime } from "../utils/media.js";
 
@@ -34,6 +34,137 @@ function RepeatOneIcon() {
   );
 }
 
+function PlayerTransportControls({
+  isPlaying,
+  shuffleEnabled,
+  repeatOne,
+  hasNext,
+  hasPrev,
+  toggle,
+  next,
+  prev,
+  toggleShuffle,
+  toggleRepeatOne,
+}) {
+  return (
+    <div className="player-bar-controls">
+      <ModeButton active={shuffleEnabled} onClick={toggleShuffle} label="Случайный порядок">
+        <ShuffleIcon />
+      </ModeButton>
+      <button type="button" onClick={prev} disabled={!hasPrev} aria-label="Предыдущий трек">
+        <span className="icon-prev" aria-hidden="true" />
+      </button>
+      <button
+        type="button"
+        className="track-play player-bar-play"
+        onClick={toggle}
+        aria-label={isPlaying ? "Пауза" : "Воспроизвести"}
+      >
+        {isPlaying ? <span className="icon-pause" aria-hidden="true" /> : <span className="icon-play" aria-hidden="true" />}
+      </button>
+      <button type="button" onClick={next} disabled={!hasNext} aria-label="Следующий трек">
+        <span className="icon-next" aria-hidden="true" />
+      </button>
+      <ModeButton active={repeatOne} onClick={toggleRepeatOne} label="Повторять трек">
+        <RepeatOneIcon />
+      </ModeButton>
+    </div>
+  );
+}
+
+function PlayerSeek({ currentTrack, currentTime, duration, onSeek }) {
+  return (
+    <div className="player-bar-seek-inline">
+      <span className="player-time player-time-current">{formatTime(currentTime)}</span>
+      <input
+        className="player-bar-seek"
+        type="range"
+        min="0"
+        max={duration || 0}
+        step="0.1"
+        value={Math.min(currentTime, duration || 0)}
+        onChange={onSeek}
+        disabled={!currentTrack || !duration}
+        aria-label="Перемотка"
+      />
+      <span className="player-time player-time-total">{formatTime(duration || undefined)}</span>
+    </div>
+  );
+}
+
+function PlayerVolume({ volume, setVolume }) {
+  return (
+    <div className="player-bar-volume">
+      <input
+        type="range"
+        min="0"
+        max="1"
+        step="0.01"
+        value={volume}
+        onChange={(event) => setVolume(Number(event.target.value))}
+        aria-label="Громкость"
+      />
+    </div>
+  );
+}
+
+function getDominantColor(image) {
+  const size = 32;
+  const canvas = document.createElement("canvas");
+  canvas.width = size;
+  canvas.height = size;
+  const context = canvas.getContext("2d", { willReadFrequently: true });
+  if (!context) return null;
+
+  context.drawImage(image, 0, 0, size, size);
+  const pixels = context.getImageData(0, 0, size, size).data;
+  const colors = new Map();
+  for (let index = 0; index < pixels.length; index += 4) {
+    if (pixels[index + 3] < 128) continue;
+    const r = pixels[index];
+    const g = pixels[index + 1];
+    const b = pixels[index + 2];
+    const key = `${r >> 4},${g >> 4},${b >> 4}`;
+    const color = colors.get(key);
+    if (color) {
+      color.r += r;
+      color.g += g;
+      color.b += b;
+      color.count += 1;
+    } else {
+      colors.set(key, { r, g, b, count: 1 });
+    }
+  }
+
+  let dominant = null;
+  for (const color of colors.values()) {
+    if (!dominant || color.count > dominant.count) dominant = color;
+  }
+  if (!dominant) return null;
+
+  const red = dominant.r / dominant.count / 255;
+  const green = dominant.g / dominant.count / 255;
+  const blue = dominant.b / dominant.count / 255;
+  const max = Math.max(red, green, blue);
+  const min = Math.min(red, green, blue);
+  const lightness = (max + min) / 2;
+  const difference = max - min;
+  let hue = 0;
+  if (difference > 0) {
+    if (max === red) hue = ((green - blue) / difference) % 6;
+    else if (max === green) hue = (blue - red) / difference + 2;
+    else hue = (red - green) / difference + 4;
+  }
+  hue = (hue * 60 + 360) % 360;
+  const saturation = difference === 0
+    ? 0
+    : difference / (1 - Math.abs(2 * lightness - 1));
+  const backgroundSaturation = Math.max(0.35, Math.min(saturation, 0.72));
+  const backgroundLightness = Math.max(0.28, Math.min(lightness * 2.5, 0.46));
+
+  return `hsl(${Math.round(hue)} ${Math.round(backgroundSaturation * 100)}% ${Math.round(backgroundLightness * 100)}%)`;
+}
+
 export default function Player() {
   const {
     covers,
@@ -59,66 +190,86 @@ export default function Player() {
     closeExpanded,
   } = usePlayer();
 
-  const overlayRef = useRef(null);
-  const closeRef = useRef(null);
-  const compactPlayRef = useRef(null);
-  const titleId = useId();
-  const artwork = covers.artwork;
+  const controlsTimerRef = useRef(null);
+  const playerBarMainRef = useRef(null);
+  const artworkRef = useRef(null);
+  const [playerBarVisible, setPlayerBarVisible] = useState(true);
+  const [dominantColor, setDominantColor] = useState("#252525");
+  const artwork = currentTrack?.cover || covers.artwork;
   const displayTitle = currentTrack?.title || "VOGUE";
   const displayArtist = currentTrack?.artist || (currentTrack ? null : "Выберите трек");
+
+  const revealPlayerBar = useCallback(() => {
+    setPlayerBarVisible(true);
+    window.clearTimeout(controlsTimerRef.current);
+    controlsTimerRef.current = window.setTimeout(() => {
+      setPlayerBarVisible(false);
+    }, 3000);
+  }, []);
+  const handleOpenExpanded = useCallback(() => {
+    revealPlayerBar();
+    openExpanded();
+  }, [openExpanded, revealPlayerBar]);
 
   useEffect(() => {
     if (!expanded) return undefined;
 
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    closeRef.current?.focus();
+    revealPlayerBar();
 
     const onKey = (event) => {
       if (event.key === "Escape") {
         event.preventDefault();
         closeExpanded();
-        return;
-      }
-      if (event.key !== "Tab" || !overlayRef.current) return;
-      const focusable = [
-        ...overlayRef.current.querySelectorAll(
-          'button:not([disabled]), input:not([disabled]), [href], [tabindex]:not([tabindex="-1"])',
-        ),
-      ];
-      if (focusable.length === 0) return;
-      const first = focusable[0];
-      const last = focusable[focusable.length - 1];
-      if (event.shiftKey && document.activeElement === first) {
-        event.preventDefault();
-        last.focus();
-      } else if (!event.shiftKey && document.activeElement === last) {
-        event.preventDefault();
-        first.focus();
       }
     };
 
+    window.addEventListener("pointermove", revealPlayerBar);
     document.addEventListener("keydown", onKey);
     return () => {
       document.body.style.overflow = previousOverflow;
+      window.clearTimeout(controlsTimerRef.current);
+      window.removeEventListener("pointermove", revealPlayerBar);
       document.removeEventListener("keydown", onKey);
-      compactPlayRef.current?.focus();
+      playerBarMainRef.current?.focus();
     };
-  }, [expanded, closeExpanded]);
+  }, [expanded, closeExpanded, revealPlayerBar]);
 
   const onSeek = (event) => {
     const value = Number(event.target.value);
     seek(value);
   };
 
+  const onArtworkLoad = (event) => {
+    try {
+      const color = getDominantColor(event.currentTarget);
+      if (color) setDominantColor(color);
+    } catch (colorError) {
+      console.error("Не удалось определить цвет обложки плеера.", colorError);
+    }
+  };
+
+  useEffect(() => {
+    if (expanded && artworkRef.current?.complete && artworkRef.current.naturalWidth > 0) {
+      onArtworkLoad({ currentTarget: artworkRef.current });
+    }
+  }, [expanded, artwork]);
+
   return (
     <>
-      <div className="player-bar" role="region" aria-label="Плеер">
+      <div
+        className={`player-bar${expanded ? " is-fullscreen" : ""}${expanded && !playerBarVisible ? " is-fullscreen-hidden" : ""}`}
+        role="region"
+        aria-label="Плеер"
+        onFocusCapture={expanded ? revealPlayerBar : undefined}
+      >
         <button
+          ref={playerBarMainRef}
           type="button"
           className="player-bar-main"
-          onClick={openExpanded}
-          aria-label="Открыть плеер"
+          onClick={handleOpenExpanded}
+          aria-label="Открыть полноэкранный плеер"
         >
           {artwork ? <img src={artwork} alt="" className="player-thumb" /> : null}
           <span className="player-bar-copy">
@@ -128,163 +279,64 @@ export default function Player() {
         </button>
 
         <div className="player-bar-center">
-          <div className="player-bar-controls">
-            <ModeButton
-              active={shuffleEnabled}
-              onClick={toggleShuffle}
-              label="Случайный порядок"
-            >
-              <ShuffleIcon />
-            </ModeButton>
-            <button type="button" onClick={prev} disabled={!hasPrev} aria-label="Предыдущий трек">
-              <span className="icon-prev" aria-hidden="true" />
-            </button>
-            <button
-              ref={compactPlayRef}
-              type="button"
-              className="track-play player-bar-play"
-              onClick={toggle}
-              aria-label={isPlaying ? "Пауза" : "Воспроизвести"}
-            >
-              {isPlaying ? <span className="icon-pause" aria-hidden="true" /> : <span className="icon-play" aria-hidden="true" />}
-            </button>
-            <button type="button" onClick={next} disabled={!hasNext} aria-label="Следующий трек">
-              <span className="icon-next" aria-hidden="true" />
-            </button>
-            <ModeButton
-              active={repeatOne}
-              onClick={toggleRepeatOne}
-              label="Повторять трек"
-            >
-              <RepeatOneIcon />
-            </ModeButton>
-          </div>
-
-          <div className="player-bar-seek-inline">
-            <span className="player-time player-time-current">{formatTime(currentTime)}</span>
-            <input
-              className="player-bar-seek"
-              type="range"
-              min="0"
-              max={duration || 0}
-              step="0.1"
-              value={Math.min(currentTime, duration || 0)}
-              onChange={onSeek}
-              disabled={!currentTrack || !duration}
-              aria-label="Перемотка"
-            />
-            <span className="player-time player-time-total">{formatTime(duration || undefined)}</span>
-          </div>
-        </div>
-
-        <div className="player-bar-volume">
-          <input
-            type="range"
-            min="0"
-            max="1"
-            step="0.01"
-            value={volume}
-            onChange={(event) => setVolume(Number(event.target.value))}
-            aria-label="Громкость"
+          <PlayerTransportControls
+            isPlaying={isPlaying}
+            shuffleEnabled={shuffleEnabled}
+            repeatOne={repeatOne}
+            hasNext={hasNext}
+            hasPrev={hasPrev}
+            toggle={toggle}
+            next={next}
+            prev={prev}
+            toggleShuffle={toggleShuffle}
+            toggleRepeatOne={toggleRepeatOne}
           />
+          <PlayerSeek currentTrack={currentTrack} currentTime={currentTime} duration={duration} onSeek={onSeek} />
         </div>
+
+        <PlayerVolume volume={volume} setVolume={setVolume} />
 
         {error ? <p className="player-error">{error}</p> : null}
       </div>
 
       {expanded ? (
-        <div className="player-overlay" ref={overlayRef}>
-          <button
-            type="button"
-            className="player-backdrop"
-            aria-label="Закрыть плеер"
-            onClick={closeExpanded}
-          />
-          <div
-            className="player-modal"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby={titleId}
-          >
-            <button
-              ref={closeRef}
-              type="button"
-              className="player-close"
-              onClick={closeExpanded}
-              aria-label="Закрыть плеер"
-            >
-              ×
-            </button>
-            {artwork ? <img src={artwork} alt="" className="player-cover" /> : null}
-            <h2 id={titleId} className="player-modal-title">
-              {displayTitle}
-            </h2>
-            {displayArtist ? <p className="player-modal-artist">{displayArtist}</p> : null}
-            <div className="player-expanded-row">
-              <div className="player-expanded-seek">
-                <div className="player-seek-group">
-                  <span className="player-time player-time-current">{formatTime(currentTime)}</span>
-                  <input
-                    type="range"
-                    min="0"
-                    max={duration || 0}
-                    step="0.1"
-                    value={Math.min(currentTime, duration || 0)}
-                    onChange={onSeek}
-                    disabled={!currentTrack || !duration}
-                    aria-label="Перемотка"
+        <div
+          className="player-fullscreen"
+          role="region"
+          aria-label="Полноэкранный режим плеера"
+          style={{ "--player-dominant-color": dominantColor }}
+        >
+          <section className="player-fullscreen-main">
+            <div className="player-fullscreen-artwork-stage">
+              <button
+                type="button"
+                className="player-fullscreen-artwork-button"
+                onClick={closeExpanded}
+                aria-label="Закрыть полноэкранный плеер"
+              >
+                {artwork ? (
+                  <img
+                    ref={artworkRef}
+                    src={artwork}
+                    alt=""
+                    className="player-fullscreen-artwork"
+                    onLoad={onArtworkLoad}
                   />
-                  <span className="player-time player-time-total">{formatTime(duration || undefined)}</span>
-                </div>
-              </div>
-              <div className="player-controls">
-                <ModeButton
-                  active={shuffleEnabled}
-                  onClick={toggleShuffle}
-                  label="Случайный порядок"
-                >
-                  <ShuffleIcon />
-                </ModeButton>
-                <button type="button" onClick={prev} disabled={!hasPrev} aria-label="Предыдущий трек">
-                  <span className="icon-prev" aria-hidden="true" />
-                </button>
-                <button
-                  type="button"
-                  className="player-main-play"
-                  onClick={toggle}
-                  aria-label={isPlaying ? "Пауза" : "Воспроизвести"}
-                >
-                  {isPlaying ? <span className="icon-pause" aria-hidden="true" /> : <span className="icon-play" aria-hidden="true" />}
-                </button>
-                <button type="button" onClick={next} disabled={!hasNext} aria-label="Следующий трек">
-                  <span className="icon-next" aria-hidden="true" />
-                </button>
-                <ModeButton
-                  active={repeatOne}
-                  onClick={toggleRepeatOne}
-                  label="Повторять трек"
-                >
-                  <RepeatOneIcon />
-                </ModeButton>
-              </div>
-              <div className="player-expanded-volume">
-                <input
-                  type="range"
-                  min="0"
-                  max="1"
-                  step="0.01"
-                  value={volume}
-                  onChange={(event) => setVolume(Number(event.target.value))}
-                  aria-label="Громкость"
-                />
-              </div>
+                ) : null}
+              </button>
+              <button
+                type="button"
+                className={`player-fullscreen-title${playerBarVisible ? "" : " is-visible"}`}
+                onClick={closeExpanded}
+                aria-label="Закрыть полноэкранный плеер"
+                aria-hidden={playerBarVisible}
+                tabIndex={playerBarVisible ? -1 : 0}
+              >
+                <span className="player-fullscreen-track-title">{displayTitle}</span>
+                {displayArtist ? <span className="player-fullscreen-artist">{displayArtist}</span> : null}
+              </button>
             </div>
-            <div className="seek-row">
-              <span>{formatTime(currentTime)}</span>
-              <span />
-              <span>{formatTime(duration || undefined)}</span>
-            </div>
-          </div>
+          </section>
         </div>
       ) : null}
     </>

@@ -53,8 +53,8 @@
 .vc-cascade-img {
   position: absolute;
   width: 54%;
-  aspect-ratio: 1;
-  object-fit: cover;
+  height: auto;
+  object-fit: contain;
   box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7);
   transition: transform 0.5s ease-out;
   background: #111;

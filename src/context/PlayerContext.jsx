@@ -391,6 +391,8 @@ export function PlayerProvider({ children }) {
     setVolumeState(nextVolume);
     if (audioRef.current) audioRef.current.volume = nextVolume;
   }, []);
+  const openExpanded = useCallback(() => setExpanded(true), []);
+  const closeExpanded = useCallback(() => setExpanded(false), []);
 
   const currentTrack = currentIndex >= 0 ? queue[currentIndex] : null;
   const currentShuffleGroup = shuffleEnabled ? groupByIndex[currentIndex] : null;
@@ -427,8 +429,8 @@ export function PlayerProvider({ children }) {
     toggleRepeatOne,
     seek,
     setVolume,
-    openExpanded: () => setExpanded(true),
-    closeExpanded: () => setExpanded(false),
+    openExpanded,
+    closeExpanded,
   };
 
   return <PlayerContext.Provider value={value}>{children}</PlayerContext.Provider>;
