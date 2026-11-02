@@ -399,6 +399,34 @@ main {
   color: var(--ink);
 }
 
+.player-mode-button {
+  color: var(--muted);
+  border-radius: 50%;
+}
+
+.player-mode-button.is-active {
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.player-mode-button svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.player-mode-button text {
+  fill: currentColor;
+  stroke: none;
+  font-family: var(--mono);
+  font-size: 8px;
+  font-weight: 700;
+}
+
 .player-bar-play,
 .player-main-play {
   color: #000;
@@ -594,7 +622,9 @@ main {
 
 .player-expanded-seek,
 .player-expanded-volume {
-  width: min(240px, 32vw);
+  width: 100%;
+  max-width: 240px;
+  min-width: 0;
 }
 
 .player-seek-group {
@@ -617,7 +647,42 @@ main {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 1rem;
+  gap: 0.5rem;
+}
+
+.player-controls .player-mode-button {
+  width: 32px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+}
+
+@media (max-width: 560px) {
+  .player-bar-center {
+    min-width: min(42rem, 60vw);
+  }
+
+  .player-bar-controls {
+    gap: 0.25rem;
+  }
+
+  .player-bar-controls button:not(.player-bar-play) {
+    width: 32px;
+    height: 40px;
+  }
+
+  .player-expanded-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .player-expanded-seek,
+  .player-expanded-volume {
+    max-width: none;
+  }
+
+  .player-expanded-volume {
+    justify-self: stretch;
+  }
 }
 
 .player-main-play {

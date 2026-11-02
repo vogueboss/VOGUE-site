@@ -5,9 +5,43 @@ import { markUnresolved, primeDurations } from "../hooks/useDurations.js";
 
 const PlayerContext = createContext(null);
 
+function shuffleIndexes(indexes, firstIndex = null, avoidFirstIndex = null) {
+  const shuffled = [...indexes];
+  for (let index = shuffled.length - 1; index > 0; index -= 1) {
+    const swapIndex = Math.floor(Math.random() * (index + 1));
+    [shuffled[index], shuffled[swapIndex]] = [shuffled[swapIndex], shuffled[index]];
+  }
+
+  if (firstIndex !== null) {
+    const firstPosition = shuffled.indexOf(firstIndex);
+    if (firstPosition >= 0) {
+      shuffled.splice(firstPosition, 1);
+      shuffled.unshift(firstIndex);
+    }
+  } else if (shuffled.length > 1 && shuffled[0] === avoidFirstIndex) {
+    [shuffled[0], shuffled[1]] = [shuffled[1], shuffled[0]];
+  }
+
+  return shuffled;
+}
+
 export function PlayerProvider({ children }) {
   const catalog = getCatalog();
   const queue = useMemo(() => flattenQueue(catalog), [catalog]);
+  const queueGroups = useMemo(() => {
+    const indexesById = new Map(queue.map((track, index) => [track.id, index]));
+    return catalog.years
+      .flatMap((year) => [...year.albums.map((album) => album.tracks), year.singles])
+      .map((tracks) => tracks.map((track) => indexesById.get(track.id)).filter((index) => index !== undefined))
+      .filter((indexes) => indexes.length > 0);
+  }, [catalog, queue]);
+  const groupByIndex = useMemo(() => {
+    const groups = Array(queue.length);
+    for (const group of queueGroups) {
+      for (const index of group) groups[index] = group;
+    }
+    return groups;
+  }, [queueGroups, queue.length]);
 
   // Длительности из каталога (ffprobe) засасываем в общий store до рендера
   // списков: треки сразу показывают корректное время, живые Audio-пробники
@@ -19,10 +53,17 @@ export function PlayerProvider({ children }) {
   const audioRef = useRef(null);
   const indexRef = useRef(-1);
   const playAtRef = useRef(null);
+  const advancePlaybackRef = useRef(null);
   const cancelPendingPlayRef = useRef(null);
   const pendingResumeRef = useRef(false);
   const lastErrorSrcRef = useRef(null);
   const retriedSrcRef = useRef(null);
+  const shuffleEnabledRef = useRef(false);
+  const repeatOneRef = useRef(false);
+  const shuffleOrderRef = useRef([]);
+  const shuffleGroupRef = useRef(null);
+  const [shuffleEnabled, setShuffleEnabled] = useState(false);
+  const [repeatOne, setRepeatOne] = useState(false);
   const [currentIndex, setCurrentIndex] = useState(-1);
   const [isPlaying, setIsPlaying] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
@@ -45,11 +86,10 @@ export function PlayerProvider({ children }) {
     const onPlay = () => setIsPlaying(true);
     const onPause = () => setIsPlaying(false);
     const onEnded = () => {
-      const next = indexRef.current + 1;
-      if (next < queue.length) {
-        playAtRef.current?.(next);
+      if (repeatOneRef.current) {
+        playAtRef.current?.(indexRef.current);
       } else {
-        setIsPlaying(false);
+        if (advancePlaybackRef.current?.() === false) setIsPlaying(false);
       }
     };
     const onError = () => {
@@ -118,6 +158,17 @@ export function PlayerProvider({ children }) {
       const absolute = new URL(nextSrc, window.location.origin).href;
       if (audio.src !== absolute) {
         audio.src = nextSrc;
+      } else {
+        audio.currentTime = 0;
+      }
+
+      if (shuffleEnabledRef.current) {
+        const group = groupByIndex[index];
+        const order = shuffleOrderRef.current;
+        if (group && (shuffleGroupRef.current !== group || !order.includes(index))) {
+          shuffleGroupRef.current = group;
+          shuffleOrderRef.current = shuffleIndexes(group, index);
+        }
       }
 
       // Не запускаем play() до готовности метаданных: вызов на пустом буфере
@@ -169,12 +220,33 @@ export function PlayerProvider({ children }) {
         if (prevCancel) prevCancel();
       };
     },
-    [queue],
+    [groupByIndex, queue],
   );
 
   useEffect(() => {
     playAtRef.current = playAt;
   }, [playAt]);
+
+  const toggleShuffle = useCallback(() => {
+    const enabled = !shuffleEnabledRef.current;
+    shuffleEnabledRef.current = enabled;
+    setShuffleEnabled(enabled);
+    shuffleOrderRef.current = [];
+    shuffleGroupRef.current = null;
+    if (enabled && indexRef.current >= 0) {
+      const group = groupByIndex[indexRef.current];
+      if (group) {
+        shuffleGroupRef.current = group;
+        shuffleOrderRef.current = shuffleIndexes(group, indexRef.current);
+      }
+    }
+  }, [groupByIndex]);
+
+  const toggleRepeatOne = useCallback(() => {
+    const enabled = !repeatOneRef.current;
+    repeatOneRef.current = enabled;
+    setRepeatOne(enabled);
+  }, []);
 
   const playTrack = useCallback(
     (id) => {
@@ -219,19 +291,73 @@ export function PlayerProvider({ children }) {
   }, [playAt, queue]);
 
   const next = useCallback(() => {
-    const upcoming = indexRef.current + 1;
-    if (upcoming < queue.length) playAt(upcoming);
-  }, [playAt, queue]);
+    const current = indexRef.current;
+    if (!shuffleEnabledRef.current) {
+      const upcoming = current + 1;
+      if (upcoming < queue.length) {
+        playAt(upcoming);
+        return true;
+      }
+      return false;
+    }
+
+    const group = groupByIndex[current];
+    if (!group) {
+      if (current < 0 && queue[0]) {
+        playAt(0);
+        return true;
+      }
+      return false;
+    }
+
+    let order = shuffleOrderRef.current;
+    if (shuffleGroupRef.current !== group || !order.includes(current)) {
+      order = shuffleIndexes(group, current);
+      shuffleGroupRef.current = group;
+      shuffleOrderRef.current = order;
+    }
+    const cursor = order.indexOf(current);
+    if (cursor >= 0 && cursor < order.length - 1) {
+      playAt(order[cursor + 1]);
+      return true;
+    }
+
+    order = shuffleIndexes(group, null, current);
+    shuffleGroupRef.current = group;
+    shuffleOrderRef.current = order;
+    playAt(order[0]);
+    return true;
+  }, [groupByIndex, playAt, queue]);
 
   const prev = useCallback(() => {
     const audio = audioRef.current;
-    if (audio && audio.currentTime > 3) {
+    if (!shuffleEnabledRef.current && audio && audio.currentTime > 3) {
       audio.currentTime = 0;
+      return;
+    }
+    if (shuffleEnabledRef.current) {
+      const current = indexRef.current;
+      const group = groupByIndex[current];
+      if (!group) return;
+      let order = shuffleOrderRef.current;
+      if (shuffleGroupRef.current !== group || !order.includes(current)) {
+        order = shuffleIndexes(group, current);
+        shuffleGroupRef.current = group;
+        shuffleOrderRef.current = order;
+      }
+      const cursor = order.indexOf(current);
+      if (cursor > 0) {
+        playAt(order[cursor - 1]);
+      }
       return;
     }
     const previous = indexRef.current - 1;
     if (previous >= 0) playAt(previous);
-  }, [playAt]);
+  }, [groupByIndex, playAt]);
+
+  useEffect(() => {
+    advancePlaybackRef.current = next;
+  }, [next]);
 
   const seek = useCallback((time) => {
     const audio = audioRef.current;
@@ -247,8 +373,16 @@ export function PlayerProvider({ children }) {
   }, []);
 
   const currentTrack = currentIndex >= 0 ? queue[currentIndex] : null;
-  const hasNext = currentIndex >= 0 && currentIndex < queue.length - 1;
-  const hasPrev = currentIndex > 0 || (currentTrack && currentTime > 0);
+  const currentShuffleGroup = shuffleEnabled ? groupByIndex[currentIndex] : null;
+  const currentShuffleCursor = shuffleEnabled && shuffleGroupRef.current === currentShuffleGroup
+    ? shuffleOrderRef.current.indexOf(currentIndex)
+    : -1;
+  const hasNext = shuffleEnabled
+    ? currentIndex >= 0 && Boolean(currentShuffleGroup?.length)
+    : currentIndex >= 0 && currentIndex < queue.length - 1;
+  const hasPrev = shuffleEnabled
+    ? currentShuffleCursor > 0
+    : currentIndex > 0 || (currentTrack && currentTime > 0);
 
   const value = {
     queue,
@@ -261,12 +395,16 @@ export function PlayerProvider({ children }) {
     volume,
     expanded,
     error,
+    shuffleEnabled,
+    repeatOne,
     hasNext,
     hasPrev,
     playTrack,
     toggle,
     next,
     prev,
+    toggleShuffle,
+    toggleRepeatOne,
     seek,
     setVolume,
     openExpanded: () => setExpanded(true),

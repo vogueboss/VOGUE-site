@@ -2,6 +2,38 @@ import { useEffect, useId, useRef } from "react";
 import { usePlayer } from "../context/PlayerContext.jsx";
 import { formatTime } from "../utils/media.js";
 
+function ModeButton({ active, onClick, label, children }) {
+  return (
+    <button
+      type="button"
+      className={`player-mode-button${active ? " is-active" : ""}`}
+      onClick={onClick}
+      aria-label={label}
+      aria-pressed={active}
+      title={label}
+    >
+      {children}
+    </button>
+  );
+}
+
+function ShuffleIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5m4 4 2 2" />
+    </svg>
+  );
+}
+
+function RepeatOneIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="m17 2 4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4M21 13v2a3 3 0 0 1-3 3H3" />
+      <text x="12" y="14.8" textAnchor="middle">1</text>
+    </svg>
+  );
+}
+
 export default function Player() {
   const {
     covers,
@@ -12,11 +44,15 @@ export default function Player() {
     volume,
     expanded,
     error,
+    shuffleEnabled,
+    repeatOne,
     hasNext,
     hasPrev,
     toggle,
     next,
     prev,
+    toggleShuffle,
+    toggleRepeatOne,
     seek,
     setVolume,
     openExpanded,
@@ -93,6 +129,13 @@ export default function Player() {
 
         <div className="player-bar-center">
           <div className="player-bar-controls">
+            <ModeButton
+              active={shuffleEnabled}
+              onClick={toggleShuffle}
+              label="Случайный порядок"
+            >
+              <ShuffleIcon />
+            </ModeButton>
             <button type="button" onClick={prev} disabled={!hasPrev} aria-label="Предыдущий трек">
               <span className="icon-prev" aria-hidden="true" />
             </button>
@@ -108,6 +151,13 @@ export default function Player() {
             <button type="button" onClick={next} disabled={!hasNext} aria-label="Следующий трек">
               <span className="icon-next" aria-hidden="true" />
             </button>
+            <ModeButton
+              active={repeatOne}
+              onClick={toggleRepeatOne}
+              label="Повторять трек"
+            >
+              <RepeatOneIcon />
+            </ModeButton>
           </div>
 
           <div className="player-bar-seek-inline">
@@ -188,6 +238,13 @@ export default function Player() {
                 </div>
               </div>
               <div className="player-controls">
+                <ModeButton
+                  active={shuffleEnabled}
+                  onClick={toggleShuffle}
+                  label="Случайный порядок"
+                >
+                  <ShuffleIcon />
+                </ModeButton>
                 <button type="button" onClick={prev} disabled={!hasPrev} aria-label="Предыдущий трек">
                   <span className="icon-prev" aria-hidden="true" />
                 </button>
@@ -202,6 +259,13 @@ export default function Player() {
                 <button type="button" onClick={next} disabled={!hasNext} aria-label="Следующий трек">
                   <span className="icon-next" aria-hidden="true" />
                 </button>
+                <ModeButton
+                  active={repeatOne}
+                  onClick={toggleRepeatOne}
+                  label="Повторять трек"
+                >
+                  <RepeatOneIcon />
+                </ModeButton>
               </div>
               <div className="player-expanded-volume">
                 <input
