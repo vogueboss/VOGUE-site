@@ -558,6 +558,44 @@ main {
   opacity: 0.9;
 }
 
+.player-bar-actions {
+  display: flex;
+  align-items: center;
+  justify-self: end;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.player-lyrics-toggle {
+  display: grid;
+  place-items: center;
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  color: var(--muted);
+  border-radius: 50%;
+}
+
+.player-lyrics-toggle.is-active {
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.player-lyrics-toggle:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.player-lyrics-toggle svg {
+  width: 19px;
+  height: 19px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
 .player-error {
   position: absolute;
   right: 56px;
@@ -677,9 +715,86 @@ main {
   text-overflow: ellipsis;
 }
 
+.player-fullscreen-main.is-lyrics-visible {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  align-items: center;
+  justify-content: stretch;
+  gap: clamp(2rem, 6vw, 5rem);
+  padding-bottom: var(--player-h);
+  max-width: 1440px;
+  margin-inline: auto;
+}
+
+.player-fullscreen-main.is-lyrics-visible .player-fullscreen-artwork-stage {
+  width: min(100%, 720px);
+  justify-self: center;
+}
+
+.player-fullscreen-main.is-lyrics-visible .player-fullscreen-artwork-button {
+  width: 100%;
+}
+
+.player-fullscreen-main.is-lyrics-visible .player-fullscreen-artwork {
+  max-width: min(100%, 720px);
+}
+
+.player-fullscreen-main.is-lyrics-visible .player-fullscreen-title {
+  width: 100%;
+  max-width: 100%;
+}
+
+.player-fullscreen-lyrics {
+  min-width: 0;
+  max-height: min(68vh, calc(100dvh - var(--player-h) - 6rem));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0 0.5rem;
+  color: var(--ink);
+  font-size: clamp(1rem, 1.25vw, 1.15rem);
+  line-height: 1.75;
+}
+
+.player-fullscreen-lyrics p {
+  margin: 0;
+  color: var(--muted);
+  text-align: center;
+}
+
+.player-fullscreen-lyrics-text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.player-fullscreen-main.is-lyrics-visible .player-fullscreen-lyrics {
+  transition: margin-top 0.35s ease;
+}
+
 @media (max-width: 560px) {
+  .player-bar {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: 40px minmax(0, 1fr);
+    gap: 0 0.5rem;
+    padding: 4px 12px;
+  }
+
+  .player-bar-main {
+    grid-column: 1;
+    grid-row: 1;
+    gap: 0.5rem;
+  }
+
+  .player-thumb {
+    width: 40px;
+    height: 40px;
+  }
+
   .player-bar-center {
-    min-width: min(42rem, 60vw);
+    grid-column: 1 / -1;
+    grid-row: 2;
+    width: 100%;
+    min-width: 0;
+    gap: 0.25rem;
   }
 
   .player-bar-controls {
@@ -688,9 +803,81 @@ main {
 
   .player-bar-controls button:not(.player-bar-play) {
     width: 32px;
+    height: 32px;
+  }
+
+  .player-bar-play {
+    width: 40px !important;
+    height: 40px !important;
+  }
+
+  .player-bar-seek-inline {
+    width: 100%;
+    gap: 0.3rem;
+  }
+
+  .player-time {
+    min-width: 2.4rem;
+    font-size: 0.65rem;
+  }
+
+  .player-bar-actions {
+    grid-column: 2;
+    grid-row: 1;
+    gap: 0.25rem;
+  }
+
+  .player-lyrics-toggle {
+    flex-basis: 32px;
+    width: 32px;
     height: 40px;
   }
 
+  .player-bar-volume {
+    min-width: 0;
+    gap: 0.3rem;
+  }
+
+  .player-bar-volume input {
+    width: min(56px, 14vw);
+  }
+}
+
+@media (max-width: 760px) {
+  .player-fullscreen-main.is-lyrics-visible {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: clamp(1.25rem, 3vh, 2rem);
+    overflow-y: auto;
+    padding: 1rem 0 calc(var(--player-h) + 1rem);
+  }
+
+  .player-fullscreen-main.is-lyrics-visible.has-track-label .player-fullscreen-lyrics {
+    margin-top: calc(clamp(1rem, 3vh, 2rem) + 3.5rem);
+  }
+
+  .player-fullscreen-main.is-lyrics-visible .player-fullscreen-artwork-stage {
+    flex: 0 0 auto;
+    width: min(100%, 500px);
+  }
+
+  .player-fullscreen-main.is-lyrics-visible .player-fullscreen-artwork {
+    max-width: min(86vw, 500px);
+    max-height: 38vh;
+  }
+
+  .player-fullscreen-lyrics {
+    flex: 0 0 auto;
+    width: 100%;
+    max-height: min(
+      42vh,
+      calc(
+        100dvh - var(--player-h) - 2rem - 38vh -
+          clamp(1.25rem, 3vh, 2rem) - 0.75rem
+      )
+    );
+  }
 }
 
 .player-main-play {

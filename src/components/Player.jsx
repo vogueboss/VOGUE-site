@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { usePlayer } from "../context/PlayerContext.jsx";
-import { formatTime } from "../utils/media.js";
+import { encodeMediaPath, formatTime } from "../utils/media.js";
 
 function ModeButton({ active, onClick, label, children }) {
   return (
@@ -30,6 +30,14 @@ function RepeatOneIcon() {
     <svg viewBox="0 0 24 24" aria-hidden="true">
       <path d="m17 2 4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4M21 13v2a3 3 0 0 1-3 3H3" />
       <text x="12" y="14.8" textAnchor="middle">1</text>
+    </svg>
+  );
+}
+
+function LyricsIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M5 4.5h14v15H5zM8 8h8M8 11.5h8M8 15h5" />
     </svg>
   );
 }
@@ -195,6 +203,8 @@ export default function Player() {
   const artworkRef = useRef(null);
   const [playerBarVisible, setPlayerBarVisible] = useState(true);
   const [dominantColor, setDominantColor] = useState("#252525");
+  const [lyricsVisible, setLyricsVisible] = useState(false);
+  const [lyrics, setLyrics] = useState({ trackId: null, status: "idle", text: "" });
   const artwork = currentTrack?.cover || covers.artwork;
   const displayTitle = currentTrack?.title || "VOGUE";
   const displayArtist = currentTrack?.artist || (currentTrack ? null : "Выберите трек");
@@ -235,6 +245,59 @@ export default function Player() {
       playerBarMainRef.current?.focus();
     };
   }, [expanded, closeExpanded, revealPlayerBar]);
+
+  useEffect(() => {
+    if (!expanded) {
+      setLyricsVisible(false);
+      return;
+    }
+    if (!lyricsVisible || !currentTrack?.id || !currentTrack.src) {
+      setLyrics({ trackId: null, status: "idle", text: "" });
+      return;
+    }
+
+    const trackId = currentTrack.id;
+    const lyricsSrc = currentTrack.src.replace(/\.mp3$/i, ".txt");
+    if (lyricsSrc === currentTrack.src) {
+      setLyrics({ trackId, status: "missing", text: "" });
+      return;
+    }
+
+    const controller = new AbortController();
+    setLyrics({ trackId, status: "loading", text: "" });
+
+    fetch(encodeMediaPath(lyricsSrc), { signal: controller.signal, cache: "no-cache" })
+      .then((response) => {
+        const contentType = response.headers.get("content-type") || "";
+        return response.ok && !contentType.toLowerCase().includes("text/html")
+          ? response.text()
+          : null;
+      })
+      .then((text) => {
+        if (controller.signal.aborted) return;
+        if (text === null || !text.trim()) {
+          setLyrics({ trackId, status: "missing", text: "" });
+          return;
+        }
+        setLyrics({ trackId, status: "loaded", text });
+      })
+      .catch((fetchError) => {
+        if (fetchError?.name !== "AbortError") {
+          setLyrics({ trackId, status: "missing", text: "" });
+        }
+      });
+
+    return () => controller.abort();
+  }, [currentTrack?.id, currentTrack?.src, expanded, lyricsVisible]);
+
+  const toggleLyrics = () => {
+    if (!expanded) {
+      setLyricsVisible(true);
+      openExpanded();
+      return;
+    }
+    setLyricsVisible((visible) => !visible);
+  };
 
   const onSeek = (event) => {
     const value = Number(event.target.value);
@@ -294,7 +357,20 @@ export default function Player() {
           <PlayerSeek currentTrack={currentTrack} currentTime={currentTime} duration={duration} onSeek={onSeek} />
         </div>
 
-        <PlayerVolume volume={volume} setVolume={setVolume} />
+        <div className="player-bar-actions">
+          <button
+            type="button"
+            className={`player-lyrics-toggle${lyricsVisible ? " is-active" : ""}`}
+            onClick={toggleLyrics}
+            disabled={!currentTrack}
+            aria-label="Текст песни"
+            aria-pressed={lyricsVisible}
+            title="Текст песни"
+          >
+            <LyricsIcon />
+          </button>
+          <PlayerVolume volume={volume} setVolume={setVolume} />
+        </div>
 
         {error ? <p className="player-error">{error}</p> : null}
       </div>
@@ -306,7 +382,7 @@ export default function Player() {
           aria-label="Полноэкранный режим плеера"
           style={{ "--player-dominant-color": dominantColor }}
         >
-          <section className="player-fullscreen-main">
+          <section className={`player-fullscreen-main${lyricsVisible ? " is-lyrics-visible" : ""}${lyricsVisible && !playerBarVisible ? " has-track-label" : ""}`}>
             <div className="player-fullscreen-artwork-stage">
               <button
                 type="button"
@@ -336,6 +412,17 @@ export default function Player() {
                 {displayArtist ? <span className="player-fullscreen-artist">{displayArtist}</span> : null}
               </button>
             </div>
+            {lyricsVisible ? (
+              <aside className="player-fullscreen-lyrics" aria-label="Текст песни" tabIndex={0}>
+                {lyrics.trackId !== currentTrack?.id || lyrics.status === "loading" ? (
+                  <p>Загружаем текст…</p>
+                ) : lyrics.status === "loaded" ? (
+                  <div className="player-fullscreen-lyrics-text">{lyrics.text}</div>
+                ) : (
+                  <p>Текст песни пока отсутствует</p>
+                )}
+              </aside>
+            ) : null}
           </section>
         </div>
       ) : null}
