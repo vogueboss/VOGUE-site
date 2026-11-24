@@ -42,6 +42,27 @@ function LyricsIcon() {
   );
 }
 
+function VolumeIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M4 10v4h4l5 4V6l-5 4H4Z" />
+      <path d="M16 9a5 5 0 0 1 0 6m2.5-8.5a8.5 8.5 0 0 1 0 11" />
+    </svg>
+  );
+}
+
+function FullscreenIcon({ expanded }) {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      {expanded ? (
+        <path d="M9 4v5H4m16 0h-5V4M4 15h5v5m6 0v-5h5" />
+      ) : (
+        <path d="M4 9V4h5m6 0h5v5M20 15v5h-5m-6 0H4v-5" />
+      )}
+    </svg>
+  );
+}
+
 function PlayerTransportControls({
   isPlaying,
   shuffleEnabled,
@@ -103,6 +124,7 @@ function PlayerSeek({ currentTrack, currentTime, duration, onSeek }) {
 function PlayerVolume({ volume, setVolume }) {
   return (
     <div className="player-bar-volume">
+      <VolumeIcon />
       <input
         type="range"
         min="0"
@@ -181,7 +203,7 @@ export default function Player() {
     currentTime,
     duration,
     volume,
-    expanded,
+    expanded: isFullscreenOpen,
     error,
     shuffleEnabled,
     repeatOne,
@@ -201,10 +223,14 @@ export default function Player() {
   const controlsTimerRef = useRef(null);
   const playerBarMainRef = useRef(null);
   const artworkRef = useRef(null);
+  const lyricsScrollRef = useRef(null);
+  const manualLyricsScrollRef = useRef(false);
   const [playerBarVisible, setPlayerBarVisible] = useState(true);
   const [dominantColor, setDominantColor] = useState("#252525");
-  const [lyricsVisible, setLyricsVisible] = useState(false);
+  const [isLyricsOpen, setIsLyricsOpen] = useState(false);
+  const [manualLyricsScroll, setManualLyricsScroll] = useState(false);
   const [lyrics, setLyrics] = useState({ trackId: null, status: "idle", text: "" });
+  const isPlayerViewOpen = isFullscreenOpen || isLyricsOpen;
   const artwork = currentTrack?.cover || covers.artwork;
   const displayTitle = currentTrack?.title || "VOGUE";
   const displayArtist = currentTrack?.artist || (currentTrack ? null : "Выберите трек");
@@ -220,9 +246,20 @@ export default function Player() {
     revealPlayerBar();
     openExpanded();
   }, [openExpanded, revealPlayerBar]);
+  const closePlayerView = useCallback(() => {
+    setIsLyricsOpen(false);
+    closeExpanded();
+  }, [closeExpanded]);
+  const handleFullscreenToggle = () => {
+    if (isFullscreenOpen) {
+      closePlayerView();
+    } else {
+      handleOpenExpanded();
+    }
+  };
 
   useEffect(() => {
-    if (!expanded) return undefined;
+    if (!isPlayerViewOpen) return undefined;
 
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
@@ -231,7 +268,7 @@ export default function Player() {
     const onKey = (event) => {
       if (event.key === "Escape") {
         event.preventDefault();
-        closeExpanded();
+        closePlayerView();
       }
     };
 
@@ -244,14 +281,10 @@ export default function Player() {
       document.removeEventListener("keydown", onKey);
       playerBarMainRef.current?.focus();
     };
-  }, [expanded, closeExpanded, revealPlayerBar]);
+  }, [isPlayerViewOpen, closePlayerView, revealPlayerBar]);
 
   useEffect(() => {
-    if (!expanded) {
-      setLyricsVisible(false);
-      return;
-    }
-    if (!lyricsVisible || !currentTrack?.id || !currentTrack.src) {
+    if (!isLyricsOpen || !currentTrack?.id || !currentTrack.src) {
       setLyrics({ trackId: null, status: "idle", text: "" });
       return;
     }
@@ -288,15 +321,61 @@ export default function Player() {
       });
 
     return () => controller.abort();
-  }, [currentTrack?.id, currentTrack?.src, expanded, lyricsVisible]);
+  }, [currentTrack?.id, currentTrack?.src, isLyricsOpen]);
 
-  const toggleLyrics = () => {
-    if (!expanded) {
-      setLyricsVisible(true);
-      openExpanded();
+  useEffect(() => {
+    manualLyricsScrollRef.current = false;
+    setManualLyricsScroll(false);
+    if (lyricsScrollRef.current) lyricsScrollRef.current.scrollTop = 0;
+  }, [currentTrack?.id, isPlayerViewOpen, isLyricsOpen]);
+
+  useEffect(() => {
+    const container = lyricsScrollRef.current;
+    if (
+      !isLyricsOpen
+      || lyrics.status !== "loaded"
+      || lyrics.trackId !== currentTrack?.id
+      || !container
+      || manualLyricsScrollRef.current
+    ) {
       return;
     }
-    setLyricsVisible((visible) => !visible);
+
+    const maxScroll = Math.max(0, container.scrollHeight - container.clientHeight);
+    const progress = duration > 0 ? Math.min(Math.max(currentTime / duration, 0), 1) : 0;
+    const scrollTop = maxScroll * progress;
+    if (isPlaying) {
+      container.scrollTo({ top: scrollTop, behavior: "smooth" });
+    } else {
+      container.scrollTop = scrollTop;
+    }
+  }, [currentTime, currentTrack?.id, duration, isPlaying, lyrics, isLyricsOpen, manualLyricsScroll]);
+
+  const pauseLyricsAutoScroll = () => {
+    if (manualLyricsScrollRef.current) return;
+    manualLyricsScrollRef.current = true;
+    setManualLyricsScroll(true);
+  };
+
+  const returnLyricsToCurrentTime = () => {
+    manualLyricsScrollRef.current = false;
+    setManualLyricsScroll(false);
+    const container = lyricsScrollRef.current;
+    if (!container) return;
+
+    const maxScroll = Math.max(0, container.scrollHeight - container.clientHeight);
+    const progress = duration > 0 ? Math.min(Math.max(currentTime / duration, 0), 1) : 0;
+    container.scrollTo({ top: maxScroll * progress, behavior: "smooth" });
+  };
+
+  const handleLyricsKeyDown = (event) => {
+    if (["ArrowDown", "ArrowUp", "PageDown", "PageUp", "Home", "End", " "].includes(event.key)) {
+      pauseLyricsAutoScroll();
+    }
+  };
+
+  const toggleLyrics = () => {
+    setIsLyricsOpen((isOpen) => !isOpen);
   };
 
   const onSeek = (event) => {
@@ -314,18 +393,18 @@ export default function Player() {
   };
 
   useEffect(() => {
-    if (expanded && artworkRef.current?.complete && artworkRef.current.naturalWidth > 0) {
+    if (isPlayerViewOpen && artworkRef.current?.complete && artworkRef.current.naturalWidth > 0) {
       onArtworkLoad({ currentTarget: artworkRef.current });
     }
-  }, [expanded, artwork]);
+  }, [isPlayerViewOpen, artwork]);
 
   return (
     <>
       <div
-        className={`player-bar${expanded ? " is-fullscreen" : ""}${expanded && !playerBarVisible ? " is-fullscreen-hidden" : ""}`}
+        className={`player-bar${isFullscreenOpen ? " is-fullscreen" : ""}${isPlayerViewOpen ? " is-overlay" : ""}${isPlayerViewOpen && !playerBarVisible ? " is-fullscreen-hidden" : ""}`}
         role="region"
         aria-label="Плеер"
-        onFocusCapture={expanded ? revealPlayerBar : undefined}
+        onFocusCapture={isPlayerViewOpen ? revealPlayerBar : undefined}
       >
         <button
           ref={playerBarMainRef}
@@ -360,34 +439,44 @@ export default function Player() {
         <div className="player-bar-actions">
           <button
             type="button"
-            className={`player-lyrics-toggle${lyricsVisible ? " is-active" : ""}`}
+            className={`player-lyrics-toggle${isLyricsOpen ? " is-active" : ""}`}
             onClick={toggleLyrics}
             disabled={!currentTrack}
             aria-label="Текст песни"
-            aria-pressed={lyricsVisible}
+            aria-pressed={isLyricsOpen}
             title="Текст песни"
           >
             <LyricsIcon />
           </button>
           <PlayerVolume volume={volume} setVolume={setVolume} />
+          <button
+            type="button"
+            className={`player-fullscreen-toggle${isFullscreenOpen ? " is-active" : ""}`}
+            onClick={handleFullscreenToggle}
+            aria-label={isFullscreenOpen ? "Закрыть полноэкранный режим" : "Открыть полноэкранный режим"}
+            aria-pressed={isFullscreenOpen}
+            title={isFullscreenOpen ? "Закрыть полноэкранный режим" : "Полноэкранный режим"}
+          >
+            <FullscreenIcon expanded={isFullscreenOpen} />
+          </button>
         </div>
 
         {error ? <p className="player-error">{error}</p> : null}
       </div>
 
-      {expanded ? (
+      {isPlayerViewOpen ? (
         <div
           className="player-fullscreen"
           role="region"
-          aria-label="Полноэкранный режим плеера"
+          aria-label={isFullscreenOpen ? "Полноэкранный режим плеера" : "Текст песни"}
           style={{ "--player-dominant-color": dominantColor }}
         >
-          <section className={`player-fullscreen-main${lyricsVisible ? " is-lyrics-visible" : ""}${lyricsVisible && !playerBarVisible ? " has-track-label" : ""}`}>
+          <section className={`player-fullscreen-main${isLyricsOpen ? " is-lyrics-visible" : ""}${isLyricsOpen && !playerBarVisible ? " has-track-label" : ""}`}>
             <div className="player-fullscreen-artwork-stage">
               <button
                 type="button"
                 className="player-fullscreen-artwork-button"
-                onClick={closeExpanded}
+                onClick={closePlayerView}
                 aria-label="Закрыть полноэкранный плеер"
               >
                 {artwork ? (
@@ -403,7 +492,7 @@ export default function Player() {
               <button
                 type="button"
                 className={`player-fullscreen-title${playerBarVisible ? "" : " is-visible"}`}
-                onClick={closeExpanded}
+                onClick={closePlayerView}
                 aria-label="Закрыть полноэкранный плеер"
                 aria-hidden={playerBarVisible}
                 tabIndex={playerBarVisible ? -1 : 0}
@@ -412,12 +501,31 @@ export default function Player() {
                 {displayArtist ? <span className="player-fullscreen-artist">{displayArtist}</span> : null}
               </button>
             </div>
-            {lyricsVisible ? (
-              <aside className="player-fullscreen-lyrics" aria-label="Текст песни" tabIndex={0}>
+            {isLyricsOpen ? (
+              <aside
+                ref={lyricsScrollRef}
+                className="player-fullscreen-lyrics"
+                aria-label="Текст песни"
+                tabIndex={0}
+                onWheel={pauseLyricsAutoScroll}
+                onTouchMove={pauseLyricsAutoScroll}
+                onKeyDown={handleLyricsKeyDown}
+              >
                 {lyrics.trackId !== currentTrack?.id || lyrics.status === "loading" ? (
                   <p>Загружаем текст…</p>
                 ) : lyrics.status === "loaded" ? (
-                  <div className="player-fullscreen-lyrics-text">{lyrics.text}</div>
+                  <>
+                    <button
+                      type="button"
+                      className={`player-fullscreen-lyrics-current${manualLyricsScroll ? " is-visible" : ""}`}
+                      onClick={returnLyricsToCurrentTime}
+                      aria-hidden={!manualLyricsScroll}
+                      tabIndex={manualLyricsScroll ? 0 : -1}
+                    >
+                      К текущему моменту
+                    </button>
+                    <div className="player-fullscreen-lyrics-text">{lyrics.text}</div>
+                  </>
                 ) : (
                   <p>Текст песни пока отсутствует</p>
                 )}

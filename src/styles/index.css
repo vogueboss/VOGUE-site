@@ -345,7 +345,8 @@ main {
   transition: opacity 0.35s ease, transform 0.35s ease;
 }
 
-.player-bar.is-fullscreen {
+.player-bar.is-fullscreen,
+.player-bar.is-overlay {
   z-index: 60;
 }
 
@@ -548,14 +549,16 @@ main {
   accent-color: #fff;
 }
 
-.player-bar-volume::before {
-  content: "";
+.player-bar-volume svg {
   display: inline-block;
   width: 16px;
   height: 16px;
-  background: linear-gradient(0deg, #fff 0 50%, transparent 50% 100%);
-  clip-path: polygon(0 40%, 35% 40%, 50% 25%, 50% 75%, 35% 60%, 0 60%);
-  opacity: 0.9;
+  flex: 0 0 16px;
+  fill: none;
+  stroke: #fff;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 .player-bar-actions {
@@ -574,6 +577,30 @@ main {
   height: 44px;
   color: var(--muted);
   border-radius: 50%;
+}
+
+.player-fullscreen-toggle {
+  display: grid;
+  place-items: center;
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  color: #fff;
+  border-radius: 50%;
+}
+
+.player-fullscreen-toggle.is-active {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.player-fullscreen-toggle svg {
+  width: 19px;
+  height: 19px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 .player-lyrics-toggle.is-active {
@@ -751,14 +778,50 @@ main {
   overscroll-behavior: contain;
   padding: 0 0.5rem;
   color: var(--ink);
-  font-size: clamp(1rem, 1.25vw, 1.15rem);
-  line-height: 1.75;
+  font-family: "Onest", "Segoe UI", Arial, sans-serif;
+  font-size: clamp(1rem, 1.2vw, 1.125rem);
+  font-weight: 400;
+  line-height: 1.65;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.player-fullscreen-lyrics::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
 }
 
 .player-fullscreen-lyrics p {
   margin: 0;
   color: var(--muted);
   text-align: center;
+}
+
+.player-fullscreen-lyrics-current {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: block;
+  margin: 0 0 0.75rem auto;
+  padding: 0.45rem 0.7rem;
+  border-radius: 999px;
+  background: rgba(8, 8, 8, 0.78);
+  color: var(--muted);
+  font-family: "Onest", "Segoe UI", Arial, sans-serif;
+  font-size: 0.8rem;
+  font-weight: 500;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.2s ease, visibility 0s linear 0.2s;
+}
+
+.player-fullscreen-lyrics-current.is-visible {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition: opacity 0.2s ease, visibility 0s linear;
 }
 
 .player-fullscreen-lyrics-text {
@@ -781,6 +844,7 @@ main {
   .player-bar-main {
     grid-column: 1;
     grid-row: 1;
+    width: 100%;
     gap: 0.5rem;
   }
 
@@ -833,13 +897,27 @@ main {
     height: 40px;
   }
 
+  .player-fullscreen-toggle {
+    flex-basis: 32px;
+    width: 32px;
+    height: 40px;
+  }
+
   .player-bar-volume {
     min-width: 0;
     gap: 0.3rem;
   }
 
+  .player-bar-volume svg {
+    width: 14px;
+    height: 14px;
+    flex-basis: 14px;
+  }
+
   .player-bar-volume input {
     width: min(56px, 14vw);
+    min-width: 0;
+    flex: 0 1 56px;
   }
 }
 
