@@ -1308,6 +1308,18 @@
               "releaseType": "album",
               "releaseTitle": "TRAUMATIZED",
               "duration": 98.51
+            },
+            {
+              "id": "music/2026/albums/TRAUMATIZED/06 VOGUE - Творческий кризис.mp3",
+              "src": "/music/2026/albums/TRAUMATIZED/06 VOGUE - Творческий кризис.mp3",
+              "fileName": "06 VOGUE - Творческий кризис.mp3",
+              "displayName": "VOGUE - Творческий кризис",
+              "title": "Творческий кризис",
+              "artist": "VOGUE",
+              "year": 2026,
+              "releaseType": "album",
+              "releaseTitle": "TRAUMATIZED",
+              "duration": 96.89
             }
           ]
         }
