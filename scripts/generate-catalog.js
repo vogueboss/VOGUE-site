@@ -49,6 +49,19 @@ function listMp3(dir) {
     .map((entry) => entry.name);
 }
 
+function findAlbumCover(year, albumName) {
+  const albumDir = path.join(musicDir, String(year), "albums", albumName);
+  const coverName = fs
+    .readdirSync(albumDir, { withFileTypes: true })
+    .filter((entry) => entry.isFile() && /\.(?:png|jpe?g)$/i.test(entry.name))
+    .map((entry) => entry.name)
+    .sort(compareNames)[0];
+
+  return coverName
+    ? `/${["music", String(year), "albums", albumName, coverName].join("/")}`
+    : null;
+}
+
 // Длительность считается офлайн через ffprobe и попадает в каталог полем
 // duration. Браузер не всегда может определить длительность VBR-MP3 по
 // метаданным (NaN/Infinity без Xing-головы), поэтому полагаться только на
@@ -137,7 +150,8 @@ function buildCatalog() {
           .map(({ sortIndex: _sortIndex, ...track }) => track);
 
         if (tracks.length > 0) {
-          albums.push({ title: albumName, tracks });
+          const cover = findAlbumCover(year, albumName);
+          albums.push({ title: albumName, ...(cover ? { cover } : {}), tracks });
         }
       }
     }

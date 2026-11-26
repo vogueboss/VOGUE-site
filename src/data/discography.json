@@ -124,6 +124,7 @@
       "albums": [
         {
           "title": "BUSINESS CLASS",
+          "cover": "/music/2022/albums/BUSINESS CLASS/BUSINESS_CLASS.jpg",
           "tracks": [
             {
               "id": "music/2022/albums/BUSINESS CLASS/01 Lil Chai - BUSINESS CLASS.mp3",
@@ -333,6 +334,7 @@
         },
         {
           "title": "From Ghetto to Ghetto",
+          "cover": "/music/2022/albums/From Ghetto to Ghetto/from ghetto to ghetto.png",
           "tracks": [
             {
               "id": "music/2022/albums/From Ghetto to Ghetto/01 VOGUE & young Dee - ТРЕЗВЫЧИ (Интро).mp3",
@@ -506,6 +508,7 @@
         },
         {
           "title": "SEASON 1 ALREADY GOAT",
+          "cover": "/music/2022/albums/SEASON 1 ALREADY GOAT/season 1 already goatr.png",
           "tracks": [
             {
               "id": "music/2022/albums/SEASON 1 ALREADY GOAT/01 VOGUE - INTRO.mp3",
@@ -595,6 +598,7 @@
         },
         {
           "title": "The Worst Day",
+          "cover": "/music/2022/albums/The Worst Day/The Worst Day.png",
           "tracks": [
             {
               "id": "music/2022/albums/The Worst Day/01 VOGUE - Jahseh Onfroy.mp3",
@@ -847,6 +851,7 @@
       "albums": [
         {
           "title": "VOGUE WORLD",
+          "cover": "/music/2023/albums/VOGUE WORLD/VOGUE WORLD.jpg",
           "tracks": [
             {
               "id": "music/2023/albums/VOGUE WORLD/01 VOGUE - VOGUE WORLD.mp3",
@@ -972,6 +977,7 @@
         },
         {
           "title": "ZLO",
+          "cover": "/music/2023/albums/ZLO/zlo.jpg",
           "tracks": [
             {
               "id": "music/2023/albums/ZLO/01 VOGUE & QUADRO - LATINA.mp3",
@@ -1248,6 +1254,7 @@
       "albums": [
         {
           "title": "TRAUMATIZED",
+          "cover": "/music/2026/albums/TRAUMATIZED/traumatized.jpg",
           "tracks": [
             {
               "id": "music/2026/albums/TRAUMATIZED/01 VOGUE - Одержим.mp3",

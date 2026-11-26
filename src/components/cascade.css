@@ -47,7 +47,7 @@
   width: min(100%, 720px);
   max-width: 100%;
   aspect-ratio: 4 / 4.6;
-  overflow-x: hidden;
+  overflow: hidden;
 }
 
 .vc-cascade-img {

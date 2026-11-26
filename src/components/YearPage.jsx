@@ -19,7 +19,9 @@ function buildYearEntry(sourceYearEntry) {
       // содержать "&", "," и т.п., которые decodeURI() в dev-сервере не
       // декодирует — иначе обложка не находилась бы (тот же дефект, что у
       // URL треков).
-      cover: folderCover(`/music/${sourceYearEntry.year}/albums/${encodeMediaPath(album.title)}`),
+      cover: album.cover
+        ? encodeMediaPath(album.cover)
+        : folderCover(`/music/${sourceYearEntry.year}/albums/${encodeMediaPath(album.title)}`),
       tracks: (album.tracks ?? []).map((track) => ({
         title: track.title,
         artist: track.artist ?? null,
