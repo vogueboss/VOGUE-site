@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { flattenQueue, getCatalog } from "../data/catalog.js";
+import bestTracks from "virtual:vogue-best-tracks";
 import { encodeMediaPath } from "../utils/media.js";
 import { markUnresolved, primeDurations } from "../hooks/useDurations.js";
 
@@ -27,29 +28,47 @@ function shuffleIndexes(indexes, firstIndex = null, avoidFirstIndex = null) {
 
 export function PlayerProvider({ children }) {
   const catalog = getCatalog();
-  const queue = useMemo(() => flattenQueue(catalog), [catalog]);
-  const queueGroups = useMemo(() => {
-    const indexesById = new Map(queue.map((track, index) => [track.id, index]));
+  const catalogQueue = useMemo(() => flattenQueue(catalog), [catalog]);
+  const bestQueue = useMemo(
+    () => bestTracks.map((track) => ({ ...track, cover: catalog.covers.artwork || "/covers/av2.jpg" })),
+    [catalog],
+  );
+  const catalogGroupByIndex = useMemo(() => {
+    const indexesById = new Map(catalogQueue.map((track, index) => [track.id, index]));
     return catalog.years
       .flatMap((year) => [...year.albums.map((album) => album.tracks), year.singles])
       .map((tracks) => tracks.map((track) => indexesById.get(track.id)).filter((index) => index !== undefined))
-      .filter((indexes) => indexes.length > 0);
-  }, [catalog, queue]);
-  const groupByIndex = useMemo(() => {
-    const groups = Array(queue.length);
-    for (const group of queueGroups) {
-      for (const index of group) groups[index] = group;
-    }
-    return groups;
-  }, [queueGroups, queue.length]);
+      .filter((indexes) => indexes.length > 0)
+      .reduce((groups, indexes) => {
+        indexes.forEach((index) => { groups[index] = indexes; });
+        return groups;
+      }, Array(catalogQueue.length));
+  }, [catalog, catalogQueue]);
+  const bestGroupByIndex = useMemo(() => {
+    const group = bestQueue.map((_, index) => index);
+    return bestQueue.map(() => group);
+  }, [bestQueue]);
+  const groupByQueueId = useCallback(
+    (queueId) => queueId === "best" ? bestGroupByIndex : catalogGroupByIndex,
+    [bestGroupByIndex, catalogGroupByIndex],
+  );
+  const [activeQueueId, setActiveQueueId] = useState("catalog");
+  const activeQueueIdRef = useRef("catalog");
+  const queueById = useCallback(
+    (queueId) => queueId === "best" ? bestQueue : catalogQueue,
+    [bestQueue, catalogQueue],
+  );
+  const queue = activeQueueId === "best" ? bestQueue : catalogQueue;
+  const groupByIndex = groupByQueueId(activeQueueId);
 
   // Длительности из каталога (ffprobe) засасываем в общий store до рендера
   // списков: треки сразу показывают корректное время, живые Audio-пробники
   // больше не запускаются массово и не создают шторм запросов.
   useMemo(() => {
-    primeDurations(queue);
-    markUnresolved(queue);
-  }, [queue]);
+    primeDurations(catalogQueue);
+    markUnresolved(catalogQueue);
+    primeDurations(bestQueue);
+  }, [bestQueue, catalogQueue]);
   const audioRef = useRef(null);
   const indexRef = useRef(-1);
   const playAtRef = useRef(null);
@@ -159,11 +178,13 @@ export function PlayerProvider({ children }) {
   }, []);
 
   const playAt = useCallback(
-    (index) => {
+    (index, targetQueue = queue, targetQueueId = activeQueueId) => {
       const audio = audioRef.current;
-      const track = queue[index];
+      const track = targetQueue[index];
       if (!audio || !track) return;
 
+      activeQueueIdRef.current = targetQueueId;
+      setActiveQueueId(targetQueueId);
       indexRef.current = index;
       setCurrentIndex(index);
       setError(null);
@@ -183,7 +204,7 @@ export function PlayerProvider({ children }) {
       }
 
       if (shuffleEnabledRef.current) {
-        const group = groupByIndex[index];
+        const group = groupByQueueId(targetQueueId)[index];
         const order = shuffleOrderRef.current;
         if (group && (shuffleGroupRef.current !== group || !order.includes(index))) {
           shuffleGroupRef.current = group;
@@ -240,7 +261,7 @@ export function PlayerProvider({ children }) {
         if (prevCancel) prevCancel();
       };
     },
-    [groupByIndex, queue],
+    [activeQueueId, groupByQueueId, queue],
   );
 
   useEffect(() => {
@@ -269,13 +290,14 @@ export function PlayerProvider({ children }) {
   }, []);
 
   const playTrack = useCallback(
-    (id) => {
-      const index = queue.findIndex((track) => track.id === id);
+    (id, queueId = "catalog") => {
+      const targetQueue = queueById(queueId);
+      const index = targetQueue.findIndex((track) => track.id === id);
       if (index === -1) {
         setError("Трек не найден в каталоге.");
         return;
       }
-      if (index === indexRef.current && audioRef.current) {
+      if (queueId === activeQueueIdRef.current && index === indexRef.current && audioRef.current) {
         if (audioRef.current.paused) {
           // Если предыдущая попытка была заблокирована автоплеем или сорвана
           // ошибкой загрузки, это нажатие — жест пользователя: возобновляем
@@ -289,16 +311,18 @@ export function PlayerProvider({ children }) {
         }
         return;
       }
-      playAt(index);
+      playAt(index, targetQueue, queueId);
     },
-    [playAt, queue],
+    [playAt, queueById],
   );
 
   const toggle = useCallback(() => {
     const audio = audioRef.current;
+    const queueId = activeQueueIdRef.current;
+    const activeQueue = queueById(queueId);
     if (!audio) return;
     if (indexRef.current < 0) {
-      if (queue[0]) playAt(0);
+      if (activeQueue[0]) playAt(0, activeQueue, queueId);
       return;
     }
     if (audio.paused) {
@@ -308,23 +332,26 @@ export function PlayerProvider({ children }) {
     } else {
       audio.pause();
     }
-  }, [playAt, queue]);
+  }, [playAt, queueById]);
 
   const next = useCallback(() => {
     const current = indexRef.current;
+    const queueId = activeQueueIdRef.current;
+    const activeQueue = queueById(queueId);
+    const activeGroupByIndex = groupByQueueId(queueId);
     if (!shuffleEnabledRef.current) {
       const upcoming = current + 1;
-      if (upcoming < queue.length) {
-        playAt(upcoming);
+      if (upcoming < activeQueue.length) {
+        playAt(upcoming, activeQueue, queueId);
         return true;
       }
       return false;
     }
 
-    const group = groupByIndex[current];
+    const group = activeGroupByIndex[current];
     if (!group) {
-      if (current < 0 && queue[0]) {
-        playAt(0);
+      if (current < 0 && activeQueue[0]) {
+        playAt(0, activeQueue, queueId);
         return true;
       }
       return false;
@@ -338,26 +365,31 @@ export function PlayerProvider({ children }) {
     }
     const cursor = order.indexOf(current);
     if (cursor >= 0 && cursor < order.length - 1) {
-      playAt(order[cursor + 1]);
+      playAt(order[cursor + 1], activeQueue, queueId);
       return true;
     }
+
+    if (queueId === "best") return false;
 
     order = shuffleIndexes(group, null, current);
     shuffleGroupRef.current = group;
     shuffleOrderRef.current = order;
-    playAt(order[0]);
+    playAt(order[0], activeQueue, queueId);
     return true;
-  }, [groupByIndex, playAt, queue]);
+  }, [groupByQueueId, playAt, queueById]);
 
   const prev = useCallback(() => {
     const audio = audioRef.current;
-    if (!shuffleEnabledRef.current && audio && audio.currentTime > 3) {
+    const queueId = activeQueueIdRef.current;
+    const activeQueue = queueById(queueId);
+    const activeGroupByIndex = groupByQueueId(queueId);
+    if (queueId !== "best" && !shuffleEnabledRef.current && audio && audio.currentTime > 3) {
       audio.currentTime = 0;
       return;
     }
     if (shuffleEnabledRef.current) {
       const current = indexRef.current;
-      const group = groupByIndex[current];
+      const group = activeGroupByIndex[current];
       if (!group) return;
       let order = shuffleOrderRef.current;
       if (shuffleGroupRef.current !== group || !order.includes(current)) {
@@ -367,13 +399,14 @@ export function PlayerProvider({ children }) {
       }
       const cursor = order.indexOf(current);
       if (cursor > 0) {
-        playAt(order[cursor - 1]);
+        playAt(order[cursor - 1], activeQueue, queueId);
       }
       return;
     }
     const previous = indexRef.current - 1;
-    if (previous >= 0) playAt(previous);
-  }, [groupByIndex, playAt]);
+    if (previous >= 0) playAt(previous, activeQueue, queueId);
+    else if (queueId === "best" && audio && audio.currentTime > 0) audio.currentTime = 0;
+  }, [groupByQueueId, playAt, queueById]);
 
   useEffect(() => {
     advancePlaybackRef.current = next;
@@ -400,7 +433,9 @@ export function PlayerProvider({ children }) {
     ? shuffleOrderRef.current.indexOf(currentIndex)
     : -1;
   const hasNext = shuffleEnabled
-    ? currentIndex >= 0 && Boolean(currentShuffleGroup?.length)
+    ? activeQueueId === "best"
+      ? currentShuffleCursor >= 0 && currentShuffleCursor < (currentShuffleGroup?.length ?? 0) - 1
+      : currentIndex >= 0 && Boolean(currentShuffleGroup?.length)
     : currentIndex >= 0 && currentIndex < queue.length - 1;
   const hasPrev = shuffleEnabled
     ? currentShuffleCursor > 0

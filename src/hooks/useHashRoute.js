@@ -3,6 +3,7 @@ import { YEARS } from "../data/catalog.js";
 
 function parseHash() {
   const raw = window.location.hash.replace(/^#/, "") || "/";
+  if (/^\/?best\/?$/i.test(raw)) return { type: "best" };
   const match = raw.match(/^\/?(\d{4})\/?$/);
   if (match) {
     const year = Number(match[1]);
