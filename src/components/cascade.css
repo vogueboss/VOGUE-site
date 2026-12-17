@@ -120,7 +120,6 @@
 
 .vc-list {
   margin-top: 2rem;
-  border-top: 1px solid var(--vc-border);
 }
 
 .vc-singles-wrap {
@@ -132,10 +131,6 @@
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 0 2.5rem;
   align-items: start;
-}
-
-.vc-singles-list {
-  border-top: 1px solid var(--vc-border);
 }
 
 .vc-row {
@@ -156,6 +151,11 @@
 
 .vc-row:hover {
   background: var(--vc-ghost);
+}
+
+.vc-list .vc-row:last-child,
+.vc-singles-list .vc-row:last-child {
+  border-bottom: none;
 }
 
 .vc-row.is-selected {

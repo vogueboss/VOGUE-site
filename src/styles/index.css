@@ -2256,7 +2256,6 @@ input.player-bar-seek::-moz-range-thumb {
   gap: 1rem;
   margin-top: 3.5rem;
   padding-top: 1rem;
-  border-top: 1px solid var(--line);
 }
 
 .year-nav-link {
