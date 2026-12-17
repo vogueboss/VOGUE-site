@@ -76,11 +76,10 @@
 .vc-kicker {
   font-size: 12px;
   letter-spacing: 0.3em;
-  text-transform: uppercase;
 }
 
 .vc-h {
-  margin-top: 0.75rem;
+  margin: 0.75rem 0 0;
   font-family: Unbounded, sans-serif;
   font-weight: 600;
   text-transform: uppercase;
@@ -89,7 +88,7 @@
 }
 
 .vc-count {
-  margin-top: 0.75rem;
+  margin: 0;
   font-size: 12px;
 }
 

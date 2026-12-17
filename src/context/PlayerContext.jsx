@@ -1,6 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { flattenQueue, getCatalog } from "../data/catalog.js";
-import bestTracks from "virtual:vogue-best-tracks";
 import { encodeMediaPath } from "../utils/media.js";
 import { markUnresolved, primeDurations } from "../hooks/useDurations.js";
 
@@ -29,10 +28,6 @@ function shuffleIndexes(indexes, firstIndex = null, avoidFirstIndex = null) {
 export function PlayerProvider({ children }) {
   const catalog = getCatalog();
   const catalogQueue = useMemo(() => flattenQueue(catalog), [catalog]);
-  const bestQueue = useMemo(
-    () => bestTracks.map((track) => ({ ...track, cover: catalog.covers.artwork || "/covers/av2.jpg" })),
-    [catalog],
-  );
   const catalogGroupByIndex = useMemo(() => {
     const indexesById = new Map(catalogQueue.map((track, index) => [track.id, index]));
     return catalog.years
@@ -44,21 +39,11 @@ export function PlayerProvider({ children }) {
         return groups;
       }, Array(catalogQueue.length));
   }, [catalog, catalogQueue]);
-  const bestGroupByIndex = useMemo(() => {
-    const group = bestQueue.map((_, index) => index);
-    return bestQueue.map(() => group);
-  }, [bestQueue]);
-  const groupByQueueId = useCallback(
-    (queueId) => queueId === "best" ? bestGroupByIndex : catalogGroupByIndex,
-    [bestGroupByIndex, catalogGroupByIndex],
-  );
+  const groupByQueueId = useCallback(() => catalogGroupByIndex, [catalogGroupByIndex]);
   const [activeQueueId, setActiveQueueId] = useState("catalog");
   const activeQueueIdRef = useRef("catalog");
-  const queueById = useCallback(
-    (queueId) => queueId === "best" ? bestQueue : catalogQueue,
-    [bestQueue, catalogQueue],
-  );
-  const queue = activeQueueId === "best" ? bestQueue : catalogQueue;
+  const queueById = useCallback(() => catalogQueue, [catalogQueue]);
+  const queue = catalogQueue;
   const groupByIndex = groupByQueueId(activeQueueId);
 
   // Длительности из каталога (ffprobe) засасываем в общий store до рендера
@@ -67,8 +52,7 @@ export function PlayerProvider({ children }) {
   useMemo(() => {
     primeDurations(catalogQueue);
     markUnresolved(catalogQueue);
-    primeDurations(bestQueue);
-  }, [bestQueue, catalogQueue]);
+  }, [catalogQueue]);
   const audioRef = useRef(null);
   const indexRef = useRef(-1);
   const playAtRef = useRef(null);
@@ -79,6 +63,7 @@ export function PlayerProvider({ children }) {
   const retriedSrcRef = useRef(null);
   const shuffleEnabledRef = useRef(false);
   const repeatOneRef = useRef(false);
+  const playbackRateRef = useRef(1);
   const shuffleOrderRef = useRef([]);
   const shuffleGroupRef = useRef(null);
   const [shuffleEnabled, setShuffleEnabled] = useState(false);
@@ -88,6 +73,7 @@ export function PlayerProvider({ children }) {
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
   const [volume, setVolumeState] = useState(0.9);
+  const [playbackRate, setPlaybackRateState] = useState(1);
   const [expanded, setExpanded] = useState(false);
   const [error, setError] = useState(null);
 
@@ -98,6 +84,10 @@ export function PlayerProvider({ children }) {
     // а в панели плеера показывается 0:00 до начала загрузки.
     audio.preload = "auto";
     audio.volume = 0.9;
+    audio.playbackRate = 1;
+    audio.preservesPitch = false;
+    audio.webkitPreservesPitch = false;
+    audio.mozPreservesPitch = false;
     audioRef.current = audio;
 
     const onTime = () => setCurrentTime(audio.currentTime || 0);
@@ -202,6 +192,10 @@ export function PlayerProvider({ children }) {
       } else {
         audio.currentTime = 0;
       }
+      audio.playbackRate = playbackRateRef.current;
+      audio.preservesPitch = false;
+      audio.webkitPreservesPitch = false;
+      audio.mozPreservesPitch = false;
 
       if (shuffleEnabledRef.current) {
         const group = groupByQueueId(targetQueueId)[index];
@@ -369,8 +363,6 @@ export function PlayerProvider({ children }) {
       return true;
     }
 
-    if (queueId === "best") return false;
-
     order = shuffleIndexes(group, null, current);
     shuffleGroupRef.current = group;
     shuffleOrderRef.current = order;
@@ -383,7 +375,7 @@ export function PlayerProvider({ children }) {
     const queueId = activeQueueIdRef.current;
     const activeQueue = queueById(queueId);
     const activeGroupByIndex = groupByQueueId(queueId);
-    if (queueId !== "best" && !shuffleEnabledRef.current && audio && audio.currentTime > 3) {
+    if (!shuffleEnabledRef.current && audio && audio.currentTime > 3) {
       audio.currentTime = 0;
       return;
     }
@@ -405,7 +397,6 @@ export function PlayerProvider({ children }) {
     }
     const previous = indexRef.current - 1;
     if (previous >= 0) playAt(previous, activeQueue, queueId);
-    else if (queueId === "best" && audio && audio.currentTime > 0) audio.currentTime = 0;
   }, [groupByQueueId, playAt, queueById]);
 
   useEffect(() => {
@@ -424,6 +415,18 @@ export function PlayerProvider({ children }) {
     setVolumeState(nextVolume);
     if (audioRef.current) audioRef.current.volume = nextVolume;
   }, []);
+  const setPlaybackRate = useCallback((value) => {
+    const nextRate = Number(value);
+    if (!Number.isFinite(nextRate) || nextRate <= 0) return;
+    playbackRateRef.current = nextRate;
+    setPlaybackRateState(nextRate);
+    if (audioRef.current) {
+      audioRef.current.playbackRate = nextRate;
+      audioRef.current.preservesPitch = false;
+      audioRef.current.webkitPreservesPitch = false;
+      audioRef.current.mozPreservesPitch = false;
+    }
+  }, []);
   const openExpanded = useCallback(() => setExpanded(true), []);
   const closeExpanded = useCallback(() => setExpanded(false), []);
 
@@ -432,10 +435,16 @@ export function PlayerProvider({ children }) {
   const currentShuffleCursor = shuffleEnabled && shuffleGroupRef.current === currentShuffleGroup
     ? shuffleOrderRef.current.indexOf(currentIndex)
     : -1;
+  const nextTrackIndex = shuffleEnabled
+    ? (currentShuffleCursor >= 0
+      ? shuffleOrderRef.current[currentShuffleCursor + 1] ?? null
+      : (currentShuffleGroup?.[1] ?? null))
+    : (currentIndex >= 0 ? currentIndex + 1 : 0);
+  const nextTrack = nextTrackIndex !== null && nextTrackIndex >= 0
+    ? queue[nextTrackIndex]
+    : null;
   const hasNext = shuffleEnabled
-    ? activeQueueId === "best"
-      ? currentShuffleCursor >= 0 && currentShuffleCursor < (currentShuffleGroup?.length ?? 0) - 1
-      : currentIndex >= 0 && Boolean(currentShuffleGroup?.length)
+    ? currentIndex >= 0 && Boolean(currentShuffleGroup?.length)
     : currentIndex >= 0 && currentIndex < queue.length - 1;
   const hasPrev = shuffleEnabled
     ? currentShuffleCursor > 0
@@ -445,11 +454,13 @@ export function PlayerProvider({ children }) {
     queue,
     covers: catalog.covers,
     currentTrack,
+    nextTrack,
     currentIndex,
     isPlaying,
     currentTime,
     duration,
     volume,
+    playbackRate,
     expanded,
     error,
     shuffleEnabled,
@@ -464,6 +475,7 @@ export function PlayerProvider({ children }) {
     toggleRepeatOne,
     seek,
     setVolume,
+    setPlaybackRate,
     openExpanded,
     closeExpanded,
   };

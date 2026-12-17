@@ -34,6 +34,17 @@ function RepeatOneIcon() {
   );
 }
 
+function SpeedIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M4.5 18a8.5 8.5 0 1 1 15 0" />
+      <path d="m12 14 4-5" />
+      <circle cx="12" cy="14" r="1.25" />
+      <path d="M7 17h.01M17 17h.01" />
+    </svg>
+  );
+}
+
 function LyricsIcon() {
   return (
     <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -47,6 +58,15 @@ function VolumeIcon() {
     <svg viewBox="0 0 24 24" aria-hidden="true">
       <path d="M4 10v4h4l5 4V6l-5 4H4Z" />
       <path d="M16 9a5 5 0 0 1 0 6m2.5-8.5a8.5 8.5 0 0 1 0 11" />
+    </svg>
+  );
+}
+
+function MutedVolumeIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M4 10v4h4l5 4V6l-5 4H4Z" />
+      <path d="M16 9l5 6m0-6-5 6" />
     </svg>
   );
 }
@@ -69,63 +89,178 @@ function PlayerTransportControls({
   repeatOne,
   hasNext,
   hasPrev,
+  nextTrack,
+  playbackRate,
+  setPlaybackRate,
   toggle,
   next,
   prev,
   toggleShuffle,
   toggleRepeatOne,
 }) {
+  const [speedMenuOpen, setSpeedMenuOpen] = useState(false);
+  const speedRef = useRef(null);
+  const speeds = [1, 1.2, 1.4];
+
+  useEffect(() => {
+    if (!speedMenuOpen) return undefined;
+
+    const closeOnOutsideClick = (event) => {
+      if (!speedRef.current?.contains(event.target)) {
+        setSpeedMenuOpen(false);
+      }
+    };
+
+    document.addEventListener("pointerdown", closeOnOutsideClick);
+    document.addEventListener("click", closeOnOutsideClick);
+    return () => {
+      document.removeEventListener("pointerdown", closeOnOutsideClick);
+      document.removeEventListener("click", closeOnOutsideClick);
+    };
+  }, [speedMenuOpen]);
+
   return (
     <div className="player-bar-controls">
       <ModeButton active={shuffleEnabled} onClick={toggleShuffle} label="Случайный порядок">
         <ShuffleIcon />
       </ModeButton>
-      <button type="button" onClick={prev} disabled={!hasPrev} aria-label="Предыдущий трек">
+      <button type="button" onClick={prev} disabled={!hasPrev} aria-label="Назад" title="Назад">
         <span className="icon-prev" aria-hidden="true" />
       </button>
       <button
         type="button"
-        className="track-play player-bar-play"
+        className={`track-play player-bar-play${isPlaying ? " is-playing" : " is-paused"}`}
         onClick={toggle}
         aria-label={isPlaying ? "Пауза" : "Воспроизвести"}
+        title={isPlaying ? "Пауза" : "Слушать"}
       >
         {isPlaying ? <span className="icon-pause" aria-hidden="true" /> : <span className="icon-play" aria-hidden="true" />}
       </button>
-      <button type="button" onClick={next} disabled={!hasNext} aria-label="Следующий трек">
+      <button
+        type="button"
+        onClick={next}
+        disabled={!hasNext}
+        aria-label="Следующий трек"
+        title={nextTrack ? `${nextTrack.title} — ${nextTrack.artist || "VOGUE"}` : "Следующий трек"}
+      >
         <span className="icon-next" aria-hidden="true" />
       </button>
       <ModeButton active={repeatOne} onClick={toggleRepeatOne} label="Повторять трек">
         <RepeatOneIcon />
       </ModeButton>
+      <div className="player-speed" ref={speedRef}>
+        <button
+          type="button"
+          className={`player-speed-button${speedMenuOpen ? " is-open" : ""}`}
+          onClick={() => setSpeedMenuOpen((open) => !open)}
+          aria-label="Скорость воспроизведения"
+          title="Скорость воспроизведения"
+          aria-expanded={speedMenuOpen}
+        >
+          <SpeedIcon />
+        </button>
+        {speedMenuOpen ? (
+          <div className="player-speed-menu" role="menu" aria-label="Скорость воспроизведения">
+            {speeds.map((speed) => (
+              <button
+                key={speed}
+                type="button"
+                role="menuitem"
+                className={playbackRate === speed ? "is-selected" : ""}
+                onClick={() => {
+                  setPlaybackRate(speed);
+                  setSpeedMenuOpen(false);
+                }}
+              >
+                {`${String(speed).replace(".", ",")}×`}
+              </button>
+            ))}
+          </div>
+        ) : null}
+      </div>
     </div>
   );
 }
 
 function PlayerSeek({ currentTrack, currentTime, duration, onSeek }) {
+  const [hoverTime, setHoverTime] = useState(null);
+  const [hoverPosition, setHoverPosition] = useState(null);
+  const [isDragging, setIsDragging] = useState(false);
+  const progress = duration > 0 ? Math.min(Math.max(currentTime / duration, 0), 1) : 0;
+
+  const updateHover = (event) => {
+    if (!duration) return;
+    const rect = event.currentTarget.getBoundingClientRect();
+    const position = rect.width > 0 ? Math.min(Math.max((event.clientX - rect.left) / rect.width, 0), 1) : 0;
+    setHoverPosition(position);
+    setHoverTime(position * duration);
+  };
+
   return (
     <div className="player-bar-seek-inline">
       <span className="player-time player-time-current">{formatTime(currentTime)}</span>
-      <input
-        className="player-bar-seek"
-        type="range"
-        min="0"
-        max={duration || 0}
-        step="0.1"
-        value={Math.min(currentTime, duration || 0)}
-        onChange={onSeek}
-        disabled={!currentTrack || !duration}
-        aria-label="Перемотка"
-      />
+      <div className="player-bar-seek-wrap">
+        {hoverTime !== null ? (
+          <span
+            className="player-bar-seek-tooltip"
+            style={{ left: `${(hoverPosition ?? 0) * 100}%` }}
+            aria-hidden="true"
+          >
+            {formatTime(hoverTime)}
+          </span>
+        ) : null}
+        <input
+          className="player-bar-seek"
+          type="range"
+          min="0"
+          max={duration || 0}
+          step="0.1"
+          value={Math.min(currentTime, duration || 0)}
+          onChange={onSeek}
+          onPointerMove={updateHover}
+          onPointerEnter={updateHover}
+          onPointerLeave={() => {
+            if (!isDragging) {
+              setHoverTime(null);
+              setHoverPosition(null);
+            }
+          }}
+          onPointerDown={() => setIsDragging(true)}
+          onPointerUp={() => setIsDragging(false)}
+          disabled={!currentTrack || !duration}
+          aria-label="Перемотка"
+          style={{ "--seek-progress": `${progress * 100}%` }}
+        />
+      </div>
       <span className="player-time player-time-total">{formatTime(duration || undefined)}</span>
     </div>
   );
 }
 
 function PlayerVolume({ volume, setVolume }) {
+  const volumeBeforeMuteRef = useRef(volume > 0 ? volume : 0.9);
+
+  useEffect(() => {
+    if (volume > 0) volumeBeforeMuteRef.current = volume;
+  }, [volume]);
+
+  const toggleMute = () => {
+    setVolume(volume > 0 ? 0 : volumeBeforeMuteRef.current || 0.9);
+  };
+
   return (
     <div className="player-bar-volume">
-      <VolumeIcon />
+      <button
+        type="button"
+        className="player-volume-toggle"
+        onClick={toggleMute}
+        aria-label={volume > 0 ? "Выключить звук" : "Включить звук"}
+        aria-pressed={volume === 0}
+      >
+        {volume > 0 ? <VolumeIcon /> : <MutedVolumeIcon />}
+      </button>
       <input
+        className="player-bar-volume-range"
         type="range"
         min="0"
         max="1"
@@ -133,6 +268,7 @@ function PlayerVolume({ volume, setVolume }) {
         value={volume}
         onChange={(event) => setVolume(Number(event.target.value))}
         aria-label="Громкость"
+        style={{ "--volume-progress": `${Math.round(volume * 100)}%` }}
       />
     </div>
   );
@@ -203,12 +339,14 @@ export default function Player() {
     currentTime,
     duration,
     volume,
+    playbackRate,
     expanded: isFullscreenOpen,
     error,
     shuffleEnabled,
     repeatOne,
     hasNext,
     hasPrev,
+    nextTrack,
     toggle,
     next,
     prev,
@@ -216,6 +354,7 @@ export default function Player() {
     toggleRepeatOne,
     seek,
     setVolume,
+    setPlaybackRate,
     openExpanded,
     closeExpanded,
   } = usePlayer();
@@ -232,6 +371,7 @@ export default function Player() {
   const [lyrics, setLyrics] = useState({ trackId: null, status: "idle", text: "" });
   const isPlayerViewOpen = isFullscreenOpen || isLyricsOpen;
   const artwork = currentTrack?.cover || covers.artwork;
+  const isAv2Artwork = typeof artwork === "string" && /\/covers\/av2\.png(?:$|\?)/.test(artwork);
   const displayTitle = currentTrack?.title || "VOGUE";
   const displayArtist = currentTrack?.artist || (currentTrack ? null : "Выберите трек");
 
@@ -427,6 +567,9 @@ export default function Player() {
             repeatOne={repeatOne}
             hasNext={hasNext}
             hasPrev={hasPrev}
+            nextTrack={nextTrack}
+            playbackRate={playbackRate}
+            setPlaybackRate={setPlaybackRate}
             toggle={toggle}
             next={next}
             prev={prev}
@@ -466,11 +609,22 @@ export default function Player() {
 
       {isPlayerViewOpen ? (
         <div
-          className="player-fullscreen"
+          className={`player-fullscreen${currentTrack?.releaseType === "single" ? " is-single" : ""}${isAv2Artwork ? " is-av2" : ""}`}
           role="region"
           aria-label={isFullscreenOpen ? "Полноэкранный режим плеера" : "Текст песни"}
           style={{ "--player-dominant-color": dominantColor }}
         >
+          {isFullscreenOpen ? (
+            <button
+              type="button"
+              className={`player-fullscreen-close${playerBarVisible ? "" : " is-hidden"}`}
+              onClick={closePlayerView}
+              aria-label="Закрыть полноэкранный режим"
+              title="Закрыть полноэкранный режим"
+            >
+              <span aria-hidden="true" />
+            </button>
+          ) : null}
           <section className={`player-fullscreen-main${isLyricsOpen ? " is-lyrics-visible" : ""}${isLyricsOpen && !playerBarVisible ? " has-track-label" : ""}`}>
             <div className="player-fullscreen-artwork-stage">
               <button

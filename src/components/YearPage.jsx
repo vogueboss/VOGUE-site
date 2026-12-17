@@ -43,7 +43,7 @@ export default function YearPage({ year }) {
   const entry = getYearEntry(year);
   const actualEntry = useMemo(() => buildYearEntry(entry), [entry]);
   const covers = getCovers();
-  const fallbackCover = covers.artwork || "/covers/av2.jpg";
+  const fallbackCover = covers.artwork || "/covers/av2.png";
   const { currentTrack, isPlaying, playTrack, toggle } = usePlayer();
   const currentIndex = YEARS.indexOf(year);
   const prevYear = currentIndex > 0 ? YEARS[currentIndex - 1] : null;
@@ -58,6 +58,18 @@ export default function YearPage({ year }) {
   };
 
   if (!actualEntry || (actualEntry.albums.length === 0 && actualEntry.singles.length === 0)) {
+    if (year === 2027) {
+      return (
+        <section className="year-page year-page--coming-soon" aria-label="Новый альбом скоро выйдет">
+          <div className="coming-soon-marquee">
+            <div className="coming-soon-marquee__track">
+              <span>NEW ALBUM COMING SOON · NEW ALBUM COMING SOON · </span>
+              <span aria-hidden="true">NEW ALBUM COMING SOON · NEW ALBUM COMING SOON · </span>
+            </div>
+          </div>
+        </section>
+      );
+    }
     return (
       <section className="year-page">
         <p className="empty-note">Релизы за этот год не найдены.</p>

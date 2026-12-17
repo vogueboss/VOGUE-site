@@ -10,18 +10,8 @@ export default function TrackRow({ track, index, compact, queueId = "catalog", t
   const label = playing ? `Пауза: ${track.displayName}` : `Воспроизвести: ${track.displayName}`;
 
   return (
-    <div className={`track-row${active ? " is-current" : ""}${compact ? " is-compact" : ""}${queueId === "best" ? " is-best" : ""}`}>
-      <span className="track-num">
-        {playing && queueId === "best" ? (
-          <span className="vc-eq" aria-hidden="true">
-            {[0, 0.2, 0.4].map((delay) => (
-              <span key={delay} style={{ animationDelay: `${delay}s` }} />
-            ))}
-          </span>
-        ) : (
-          padIndex(index)
-        )}
-      </span>
+    <div className={`track-row${active ? " is-current" : ""}${compact ? " is-compact" : ""}`}>
+      <span className="track-num">{padIndex(index)}</span>
       <button
         type="button"
         className="track-play"
@@ -38,13 +28,10 @@ export default function TrackRow({ track, index, compact, queueId = "catalog", t
       <button type="button" className="track-title" onClick={() => playTrack(track.id, queueId)}>
         <span className="track-title-copy">
           <span className="track-title-main">
-            {queueId === "best" ? track.title || track.displayName : track.displayName}
+            {track.displayName}
           </span>
-          {queueId === "best" && track.artist ? (
-            <span className="track-artist vc-artist">{track.artist}</span>
-          ) : null}
         </span>
-        {playing && queueId !== "best" ? <span className="now-playing" aria-hidden="true" /> : null}
+        {playing ? <span className="now-playing" aria-hidden="true" /> : null}
       </button>
       <span className="track-time">{formatTime(duration)}</span>
     </div>

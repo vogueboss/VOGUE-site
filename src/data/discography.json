@@ -1,10 +1,15 @@
-{
+﻿{
   "generatedAt": "2026-10-27T17:57:10.250Z",
   "covers": {
     "portrait": "/covers/av.jpg",
-    "artwork": "/covers/av2.jpg"
+    "artwork": "/covers/av2.png"
   },
   "years": [
+    {
+      "year": 2027,
+      "albums": [],
+      "singles": []
+    },
     {
       "year": 2021,
       "albums": [],

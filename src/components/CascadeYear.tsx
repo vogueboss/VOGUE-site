@@ -10,6 +10,24 @@ type PlayState = { current: string | null; isPlaying: boolean; toggle: (id: stri
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
+function albumSummary(tracks: Track[]) {
+  const seen = new Set<string>();
+  const guests = tracks.flatMap(({ artist }) =>
+    (artist ?? "")
+      .split(/[,&]/)
+      .map((name) => name.trim())
+      .map((name) => /^Lil\s+(Chai|Чай)$/i.test(name) ? "Lil Чай" : name)
+      .filter((name) => {
+        const key = name.toLowerCase();
+        if (!name || key === "vogue" || seen.has(key)) return false;
+        seen.add(key);
+        return true;
+      }),
+  );
+
+  return `${tracks.length} TRACKS${guests.length ? ` (feat. ${guests.join(", ")})` : ""}`;
+}
+
 function SafeImage({
   src,
   alt,
@@ -140,9 +158,8 @@ export function CascadeYear({
             <article key={a.title} className="vc-album vc-rise" style={{ animationDelay: `${ai * 0.08}s` }}>
               <CascadeCover src={a.cover ?? fallbackCover} alt={a.title} fallback={fallbackCover} />
               <div>
-                <p className="vc-kicker">АЛЬБОМ · {entry.year}</p>
+                <p className="vc-kicker">ALBUM · {entry.year} · {albumSummary(a.tracks)}</p>
                 <h3 className="vc-h">{a.title}</h3>
-                <p className="vc-count">{a.tracks.length} треков</p>
                 <div className="vc-list">
                   {a.tracks.map((t, i) => (
                     <Row

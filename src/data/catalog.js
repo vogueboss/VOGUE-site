@@ -1,7 +1,7 @@
 import discography from "./discography.json";
 import { encodeMediaPath } from "../utils/media.js";
 
-export const YEARS = [2021, 2022, 2023, 2024, 2025, 2026];
+export const YEARS = [2021, 2022, 2023, 2024, 2025, 2026, 2027];
 
 export function getCatalog() {
   return discography;

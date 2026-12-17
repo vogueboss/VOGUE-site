@@ -1,8 +1,8 @@
 import Header from "./components/Header.jsx";
 import Home from "./components/Home.jsx";
 import Player from "./components/Player.jsx";
-import BestTracksPage from "./components/BestTracksPage.jsx";
 import YearPage from "./components/YearPage.jsx";
+import VogueNavigator from "./components/VogueNavigator.jsx";
 import { PlayerProvider } from "./context/PlayerContext.jsx";
 import { useHashRoute } from "./hooks/useHashRoute.js";
 
@@ -17,13 +17,12 @@ export default function App() {
         <main>
           {route.type === "home" ? (
             <Home />
-          ) : route.type === "best" ? (
-            <BestTracksPage />
           ) : (
             <YearPage year={route.year} />
           )}
         </main>
         <Player />
+        <VogueNavigator />
       </div>
     </PlayerProvider>
   );
