@@ -5,7 +5,7 @@
   --vc-muted: #9a958d;
   --vc-border: #333;
   --vc-fire: #f0a752;
-  --vc-blue: #5ea6ff;
+  --vc-active: #B2182D;
   --vc-white: #ffffff;
   --vc-ghost: rgba(236, 233, 228, 0.06);
 }
@@ -15,7 +15,7 @@
   display: flex;
   flex-direction: column;
   gap: 6rem;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 .vc-section-heading {
@@ -48,6 +48,18 @@
   max-width: 100%;
   aspect-ratio: 4 / 4.6;
   overflow: hidden;
+}
+
+.vc-album--traumatized-2026 .vc-cascade {
+  aspect-ratio: auto;
+}
+
+.vc-album--traumatized-2026 .vc-cascade::before {
+  content: "";
+  display: block;
+  width: 54%;
+  aspect-ratio: 1466 / 1073;
+  margin-bottom: 28px;
 }
 
 .vc-cascade-img {
@@ -133,24 +145,24 @@
 }
 
 .vc-row.is-selected {
-  color: var(--vc-blue);
+  color: var(--vc-active);
 }
 
 .vc-row.is-selected .vc-title,
 .vc-row.is-selected .vc-artist,
 .vc-row.is-selected .vc-idx,
 .vc-row.is-selected .vc-duration {
-  color: var(--vc-blue);
+  color: var(--vc-active);
 }
 
 .vc-row.is-selected .vc-icon-play,
 .vc-row.is-selected .vc-icon-pause,
 .vc-row.is-selected .vc-row-play {
-  color: var(--vc-blue);
+  color: var(--vc-active);
 }
 
 .vc-row.is-playing {
-  color: var(--vc-blue);
+  color: var(--vc-active);
 }
 
 .vc-row.is-playing .vc-title,
@@ -158,11 +170,11 @@
 .vc-row.is-playing .vc-idx,
 .vc-row.is-playing .vc-duration,
 .vc-row.is-playing .vc-row-play {
-  color: var(--vc-blue);
+  color: var(--vc-active);
 }
 
 .vc-row.is-selected.is-playing {
-  color: var(--vc-blue);
+  color: var(--vc-active);
 }
 
 .vc-row.is-selected.is-playing .vc-title,
@@ -172,7 +184,7 @@
 .vc-row.is-selected.is-playing .vc-row-play,
 .vc-row.is-selected.is-playing .vc-icon-play,
 .vc-row.is-selected.is-playing .vc-icon-pause {
-  color: var(--vc-blue);
+  color: var(--vc-active);
 }
 
 .vc-row.is-on {
@@ -266,11 +278,11 @@
 }
 
 .vc-row.is-selected .vc-eq span {
-  background: var(--vc-blue);
+  background: var(--vc-active);
 }
 
 .vc-row.is-selected.is-playing .vc-eq span {
-  background: var(--vc-blue);
+  background: var(--vc-active);
 }
 
 @keyframes vc-eq {
@@ -316,13 +328,17 @@
 @media (max-width: 480px) {
   .vc-root {
     gap: 3.5rem;
-    overflow-x: hidden;
+    overflow-x: clip;
   }
 
   .vc-cascade {
     width: min(100%, 380px);
     margin-left: auto;
     margin-right: auto;
+  }
+
+  .vc-album--traumatized-2026 .vc-cascade::before {
+    width: 58%;
   }
 
   .vc-cascade-img {

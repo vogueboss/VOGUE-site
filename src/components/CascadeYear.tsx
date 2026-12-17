@@ -155,7 +155,11 @@ export function CascadeYear({
           </div>
 
           {entry.albums.map((a, ai) => (
-            <article key={a.title} className="vc-album vc-rise" style={{ animationDelay: `${ai * 0.08}s` }}>
+            <article
+              key={a.title}
+              className={`vc-album vc-rise${entry.year === 2026 && a.title === "TRAUMATIZED" ? " vc-album--traumatized-2026" : ""}`}
+              style={{ animationDelay: `${ai * 0.08}s` }}
+            >
               <CascadeCover src={a.cover ?? fallbackCover} alt={a.title} fallback={fallbackCover} />
               <div>
                 <p className="vc-kicker">ALBUM · {entry.year} · {albumSummary(a.tracks)}</p>

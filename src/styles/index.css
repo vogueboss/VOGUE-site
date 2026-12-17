@@ -1882,6 +1882,10 @@ input.player-bar-seek::-moz-range-thumb {
   white-space: nowrap;
 }
 
+.year-page--coming-soon .coming-soon-marquee__track span {
+  color: #B2182D;
+}
+
 @keyframes vogue-coming-soon {
   to { transform: translateX(-50%); }
 }
