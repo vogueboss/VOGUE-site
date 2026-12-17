@@ -1,5 +1,6 @@
 import { YEARS } from "../data/catalog.js";
 import { navigate } from "../hooks/useHashRoute.js";
+import NeonCross from "./NeonCross.jsx";
 
 export default function Header({ route }) {
   const entrance =
@@ -26,7 +27,7 @@ export default function Header({ route }) {
       </div>
 
       <nav className="site-nav" aria-label="Навигация по разделам">
-        {YEARS.map((year) => {
+        {YEARS.filter((year) => year < 2026).map((year) => {
           const active = route.type === "year" && route.year === year;
           return (
             <a
@@ -43,6 +44,28 @@ export default function Header({ route }) {
             </a>
           );
         })}
+        <span className="site-nav-featured-years">
+          {YEARS.filter((year) => year >= 2026).map((year) => {
+            const active = route.type === "year" && route.year === year;
+            return (
+              <a
+                key={year}
+                href={`#/${year}`}
+                className={active ? "is-active" : ""}
+                aria-current={active ? "page" : undefined}
+                onClick={(event) => {
+                  event.preventDefault();
+                  navigate(`/${year}`);
+                }}
+              >
+                {year}
+              </a>
+            );
+          })}
+          {route.type === "year" ? (
+            <NeonCross />
+          ) : null}
+        </span>
       </nav>
     </header>
   );
