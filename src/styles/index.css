@@ -908,10 +908,13 @@ main {
 }
 
 .player-bar-controls {
+  --player-controls-gap: 1rem;
+  --player-controls-offset: calc(21px + 0.5rem);
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 1rem;
+  gap: var(--player-controls-gap);
+  transform: translateX(var(--player-controls-offset));
 }
 
 .player-speed {
@@ -1623,7 +1626,8 @@ main {
   }
 
   .player-bar-controls {
-    gap: 0.25rem;
+    --player-controls-gap: 0.25rem;
+    --player-controls-offset: calc(21px + 0.125rem);
   }
 
   .player-bar-controls button:not(.player-bar-play) {

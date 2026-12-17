@@ -93,19 +93,31 @@ function Row({ id, idx, t, play, thumb, fallback }: { id: string; idx: number; t
   );
 }
 
-function CascadeCover({ src, alt, fallback }: { src: string; alt: string; fallback: string }) {
+function CascadeCover({
+  src,
+  alt,
+  fallback,
+  compactLayout = false,
+}: {
+  src: string;
+  alt: string;
+  fallback: string;
+  compactLayout?: boolean;
+}) {
+  const images = [2, 1, 0].map((i) => (
+    <SafeImage
+      key={i}
+      src={src}
+      alt={i === 0 ? alt : ""}
+      className="vc-cascade-img"
+      fallback={fallback}
+      style={{ left: `${i * 23}%`, top: `${i * 14}%`, zIndex: 3 - i, ["--vc-d" as string]: `${i * 14}px` }}
+    />
+  ));
+
   return (
     <div className="vc-cascade">
-      {[2, 1, 0].map((i) => (
-        <SafeImage
-          key={i}
-          src={src}
-          alt={i === 0 ? alt : ""}
-          className="vc-cascade-img"
-          fallback={fallback}
-          style={{ left: `${i * 23}%`, top: `${i * 14}%`, zIndex: 3 - i, ["--vc-d" as string]: `${i * 14}px` }}
-        />
-      ))}
+      {compactLayout ? <div className="vc-cascade-frame">{images}</div> : images}
     </div>
   );
 }
@@ -160,7 +172,12 @@ export function CascadeYear({
               className={`vc-album vc-rise${entry.year === 2026 && a.title === "TRAUMATIZED" ? " vc-album--traumatized-2026" : ""}`}
               style={{ animationDelay: `${ai * 0.08}s` }}
             >
-              <CascadeCover src={a.cover ?? fallbackCover} alt={a.title} fallback={fallbackCover} />
+              <CascadeCover
+                src={a.cover ?? fallbackCover}
+                alt={a.title}
+                fallback={fallbackCover}
+                compactLayout={entry.year === 2026 && a.title === "TRAUMATIZED"}
+              />
               <div>
                 <p className="vc-kicker">ALBUM · {entry.year} · {albumSummary(a.tracks)}</p>
                 <h3 className="vc-h">{a.title}</h3>

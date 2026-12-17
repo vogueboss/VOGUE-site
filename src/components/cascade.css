@@ -52,14 +52,28 @@
 
 .vc-album--traumatized-2026 .vc-cascade {
   aspect-ratio: auto;
+  overflow: visible;
 }
 
 .vc-album--traumatized-2026 .vc-cascade::before {
   content: "";
   display: block;
-  width: 54%;
-  aspect-ratio: 1466 / 1073;
-  margin-bottom: 28px;
+  width: 100%;
+  aspect-ratio: 1 / 0.717;
+}
+
+.vc-album--traumatized-2026 .vc-cascade-frame {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  aspect-ratio: 4 / 4.6;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.vc-album--traumatized-2026 .vc-cascade-frame .vc-cascade-img {
+  pointer-events: auto;
 }
 
 .vc-cascade-img {
@@ -315,6 +329,10 @@
     gap: 4rem;
   }
 
+  .vc-album--traumatized-2026 .vc-cascade::before {
+    margin-bottom: 66px;
+  }
+
   .vc-album,
   .vc-singles-grid {
     grid-template-columns: 1fr;
@@ -338,7 +356,7 @@
   }
 
   .vc-album--traumatized-2026 .vc-cascade::before {
-    width: 58%;
+    aspect-ratio: 1 / 0.747;
   }
 
   .vc-cascade-img {
