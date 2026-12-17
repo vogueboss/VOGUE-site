@@ -1,0 +1,68 @@
+[
+  {
+    "id": "navigator-best-1",
+    "title": "Начни",
+    "artist": "VOGUE",
+    "src": "/music/best/01 VOGUE - Начни.mp3"
+  },
+  {
+    "id": "navigator-best-2",
+    "title": "Одержим",
+    "artist": "VOGUE",
+    "src": "/music/best/02 VOGUE - Одержим.mp3"
+  },
+  {
+    "id": "navigator-best-3",
+    "title": "Без тебя хуже",
+    "artist": "VOGUE",
+    "src": "/music/best/03 VOGUE - Без тебя хуже.mp3"
+  },
+  {
+    "id": "navigator-best-4",
+    "title": "Zooted",
+    "artist": "VOGUE",
+    "src": "/music/best/04 VOGUE - Zooted.mp3"
+  },
+  {
+    "id": "navigator-best-5",
+    "title": "Обсессия",
+    "artist": "VOGUE",
+    "src": "/music/best/05 VOGUE - Обсессия.mp3"
+  },
+  {
+    "id": "navigator-best-6",
+    "title": "Совершаю Ошибки",
+    "artist": "VOGUE",
+    "src": "/music/best/06 VOGUE - Совершаю Ошибки.mp3"
+  },
+  {
+    "id": "navigator-best-7",
+    "title": "Творческий кризис",
+    "artist": "VOGUE",
+    "src": "/music/best/07 VOGUE - Творческий кризис.mp3"
+  },
+  {
+    "id": "navigator-best-8",
+    "title": "Актуальность",
+    "artist": "VOGUE & YADERNII",
+    "src": "/music/best/08 VOGUE & YADERNII - Актуальность.mp3"
+  },
+  {
+    "id": "navigator-best-9",
+    "title": "Паника",
+    "artist": "VOGUE",
+    "src": "/music/best/09 VOGUE - Паника.mp3"
+  },
+  {
+    "id": "navigator-best-10",
+    "title": "Элита",
+    "artist": "VOGUE",
+    "src": "/music/best/10 VOGUE - Элита.mp3"
+  },
+  {
+    "id": "navigator-best-11",
+    "title": "Отрываюсь",
+    "artist": "VOGUE",
+    "src": "/music/best/11 VOGUE - Отрываюсь.mp3"
+  }
+]
