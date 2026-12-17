@@ -2,13 +2,6 @@ import { useEffect, useRef } from "react";
 
 const OUTLINE = "M26 8h12v49h20v13H38v20H26V70H6V57h20V8Z";
 
-const SEGMENTS = [
-  { className: "site-nav-cross-segment--top", d: "M26 45V8H38V45" },
-  { className: "site-nav-cross-segment--right", d: "M38 45V57H58V70H38" },
-  { className: "site-nav-cross-segment--bottom", d: "M38 70V90H26V70" },
-  { className: "site-nav-cross-segment--left", d: "M26 70H6V57H26V45" },
-];
-
 const randomBetween = (min, max) => min + Math.random() * (max - min);
 
 export default function NeonCross() {
@@ -41,15 +34,6 @@ export default function NeonCross() {
       collection.clear();
     };
 
-    const resetGlow = () => {
-      button.style.setProperty("--flicker", "1");
-      button.style.setProperty("--micro", "1");
-      button.style.setProperty("--arc", "0");
-      button.querySelectorAll(".site-nav-cross-segment").forEach((segment) => {
-        segment.style.removeProperty("--segment-flicker");
-      });
-    };
-
     const canFlash = () => {
       const now = performance.now();
       while (recentFlashes.length && now - recentFlashes[0] >= 1000) recentFlashes.shift();
@@ -58,52 +42,34 @@ export default function NeonCross() {
       return true;
     };
 
-    const resetDip = () => {
+    const resetGlow = () => {
       button.style.setProperty("--flicker", "1");
-      button.querySelectorAll(".site-nav-cross-segment").forEach((segment) => {
-        segment.style.removeProperty("--segment-flicker");
-      });
+      button.style.setProperty("--micro", "1");
+      button.style.setProperty("--arc", "0");
     };
 
     const pulse = (runId, allowDouble) => {
       if (!running || runId !== glitchRun || !canFlash()) return;
 
-      const segments = [...button.querySelectorAll(".site-nav-cross-segment")];
-      const affected = segments
-        .map((segment) => ({ segment, order: Math.random() }))
-        .sort((a, b) => a.order - b.order)
-        .slice(0, 1 + Math.floor(Math.random() * 3));
-
-      button.style.setProperty("--flicker", randomBetween(0.3, 0.5).toFixed(2));
-      affected.forEach(({ segment }) => {
-        segment.style.setProperty("--segment-flicker", randomBetween(0.08, 0.48).toFixed(2));
-      });
-
+      button.style.setProperty("--flicker", randomBetween(0.45, 0.7).toFixed(2));
       schedule(glitchTimers, () => {
-        button.style.setProperty("--flicker", randomBetween(0.72, 0.9).toFixed(2));
-        affected.forEach(({ segment }) => {
-          segment.style.setProperty("--segment-flicker", randomBetween(0.55, 0.88).toFixed(2));
-        });
-
-        schedule(glitchTimers, () => {
-          resetDip();
-          if (allowDouble) {
-            schedule(glitchTimers, () => pulse(runId, false), randomBetween(55, 105));
-          }
-        }, randomBetween(25, 55));
-      }, randomBetween(40, 120));
+        button.style.setProperty("--flicker", "1");
+        if (allowDouble) {
+          schedule(glitchTimers, () => pulse(runId, false), randomBetween(55, 105));
+        }
+      }, randomBetween(40, 100));
     };
 
     const triggerGlitch = () => {
       if (!running) return;
       glitchRun += 1;
       clearTimers(glitchTimers);
-      resetDip();
-      pulse(glitchRun, Math.random() < 0.24);
+      resetGlow();
+      pulse(glitchRun, Math.random() < 0.25);
     };
 
     const scheduleGlitch = () => {
-      const delay = 800 + Math.random() ** 0.35 * 3200;
+      const delay = randomBetween(4000, 11000);
       schedule(timers, () => {
         triggerGlitch();
         scheduleGlitch();
@@ -115,7 +81,7 @@ export default function NeonCross() {
         button.style.setProperty("--arc", "1");
         schedule(timers, () => button.style.setProperty("--arc", "0"), 120);
         scheduleArc();
-      }, randomBetween(15000, 25000));
+      }, randomBetween(25000, 40000));
     };
 
     const stop = (staticMode) => {
@@ -184,31 +150,13 @@ export default function NeonCross() {
       title="Нажмите для эффекта электрического сбоя"
       onClick={() => triggerGlitchRef.current?.()}
     >
-      <svg className="site-nav-cross-art" viewBox="0 0 64 96" fill="none" aria-hidden="true">
-        <defs>
-          <filter id="site-nav-cross-grain">
-            <feTurbulence type="fractalNoise" baseFrequency=".75" numOctaves="1" stitchTiles="stitch" />
-            <feColorMatrix type="saturate" values="0" />
-          </filter>
-        </defs>
-        <path d={OUTLINE} className="site-nav-cross-base-outer" />
-        <path d={OUTLINE} className="site-nav-cross-base-core" />
+      <svg className="site-nav-cross-art" viewBox="-60 -60 184 216" fill="none" aria-hidden="true">
         <g className="site-nav-cross-breath">
           <g className="site-nav-cross-neon">
-            {SEGMENTS.map(({ className, d }) => (
-              <g key={className} className={`site-nav-cross-segment ${className}`}>
-                <path d={d} className="site-nav-cross-outer" />
-                <path d={d} className="site-nav-cross-core" />
-              </g>
-            ))}
+            <path d={OUTLINE} className="site-nav-cross-outer" />
+            <path d={OUTLINE} className="site-nav-cross-core" />
           </g>
         </g>
-        <g className="site-nav-cross-mounts">
-          <circle cx="32" cy="8" r="1.25" />
-          <circle cx="58" cy="63.5" r="1.25" />
-          <circle cx="32" cy="90" r="1.25" />
-        </g>
-        <rect className="site-nav-cross-grain" width="64" height="96" filter="url(#site-nav-cross-grain)" />
       </svg>
     </button>
   );
