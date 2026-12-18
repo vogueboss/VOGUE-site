@@ -42,6 +42,10 @@
   align-items: start;
 }
 
+.vc-album > div {
+  min-width: 0;
+}
+
 .vc-cascade {
   position: relative;
   width: min(100%, 720px);
@@ -111,6 +115,7 @@
   text-transform: uppercase;
   font-size: clamp(2rem, 4vw, 4rem);
   line-height: 1.15;
+  overflow-wrap: anywhere;
 }
 
 .vc-count {
@@ -211,12 +216,19 @@
 
 .vc-idx {
   width: 1.75rem;
+  flex-shrink: 0;
   font-size: 12px;
+}
+
+.vc-row-play,
+.vc-duration {
+  flex-shrink: 0;
 }
 
 .vc-thumb {
   width: 2.25rem;
   height: 2.25rem;
+  flex-shrink: 0;
   object-fit: cover;
 }
 
@@ -343,6 +355,17 @@
   }
 }
 
+@media (max-width: 560px) {
+  .vc-heading {
+    font-size: clamp(2.1rem, 10.5vw, 4rem);
+  }
+
+  .vc-kicker {
+    letter-spacing: 0.2em;
+    overflow-wrap: anywhere;
+  }
+}
+
 @media (max-width: 480px) {
   .vc-root {
     gap: 3.5rem;
@@ -353,6 +376,14 @@
     width: min(100%, 380px);
     margin-left: auto;
     margin-right: auto;
+  }
+
+  .vc-idx {
+    width: 1.5rem;
+  }
+
+  .vc-row-play {
+    display: inline-flex;
   }
 
   .vc-album--traumatized-2026 .vc-cascade::before {

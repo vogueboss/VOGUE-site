@@ -63,11 +63,13 @@ export function PlayerProvider({ children }) {
   const retriedSrcRef = useRef(null);
   const shuffleEnabledRef = useRef(false);
   const repeatOneRef = useRef(false);
+  const repeatAllRef = useRef(false);
   const playbackRateRef = useRef(1);
   const shuffleOrderRef = useRef([]);
   const shuffleGroupRef = useRef(null);
   const [shuffleEnabled, setShuffleEnabled] = useState(false);
   const [repeatOne, setRepeatOne] = useState(false);
+  const [repeatMode, setRepeatMode] = useState("off");
   const [currentIndex, setCurrentIndex] = useState(-1);
   const [isPlaying, setIsPlaying] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
@@ -280,7 +282,18 @@ export function PlayerProvider({ children }) {
   const toggleRepeatOne = useCallback(() => {
     const enabled = !repeatOneRef.current;
     repeatOneRef.current = enabled;
+    repeatAllRef.current = false;
     setRepeatOne(enabled);
+    setRepeatMode(enabled ? "one" : "off");
+  }, []);
+
+  const cycleRepeat = useCallback(() => {
+    const current = repeatOneRef.current ? "one" : repeatAllRef.current ? "all" : "off";
+    const nextMode = current === "off" ? "all" : current === "all" ? "one" : "off";
+    repeatOneRef.current = nextMode === "one";
+    repeatAllRef.current = nextMode === "all";
+    setRepeatOne(nextMode === "one");
+    setRepeatMode(nextMode);
   }, []);
 
   const playTrack = useCallback(
@@ -337,6 +350,10 @@ export function PlayerProvider({ children }) {
       const upcoming = current + 1;
       if (upcoming < activeQueue.length) {
         playAt(upcoming, activeQueue, queueId);
+        return true;
+      }
+      if (repeatAllRef.current && activeQueue.length > 0) {
+        playAt(0, activeQueue, queueId);
         return true;
       }
       return false;
@@ -465,6 +482,7 @@ export function PlayerProvider({ children }) {
     error,
     shuffleEnabled,
     repeatOne,
+    repeatMode,
     hasNext,
     hasPrev,
     playTrack,
@@ -473,6 +491,7 @@ export function PlayerProvider({ children }) {
     prev,
     toggleShuffle,
     toggleRepeatOne,
+    cycleRepeat,
     seek,
     setVolume,
     setPlaybackRate,

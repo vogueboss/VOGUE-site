@@ -1,6 +1,24 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { usePlayer } from "../context/PlayerContext.jsx";
 import { encodeMediaPath, formatTime } from "../utils/media.js";
+import MobilePlayer from "./MobilePlayer.jsx";
+
+function useIsMobilePlayer() {
+  const query = "(max-width: 1199px)";
+  const [matches, setMatches] = useState(() => (
+    typeof window !== "undefined" && window.matchMedia(query).matches
+  ));
+
+  useEffect(() => {
+    const mediaQuery = window.matchMedia(query);
+    const onChange = (event) => setMatches(event.matches);
+    setMatches(mediaQuery.matches);
+    mediaQuery.addEventListener("change", onChange);
+    return () => mediaQuery.removeEventListener("change", onChange);
+  }, []);
+
+  return matches;
+}
 
 function ModeButton({ active, onClick, label, children }) {
   return (
@@ -344,6 +362,7 @@ export default function Player() {
     error,
     shuffleEnabled,
     repeatOne,
+    repeatMode,
     hasNext,
     hasPrev,
     nextTrack,
@@ -352,12 +371,14 @@ export default function Player() {
     prev,
     toggleShuffle,
     toggleRepeatOne,
+    cycleRepeat,
     seek,
     setVolume,
     setPlaybackRate,
     openExpanded,
     closeExpanded,
   } = usePlayer();
+  const isMobilePlayer = useIsMobilePlayer();
 
   const controlsTimerRef = useRef(null);
   const playerBarMainRef = useRef(null);
@@ -533,10 +554,46 @@ export default function Player() {
   };
 
   useEffect(() => {
-    if (isPlayerViewOpen && artworkRef.current?.complete && artworkRef.current.naturalWidth > 0) {
+    if (!isMobilePlayer && isPlayerViewOpen && artworkRef.current?.complete && artworkRef.current.naturalWidth > 0) {
       onArtworkLoad({ currentTarget: artworkRef.current });
     }
-  }, [isPlayerViewOpen, artwork]);
+  }, [isMobilePlayer, isPlayerViewOpen, artwork]);
+
+  if (isMobilePlayer) {
+    return (
+      <MobilePlayer
+        covers={covers}
+        currentTrack={currentTrack}
+        isPlaying={isPlaying}
+        currentTime={currentTime}
+        duration={duration}
+        playbackRate={playbackRate}
+        isFullscreenOpen={isFullscreenOpen}
+        error={error}
+        shuffleEnabled={shuffleEnabled}
+        repeatMode={repeatMode}
+        hasNext={hasNext}
+        hasPrev={hasPrev}
+        toggle={toggle}
+        next={next}
+        prev={prev}
+        toggleShuffle={toggleShuffle}
+        cycleRepeat={cycleRepeat}
+        setPlaybackRate={setPlaybackRate}
+        onSeek={onSeek}
+        openExpanded={handleOpenExpanded}
+        closePlayerView={closePlayerView}
+        isLyricsOpen={isLyricsOpen}
+        toggleLyrics={toggleLyrics}
+        lyrics={lyrics}
+        lyricsScrollRef={lyricsScrollRef}
+        manualLyricsScroll={manualLyricsScroll}
+        pauseLyricsAutoScroll={pauseLyricsAutoScroll}
+        returnLyricsToCurrentTime={returnLyricsToCurrentTime}
+        handleLyricsKeyDown={handleLyricsKeyDown}
+      />
+    );
+  }
 
   return (
     <>
