@@ -42,3 +42,9 @@ export function formatTime(seconds) {
 export function padIndex(index) {
   return String(index).padStart(2, "0");
 }
+
+export const PLAYBACK_SPEEDS = [1, 1.2, 1.4];
+
+export function formatSpeed(rate) {
+  return `${rate}x`;
+}

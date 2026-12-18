@@ -1,6 +1,8 @@
-import { formatTime } from "../utils/media.js";
+import { useEffect, useRef, useState } from "react";
+import { PLAYBACK_SPEEDS, formatSpeed, formatTime } from "../utils/media.js";
 
-const MOBILE_SPEEDS = [1, 1.5, 2];
+const RING_RADIUS = 25;
+const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
 
 function PlayIcon() {
   return (
@@ -22,8 +24,8 @@ function PauseIcon() {
 function PrevIcon() {
   return (
     <svg viewBox="0 0 24 24" aria-hidden="true">
-      <rect x="4" y="5" width="2.2" height="14" rx="1" fill="currentColor" stroke="none" />
-      <path d="M19 5v14l-11-7z" fill="currentColor" stroke="none" />
+      <rect x="3" y="4.5" width="3.2" height="15" rx="1.2" fill="currentColor" stroke="none" />
+      <path d="M21 4.5v15L9 12z" fill="currentColor" stroke="none" />
     </svg>
   );
 }
@@ -31,8 +33,8 @@ function PrevIcon() {
 function NextIcon() {
   return (
     <svg viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M5 5v14l11-7z" fill="currentColor" stroke="none" />
-      <rect x="17.8" y="5" width="2.2" height="14" rx="1" fill="currentColor" stroke="none" />
+      <path d="M3 4.5v15l12-7.5z" fill="currentColor" stroke="none" />
+      <rect x="17.8" y="4.5" width="3.2" height="15" rx="1.2" fill="currentColor" stroke="none" />
     </svg>
   );
 }
@@ -78,16 +80,15 @@ function ChevronDownIcon() {
   );
 }
 
-function BackIcon() {
+function SpeedIcon() {
   return (
     <svg viewBox="0 0 24 24" aria-hidden="true">
-      <path d="m15 5-7 7 7 7" />
+      <path d="M4.5 18a8.5 8.5 0 1 1 15 0" />
+      <path d="m12 14 4-5" />
+      <circle cx="12" cy="14" r="1.25" />
+      <path d="M7 17h.01M17 17h.01" />
     </svg>
   );
-}
-
-function formatSpeed(rate) {
-  return `${String(rate).replace(".", ",")}×`;
 }
 
 export default function MobilePlayer({
@@ -121,7 +122,18 @@ export default function MobilePlayer({
   returnLyricsToCurrentTime,
   handleLyricsKeyDown,
 }) {
+  const [speedMenuOpen, setSpeedMenuOpen] = useState(false);
+  const speedRef = useRef(null);
   const artwork = currentTrack?.cover || covers.artwork;
+  const [backdrop, setBackdrop] = useState({ current: artwork, previous: null, id: 0 });
+
+  useEffect(() => {
+    setBackdrop((previous) => (
+      previous.current === artwork
+        ? previous
+        : { current: artwork, previous: previous.current, id: previous.id + 1 }
+    ));
+  }, [artwork]);
   const displayTitle = currentTrack?.title || "VOGUE";
   const displayArtist = currentTrack?.artist || (currentTrack ? null : "Выберите трек");
   const progress = duration > 0 ? Math.min(Math.max(currentTime / duration, 0), 1) : 0;
@@ -131,11 +143,26 @@ export default function MobilePlayer({
       ? "Повторять очередь"
       : "Повтор выключен";
 
-  const cycleSpeed = () => {
-    const index = MOBILE_SPEEDS.indexOf(playbackRate);
-    const nextSpeed = MOBILE_SPEEDS[(index + 1) % MOBILE_SPEEDS.length] ?? MOBILE_SPEEDS[0];
-    setPlaybackRate(nextSpeed);
-  };
+  useEffect(() => {
+    if (!speedMenuOpen) return undefined;
+
+    const closeOnOutsideClick = (event) => {
+      if (!speedRef.current?.contains(event.target)) {
+        setSpeedMenuOpen(false);
+      }
+    };
+
+    document.addEventListener("pointerdown", closeOnOutsideClick);
+    document.addEventListener("click", closeOnOutsideClick);
+    return () => {
+      document.removeEventListener("pointerdown", closeOnOutsideClick);
+      document.removeEventListener("click", closeOnOutsideClick);
+    };
+  }, [speedMenuOpen]);
+
+  useEffect(() => {
+    if (!isFullscreenOpen) setSpeedMenuOpen(false);
+  }, [isFullscreenOpen]);
 
   return (
     <>
@@ -152,14 +179,32 @@ export default function MobilePlayer({
             {displayArtist ? <span className="mplayer-bar-artist">{displayArtist}</span> : null}
           </span>
         </button>
-        <button
-          type="button"
-          className="mplayer-bar-play"
-          onClick={toggle}
-          aria-label={isPlaying ? "Пауза" : "Воспроизвести"}
-        >
-          {isPlaying ? <PauseIcon /> : <PlayIcon />}
-        </button>
+        <div className="mplayer-bar-play-wrap">
+          <svg className="mplayer-progress-ring" viewBox="0 0 56 56" aria-hidden="true">
+            <circle
+              className="mplayer-progress-ring-track"
+              cx="28"
+              cy="28"
+              r={RING_RADIUS}
+            />
+            <circle
+              className="mplayer-progress-ring-value"
+              cx="28"
+              cy="28"
+              r={RING_RADIUS}
+              strokeDasharray={RING_CIRCUMFERENCE}
+              strokeDashoffset={RING_CIRCUMFERENCE * (1 - progress)}
+            />
+          </svg>
+          <button
+            type="button"
+            className="mplayer-bar-play"
+            onClick={toggle}
+            aria-label={isPlaying ? "Пауза" : "Воспроизвести"}
+          >
+            {isPlaying ? <PauseIcon /> : <PlayIcon />}
+          </button>
+        </div>
         {error ? <p className="mplayer-error">{error}</p> : null}
       </div>
 
@@ -170,6 +215,22 @@ export default function MobilePlayer({
           aria-modal="true"
           aria-label="Плеер"
         >
+          <div className="mplayer-backdrop" aria-hidden="true">
+            {backdrop.previous ? (
+              <div
+                className="mplayer-backdrop-layer"
+                style={{ backgroundImage: `url("${backdrop.previous}")` }}
+              />
+            ) : null}
+            {backdrop.current ? (
+              <div
+                key={backdrop.id}
+                className="mplayer-backdrop-layer is-current"
+                style={{ backgroundImage: `url("${backdrop.current}")` }}
+              />
+            ) : null}
+          </div>
+
           <div className="mplayer-top">
             <button
               type="button"
@@ -182,7 +243,46 @@ export default function MobilePlayer({
           </div>
 
           <div className="mplayer-artwork-stage">
-            {artwork ? <img src={artwork} alt="" className="mplayer-artwork" /> : null}
+            <div className="mplayer-stage-frame">
+              {artwork ? (
+                <img
+                  src={artwork}
+                  alt=""
+                  className={`mplayer-artwork${isLyricsOpen ? " is-hidden" : ""}`}
+                  aria-hidden={isLyricsOpen}
+                />
+              ) : null}
+              <aside
+                ref={lyricsScrollRef}
+                className={`mplayer-stage-lyrics${isLyricsOpen ? " is-visible" : ""}`}
+                role="region"
+                aria-label="Текст песни"
+                aria-hidden={!isLyricsOpen}
+                tabIndex={isLyricsOpen ? 0 : -1}
+                onWheel={pauseLyricsAutoScroll}
+                onTouchMove={pauseLyricsAutoScroll}
+                onKeyDown={handleLyricsKeyDown}
+              >
+                {lyrics.trackId !== currentTrack?.id || lyrics.status === "loading" ? (
+                  <p>Загружаем текст…</p>
+                ) : lyrics.status === "loaded" ? (
+                  <>
+                    <button
+                      type="button"
+                      className={`mplayer-lyrics-current${manualLyricsScroll ? " is-visible" : ""}`}
+                      onClick={returnLyricsToCurrentTime}
+                      aria-hidden={!manualLyricsScroll}
+                      tabIndex={manualLyricsScroll ? 0 : -1}
+                    >
+                      К текущему моменту
+                    </button>
+                    <div className="mplayer-lyrics-text">{lyrics.text}</div>
+                  </>
+                ) : (
+                  <p>Текст песни пока отсутствует</p>
+                )}
+              </aside>
+            </div>
           </div>
 
           <div className="mplayer-meta">
@@ -252,7 +352,7 @@ export default function MobilePlayer({
             </button>
             <button
               type="button"
-              className={`mplayer-extra-button${isLyricsOpen ? " is-active" : ""}`}
+              className={`mplayer-extra-button mplayer-extra-lyrics${isLyricsOpen ? " is-active" : ""}`}
               onClick={toggleLyrics}
               disabled={!currentTrack}
               aria-label="Текст песни"
@@ -260,6 +360,37 @@ export default function MobilePlayer({
             >
               <LyricsIcon />
             </button>
+            <div className="mplayer-speed-wrap" ref={speedRef}>
+              <button
+                type="button"
+                className={`mplayer-extra-button mplayer-speed${playbackRate !== 1 ? " is-active" : ""}`}
+                onClick={() => setSpeedMenuOpen((open) => !open)}
+                aria-label="Скорость воспроизведения"
+                title="Скорость воспроизведения"
+                aria-expanded={speedMenuOpen}
+              >
+                <SpeedIcon />
+              </button>
+              {speedMenuOpen ? (
+                <div className="mplayer-speed-menu" role="menu" aria-label="Скорость воспроизведения">
+                  {PLAYBACK_SPEEDS.map((speed) => (
+                    <button
+                      key={speed}
+                      type="button"
+                      role="menuitem"
+                      className={playbackRate === speed ? "is-selected" : ""}
+                      aria-checked={playbackRate === speed}
+                      onClick={() => {
+                        setPlaybackRate(speed);
+                        setSpeedMenuOpen(false);
+                      }}
+                    >
+                      {formatSpeed(speed)}
+                    </button>
+                  ))}
+                </div>
+              ) : null}
+            </div>
             <button
               type="button"
               className={`mplayer-extra-button${repeatMode !== "off" ? " is-active" : ""}`}
@@ -269,59 +400,7 @@ export default function MobilePlayer({
             >
               {repeatMode === "one" ? <RepeatOneIcon /> : <RepeatAllIcon />}
             </button>
-            <button
-              type="button"
-              className="mplayer-extra-button mplayer-speed"
-              onClick={cycleSpeed}
-              aria-label={`Скорость: ${formatSpeed(playbackRate)}`}
-            >
-              {formatSpeed(playbackRate)}
-            </button>
           </div>
-
-          {isLyricsOpen ? (
-            <div className="mplayer-lyrics-view" role="region" aria-label="Текст песни">
-              <div className="mplayer-lyrics-head">
-                <button
-                  type="button"
-                  className="mplayer-close"
-                  onClick={toggleLyrics}
-                  aria-label="Назад к плееру"
-                >
-                  <BackIcon />
-                </button>
-                <span className="mplayer-lyrics-title">{displayTitle}</span>
-              </div>
-              <aside
-                ref={lyricsScrollRef}
-                className="mplayer-lyrics"
-                aria-label="Текст песни"
-                tabIndex={0}
-                onWheel={pauseLyricsAutoScroll}
-                onTouchMove={pauseLyricsAutoScroll}
-                onKeyDown={handleLyricsKeyDown}
-              >
-                {lyrics.trackId !== currentTrack?.id || lyrics.status === "loading" ? (
-                  <p>Загружаем текст…</p>
-                ) : lyrics.status === "loaded" ? (
-                  <>
-                    <button
-                      type="button"
-                      className={`mplayer-lyrics-current${manualLyricsScroll ? " is-visible" : ""}`}
-                      onClick={returnLyricsToCurrentTime}
-                      aria-hidden={!manualLyricsScroll}
-                      tabIndex={manualLyricsScroll ? 0 : -1}
-                    >
-                      К текущему моменту
-                    </button>
-                    <div className="mplayer-lyrics-text">{lyrics.text}</div>
-                  </>
-                ) : (
-                  <p>Текст песни пока отсутствует</p>
-                )}
-              </aside>
-            </div>
-          ) : null}
         </div>
       ) : null}
     </>

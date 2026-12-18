@@ -1,6 +1,5 @@
 import { useMemo } from "react";
-import { YEARS, getCovers, getYearEntry } from "../data/catalog.js";
-import { navigate } from "../hooks/useHashRoute.js";
+import { getCovers, getYearEntry } from "../data/catalog.js";
 import { usePlayer } from "../context/PlayerContext.jsx";
 import { encodeMediaPath } from "../utils/media.js";
 import { CascadeYear } from "./CascadeYear.tsx";
@@ -45,9 +44,6 @@ export default function YearPage({ year }) {
   const covers = getCovers();
   const fallbackCover = covers.artwork || "/covers/av2.png";
   const { currentTrack, isPlaying, playTrack, toggle } = usePlayer();
-  const currentIndex = YEARS.indexOf(year);
-  const prevYear = currentIndex > 0 ? YEARS[currentIndex - 1] : null;
-  const nextYear = currentIndex >= 0 && currentIndex < YEARS.length - 1 ? YEARS[currentIndex + 1] : null;
 
   const onPlay = (track) => {
     if (!track) {
@@ -86,40 +82,6 @@ export default function YearPage({ year }) {
         activeId={currentTrack?.id ?? null}
         isPlaying={isPlaying}
       />
-
-      {(prevYear || nextYear) ? (
-        <nav className="year-nav" aria-label="Навигация по годам">
-          {prevYear ? (
-            <a
-              href={`#/${prevYear}`}
-              className="year-nav-link year-nav-prev"
-              onClick={(event) => {
-                event.preventDefault();
-                navigate(`/${prevYear}`);
-              }}
-            >
-              ← {prevYear}
-            </a>
-          ) : (
-            <span className="year-nav-link year-nav-disabled" aria-hidden="true">←</span>
-          )}
-
-          {nextYear ? (
-            <a
-              href={`#/${nextYear}`}
-              className="year-nav-link year-nav-next"
-              onClick={(event) => {
-                event.preventDefault();
-                navigate(`/${nextYear}`);
-              }}
-            >
-              {nextYear} →
-            </a>
-          ) : (
-            <span className="year-nav-link year-nav-disabled" aria-hidden="true">→</span>
-          )}
-        </nav>
-      ) : null}
     </section>
   );
 }

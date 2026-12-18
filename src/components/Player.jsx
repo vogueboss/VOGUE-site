@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { usePlayer } from "../context/PlayerContext.jsx";
-import { encodeMediaPath, formatTime } from "../utils/media.js";
+import { PLAYBACK_SPEEDS, encodeMediaPath, formatSpeed, formatTime } from "../utils/media.js";
 import MobilePlayer from "./MobilePlayer.jsx";
 
 function useIsMobilePlayer() {
@@ -63,6 +63,24 @@ function SpeedIcon() {
   );
 }
 
+function PrevTrackIcon() {
+  return (
+    <svg className="icon-prev" viewBox="0 0 24 24" aria-hidden="true">
+      <rect x="3" y="4.5" width="3.2" height="15" rx="1.2" fill="currentColor" stroke="none" />
+      <path d="M21 4.5v15L9 12z" fill="currentColor" stroke="none" />
+    </svg>
+  );
+}
+
+function NextTrackIcon() {
+  return (
+    <svg className="icon-next" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M3 4.5v15l12-7.5z" fill="currentColor" stroke="none" />
+      <rect x="17.8" y="4.5" width="3.2" height="15" rx="1.2" fill="currentColor" stroke="none" />
+    </svg>
+  );
+}
+
 function LyricsIcon() {
   return (
     <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -118,7 +136,6 @@ function PlayerTransportControls({
 }) {
   const [speedMenuOpen, setSpeedMenuOpen] = useState(false);
   const speedRef = useRef(null);
-  const speeds = [1, 1.2, 1.4];
 
   useEffect(() => {
     if (!speedMenuOpen) return undefined;
@@ -143,7 +160,7 @@ function PlayerTransportControls({
         <ShuffleIcon />
       </ModeButton>
       <button type="button" onClick={prev} disabled={!hasPrev} aria-label="Назад" title="Назад">
-        <span className="icon-prev" aria-hidden="true" />
+        <PrevTrackIcon />
       </button>
       <button
         type="button"
@@ -161,7 +178,7 @@ function PlayerTransportControls({
         aria-label="Следующий трек"
         title={nextTrack ? `${nextTrack.title} — ${nextTrack.artist || "VOGUE"}` : "Следующий трек"}
       >
-        <span className="icon-next" aria-hidden="true" />
+        <NextTrackIcon />
       </button>
       <ModeButton active={repeatOne} onClick={toggleRepeatOne} label="Повторять трек">
         <RepeatOneIcon />
@@ -179,7 +196,7 @@ function PlayerTransportControls({
         </button>
         {speedMenuOpen ? (
           <div className="player-speed-menu" role="menu" aria-label="Скорость воспроизведения">
-            {speeds.map((speed) => (
+            {PLAYBACK_SPEEDS.map((speed) => (
               <button
                 key={speed}
                 type="button"
@@ -190,7 +207,7 @@ function PlayerTransportControls({
                   setSpeedMenuOpen(false);
                 }}
               >
-                {`${String(speed).replace(".", ",")}×`}
+                {formatSpeed(speed)}
               </button>
             ))}
           </div>
@@ -445,7 +462,10 @@ export default function Player() {
   }, [isPlayerViewOpen, closePlayerView, revealPlayerBar]);
 
   useEffect(() => {
-    if (!isLyricsOpen || !currentTrack?.id || !currentTrack.src) {
+    // При закрытии текста сохраняем последний результат: так текст не
+    // сменяется заглушкой во время анимации исчезновения.
+    if (!isLyricsOpen) return;
+    if (!currentTrack?.id || !currentTrack.src) {
       setLyrics({ trackId: null, status: "idle", text: "" });
       return;
     }
