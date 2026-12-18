@@ -129,6 +129,14 @@ export default function NeonCross() {
     };
 
     triggerGlitchRef.current = triggerGlitch;
+
+    const handlePathClick = (event) => {
+      event.stopPropagation();
+      triggerGlitch();
+    };
+    const paths = button.querySelectorAll(".site-nav-cross-outer, .site-nav-cross-core");
+    paths.forEach((path) => path.addEventListener("click", handlePathClick));
+
     document.addEventListener("visibilitychange", handleVisibility);
     motionPreference.addEventListener("change", handleMotionPreference);
     start();
@@ -136,6 +144,7 @@ export default function NeonCross() {
     return () => {
       stop(false);
       triggerGlitchRef.current = null;
+      paths.forEach((path) => path.removeEventListener("click", handlePathClick));
       document.removeEventListener("visibilitychange", handleVisibility);
       motionPreference.removeEventListener("change", handleMotionPreference);
     };
@@ -147,7 +156,6 @@ export default function NeonCross() {
       type="button"
       className="site-nav-cross"
       aria-label="Неоновый крест — нажмите для мерцания"
-      title="Нажмите для эффекта электрического сбоя"
       onClick={() => triggerGlitchRef.current?.()}
     >
       <svg className="site-nav-cross-art" viewBox="-60 -60 184 216" fill="none" aria-hidden="true">

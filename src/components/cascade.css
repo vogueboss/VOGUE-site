@@ -14,16 +14,21 @@
 }
 
 .vc-root {
+  --vc-root-gap: 6rem;
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: 6rem;
+  gap: var(--vc-root-gap);
 }
 
 .vc-section-heading {
   display: flex;
   justify-content: flex-start;
-  margin: 0 0 1.5rem;
+  margin: 0 0 2rem;
+}
+
+.vc-section-heading + .vc-album {
+  margin-top: calc(var(--vc-root-gap) * -1);
 }
 
 .vc-heading {
@@ -31,7 +36,7 @@
   font-family: Unbounded, sans-serif;
   font-weight: 700;
   text-transform: uppercase;
-  font-size: clamp(4rem, 6vw, 8rem);
+  font-size: clamp(3rem, 5vw, 6rem);
   line-height: 0.9;
   letter-spacing: -0.04em;
   color: var(--vc-fg);
@@ -119,7 +124,7 @@
   font-family: Unbounded, sans-serif;
   font-weight: 600;
   text-transform: uppercase;
-  font-size: clamp(2rem, 4vw, 4rem);
+  font-size: clamp(1.5rem, 3vw, 3rem);
   line-height: 1.15;
   overflow-wrap: anywhere;
 }
@@ -460,7 +465,7 @@
 
 @media (max-width: 900px) {
   .vc-root {
-    gap: 4rem;
+    --vc-root-gap: 4rem;
   }
 
   .vc-album--traumatized-2026 .vc-cascade::before {
@@ -487,7 +492,7 @@
 
 @media (max-width: 560px) {
   .vc-heading {
-    font-size: clamp(2.1rem, 10.5vw, 4rem);
+    font-size: clamp(1.8rem, 9vw, 3.5rem);
   }
 
   .vc-kicker {
@@ -498,7 +503,7 @@
 
 @media (max-width: 480px) {
   .vc-root {
-    gap: 3.5rem;
+    --vc-root-gap: 3.5rem;
   }
 
   .vc-cascade {
@@ -535,11 +540,11 @@
 
 @media (min-width: 600px) and (max-width: 900px) {
   .vc-root {
-    gap: 2.5rem;
+    --vc-root-gap: 2.5rem;
   }
 
   .vc-section-heading {
-    margin-bottom: 1rem;
+    margin-bottom: 1.25rem;
   }
 
   .vc-album {
@@ -583,8 +588,22 @@
 }
 
 @media (max-width: 490px) {
+  .vc-album .vc-cascade,
+  .vc-album--traumatized-2026 .vc-cascade {
+    aspect-ratio: auto !important;
+    height: auto !important;
+  }
+
+  .vc-album .vc-cascade-img.vc-cascade-img--main,
+  .vc-album--traumatized-2026 .vc-cascade-img.vc-cascade-img--main {
+    position: static;
+    height: auto;
+    object-fit: contain;
+  }
+
   .vc-album {
     justify-items: center;
+    row-gap: 0.75rem;
   }
 
   .vc-album > div {
@@ -627,7 +646,7 @@
     width: 100%;
     height: 100%;
     object-fit: contain;
-    object-position: center;
+    object-position: top center;
     background: transparent;
     box-shadow: none;
   }
@@ -635,4 +654,112 @@
   .vc-cascade:hover .vc-cascade-img {
     transform: none;
   }
+}
+
+/* Адаптация под 2K / QHD */
+@media (min-width: 2000px) {
+  .vc-root {
+    --vc-root-gap: 7rem;
+  }
+
+  .vc-cascade {
+    width: min(100%, 900px);
+  }
+
+  .vc-heading {
+    font-size: clamp(3rem, 4vw, 7rem);
+  }
+
+  .vc-h {
+    font-size: clamp(1.5rem, 2.5vw, 3.5rem);
+  }
+
+  .vc-album {
+    gap: 3rem;
+  }
+
+  .vc-singles-grid {
+    gap: 0 3rem;
+  }
+
+  .vc-kicker {
+    font-size: 13px;
+  }
+
+  .vc-title {
+    font-size: clamp(1rem, 1.1vw, 1.35rem);
+  }
+
+  .vc-idx {
+    font-size: 14px;
+    width: 2rem;
+  }
+
+  .vc-artist,
+  .vc-duration {
+    font-size: 13px;
+  }
+}
+
+/* Адаптация под 4K / UHD */
+@media (min-width: 3000px) {
+  .vc-root {
+    --vc-root-gap: 14rem;
+  }
+
+  .vc-cascade {
+    width: min(100%, 1200px);
+  }
+
+  .vc-heading {
+    font-family: Unbounded, sans-serif;
+    font-weight: 700;
+    font-size: clamp(6rem, 5vw, 14rem);
+  }
+
+  .vc-h {
+    font-family: Unbounded, sans-serif;
+    font-weight: 600;
+    font-size: clamp(3rem, 2.8vw, 6.5rem);
+  }
+
+  .vc-album {
+    gap: 6rem;
+  }
+
+  .vc-singles-grid {
+    gap: 0 6rem;
+  }
+
+  .vc-kicker {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 20px;
+  }
+
+  .vc-title {
+    font-family: Manrope, sans-serif;
+    font-size: clamp(1.8rem, 1.4vw, 2.6rem);
+  }
+
+  .vc-idx {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 22px;
+    width: 3rem;
+  }
+
+  .vc-artist,
+  .vc-duration {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 20px;
+  }
+}
+
+/* Локальная корректировка вертикальных промежутков */
+.vc-album--worst-day {
+  margin-top: -1.5rem;
+}
+
+.vc-album--zlo {
+  margin-top: -1.5rem;
+  margin-bottom: -1rem;
 }

@@ -59,8 +59,8 @@ export default function YearPage({ year }) {
         <section className="year-page year-page--coming-soon" aria-label="Новый альбом скоро выйдет">
           <div className="coming-soon-marquee">
             <div className="coming-soon-marquee__track">
-              <span>NEW ALBUM COMING SOON · NEW ALBUM COMING SOON · </span>
-              <span aria-hidden="true">NEW ALBUM COMING SOON · NEW ALBUM COMING SOON · </span>
+              <span>N3W ALBUM C00MING S00N · </span>
+              <span aria-hidden="true">N3W ALBUM C00MING S00N · </span>
             </div>
           </div>
         </section>

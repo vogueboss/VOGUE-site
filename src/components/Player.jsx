@@ -400,6 +400,11 @@ export default function Player() {
   const controlsTimerRef = useRef(null);
   const playerBarMainRef = useRef(null);
   const artworkRef = useRef(null);
+  const tiltRef = useRef({ x: 0, y: 0, targetX: 0, targetY: 0 });
+  const artworkDraggingRef = useRef(false);
+  const artworkMovedRef = useRef(false);
+  const artworkPointerStartRef = useRef(null);
+  const tiltRafRef = useRef(null);
   const lyricsScrollRef = useRef(null);
   const manualLyricsScrollRef = useRef(false);
   const [playerBarVisible, setPlayerBarVisible] = useState(true);
@@ -579,6 +584,79 @@ export default function Player() {
     }
   }, [isMobilePlayer, isPlayerViewOpen, artwork]);
 
+  useEffect(() => {
+    if (!isFullscreenOpen) {
+      if (artworkRef.current) artworkRef.current.style.transform = "";
+      tiltRef.current = { x: 0, y: 0, targetX: 0, targetY: 0 };
+      return undefined;
+    }
+
+    const animate = () => {
+      const tilt = tiltRef.current;
+      const easing = artworkDraggingRef.current ? 0.18 : 0.1;
+      tilt.x += (tilt.targetX - tilt.x) * easing;
+      tilt.y += (tilt.targetY - tilt.y) * easing;
+      if (artworkRef.current) {
+        const scale = artworkDraggingRef.current ? 1.03 : 1;
+        artworkRef.current.style.transform =
+          `perspective(1100px) rotateY(${tilt.x.toFixed(3)}deg) rotateX(${tilt.y.toFixed(3)}deg) scale(${scale})`;
+      }
+      tiltRafRef.current = window.requestAnimationFrame(animate);
+    };
+    tiltRafRef.current = window.requestAnimationFrame(animate);
+    return () => {
+      if (tiltRafRef.current) window.cancelAnimationFrame(tiltRafRef.current);
+    };
+  }, [isFullscreenOpen]);
+
+  const handleArtworkPointerDown = useCallback((event) => {
+    if (event.pointerType === "mouse" && event.button !== 0) return;
+    artworkDraggingRef.current = true;
+    artworkMovedRef.current = false;
+    artworkPointerStartRef.current = { x: event.clientX, y: event.clientY };
+    try {
+      event.currentTarget.setPointerCapture(event.pointerId);
+    } catch (error) {
+      // Ignore capture errors.
+    }
+    event.preventDefault();
+  }, []);
+
+  const handleArtworkPointerMove = useCallback((event) => {
+    if (!artworkDraggingRef.current) return;
+    const start = artworkPointerStartRef.current;
+    if (start && Math.hypot(event.clientX - start.x, event.clientY - start.y) > 4) {
+      artworkMovedRef.current = true;
+    }
+    const xRatio = (event.clientX / window.innerWidth - 0.5) * 2;
+    const yRatio = (event.clientY / window.innerHeight - 0.5) * 2;
+    tiltRef.current.targetX = Math.max(-12, Math.min(12, xRatio * 12));
+    tiltRef.current.targetY = Math.max(-12, Math.min(12, -yRatio * 12));
+    event.preventDefault();
+  }, []);
+
+  const handleArtworkPointerUp = useCallback((event) => {
+    if (!artworkDraggingRef.current) return;
+    artworkDraggingRef.current = false;
+    tiltRef.current.targetX = 0;
+    tiltRef.current.targetY = 0;
+    try {
+      event.currentTarget.releasePointerCapture(event.pointerId);
+    } catch (error) {
+      // Ignore release errors.
+    }
+  }, []);
+
+  const handleArtworkClick = useCallback((event) => {
+    if (artworkMovedRef.current) {
+      artworkMovedRef.current = false;
+      event.preventDefault();
+      event.stopPropagation();
+      return;
+    }
+    closePlayerView();
+  }, [closePlayerView]);
+
   if (isMobilePlayer) {
     return (
       <MobilePlayer
@@ -707,7 +785,11 @@ export default function Player() {
               <button
                 type="button"
                 className="player-fullscreen-artwork-button"
-                onClick={closePlayerView}
+                onClick={handleArtworkClick}
+                onPointerDown={handleArtworkPointerDown}
+                onPointerMove={handleArtworkPointerMove}
+                onPointerUp={handleArtworkPointerUp}
+                onPointerCancel={handleArtworkPointerUp}
                 aria-label="Закрыть полноэкранный плеер"
               >
                 {artwork ? (
@@ -717,6 +799,8 @@ export default function Player() {
                     alt=""
                     className="player-fullscreen-artwork"
                     onLoad={onArtworkLoad}
+                    draggable={false}
+                    onDragStart={(event) => event.preventDefault()}
                   />
                 ) : null}
               </button>

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { PLAYBACK_SPEEDS, formatSpeed, formatTime } from "../utils/media.js";
 
 const RING_RADIUS = 25;
@@ -123,7 +123,17 @@ export default function MobilePlayer({
   handleLyricsKeyDown,
 }) {
   const [speedMenuOpen, setSpeedMenuOpen] = useState(false);
+  const [fullscreenVisible, setFullscreenVisible] = useState(isFullscreenOpen);
+  const [fullscreenClosing, setFullscreenClosing] = useState(false);
+  const [fullscreenEntered, setFullscreenEntered] = useState(false);
+  const fullscreenRef = useRef(null);
+  const dragRef = useRef(null);
   const speedRef = useRef(null);
+  const artworkRef = useRef(null);
+  const tiltRef = useRef({ x: 0, y: 0, targetX: 0, targetY: 0 });
+  const artworkDraggingRef = useRef(false);
+  const tiltRafRef = useRef(null);
+  const artworkTouchRef = useRef(null);
   const artwork = currentTrack?.cover || covers.artwork;
   const [backdrop, setBackdrop] = useState({ current: artwork, previous: null, id: 0 });
 
@@ -163,6 +173,228 @@ export default function MobilePlayer({
   useEffect(() => {
     if (!isFullscreenOpen) setSpeedMenuOpen(false);
   }, [isFullscreenOpen]);
+
+  const finishFullscreenClose = () => {
+    setFullscreenClosing(false);
+    setFullscreenVisible(false);
+    setFullscreenEntered(false);
+  };
+
+  useEffect(() => {
+    if (isFullscreenOpen) {
+      setFullscreenVisible(true);
+      setFullscreenClosing(false);
+      return;
+    }
+    if (!fullscreenVisible || fullscreenClosing) return;
+    setFullscreenClosing(true);
+  }, [isFullscreenOpen, fullscreenVisible, fullscreenClosing]);
+
+  useLayoutEffect(() => {
+    if (!fullscreenVisible || !isFullscreenOpen || fullscreenClosing || fullscreenEntered) return;
+    const el = fullscreenRef.current;
+    if (!el) return;
+    void el.offsetHeight;
+    setFullscreenEntered(true);
+  }, [fullscreenVisible, isFullscreenOpen, fullscreenClosing, fullscreenEntered]);
+
+  useEffect(() => {
+    if (!fullscreenClosing) return undefined;
+    const el = fullscreenRef.current;
+    if (el) {
+      el.style.transition = "";
+      el.style.transform = "";
+    }
+    const timer = window.setTimeout(finishFullscreenClose, 420);
+    return () => {
+      window.clearTimeout(timer);
+    };
+  }, [fullscreenClosing]);
+
+  useEffect(() => {
+    const el = fullscreenRef.current;
+    if (!el || !fullscreenVisible || fullscreenClosing || !isFullscreenOpen) return undefined;
+
+    let settleTimer = 0;
+
+    const findScrollable = (node) => {
+      let current = node;
+      while (current && current !== el) {
+        const overflowY = window.getComputedStyle(current).overflowY;
+        if ((overflowY === "auto" || overflowY === "scroll") && current.scrollHeight > current.clientHeight + 1) {
+          return current;
+        }
+        current = current.parentElement;
+      }
+      return el;
+    };
+
+    const snapBack = () => {
+      el.style.transition = "transform 0.3s cubic-bezier(0.4, 0, 0.2, 1)";
+      el.style.transform = "";
+      window.clearTimeout(settleTimer);
+      settleTimer = window.setTimeout(() => {
+        if (el.isConnected) el.style.transition = "";
+      }, 330);
+    };
+
+    const release = (cancelled) => {
+      const drag = dragRef.current;
+      dragRef.current = null;
+      if (!drag || !drag.dragging) return;
+      const threshold = Math.min(140, window.innerHeight * 0.18);
+      const shouldClose = !cancelled && (
+        drag.offset > threshold || (drag.velocity > 0.55 && drag.offset > 30)
+      );
+      if (shouldClose) {
+        closePlayerView();
+      } else {
+        snapBack();
+      }
+    };
+
+    const handleTouchStart = (event) => {
+      if (event.touches.length !== 1) {
+        if (dragRef.current?.dragging) release(true);
+        dragRef.current = null;
+        return;
+      }
+      const touch = event.touches[0];
+      const scrollable = findScrollable(event.target);
+      if (scrollable && scrollable.scrollTop > 0) {
+        dragRef.current = null;
+        return;
+      }
+      window.clearTimeout(settleTimer);
+      dragRef.current = {
+        id: touch.identifier,
+        startX: touch.clientX,
+        startY: touch.clientY,
+        lastY: touch.clientY,
+        lastTime: event.timeStamp,
+        velocity: 0,
+        offset: 0,
+        dragging: false,
+      };
+    };
+
+    const handleTouchMove = (event) => {
+      const drag = dragRef.current;
+      if (!drag) return;
+      const touch = Array.from(event.touches).find((item) => item.identifier === drag.id);
+      if (!touch) return;
+      const dx = touch.clientX - drag.startX;
+      const dy = touch.clientY - drag.startY;
+      if (!drag.dragging) {
+        if (Math.abs(dx) > 8 && Math.abs(dx) >= Math.abs(dy)) {
+          dragRef.current = null;
+          return;
+        }
+        if (dy < -8) {
+          dragRef.current = null;
+          return;
+        }
+        if (dy <= 8) return;
+        drag.dragging = true;
+        el.style.transition = "none";
+      }
+      if (event.cancelable) event.preventDefault();
+      const offset = Math.max(0, dy);
+      drag.offset = offset;
+      const dt = event.timeStamp - drag.lastTime;
+      if (dt > 0) {
+        const instant = (touch.clientY - drag.lastY) / dt;
+        drag.velocity = drag.velocity * 0.7 + instant * 0.3;
+        drag.lastY = touch.clientY;
+        drag.lastTime = event.timeStamp;
+      }
+      el.style.transform = `translate3d(0, ${offset}px, 0)`;
+    };
+
+    const handleTouchEnd = () => release(false);
+    const handleTouchCancel = () => release(true);
+
+    el.addEventListener("touchstart", handleTouchStart);
+    el.addEventListener("touchmove", handleTouchMove, { passive: false });
+    el.addEventListener("touchend", handleTouchEnd);
+    el.addEventListener("touchcancel", handleTouchCancel);
+    return () => {
+      window.clearTimeout(settleTimer);
+      dragRef.current = null;
+      el.removeEventListener("touchstart", handleTouchStart);
+      el.removeEventListener("touchmove", handleTouchMove);
+      el.removeEventListener("touchend", handleTouchEnd);
+      el.removeEventListener("touchcancel", handleTouchCancel);
+    };
+  }, [fullscreenVisible, fullscreenClosing, isFullscreenOpen, closePlayerView]);
+
+  const handleFullscreenTransitionEnd = (event) => {
+    if (event.target !== event.currentTarget || event.propertyName !== "transform") return;
+    if (fullscreenClosing) finishFullscreenClose();
+  };
+
+  useEffect(() => {
+    if (!fullscreenVisible || fullscreenClosing || !isFullscreenOpen) {
+      if (artworkRef.current) artworkRef.current.style.transform = "";
+      tiltRef.current = { x: 0, y: 0, targetX: 0, targetY: 0 };
+      artworkDraggingRef.current = false;
+      return undefined;
+    }
+
+    const animate = () => {
+      const tilt = tiltRef.current;
+      const easing = artworkDraggingRef.current ? 0.18 : 0.1;
+      tilt.x += (tilt.targetX - tilt.x) * easing;
+      tilt.y += (tilt.targetY - tilt.y) * easing;
+      if (artworkRef.current) {
+        const scale = artworkDraggingRef.current ? 1.03 : 1;
+        artworkRef.current.style.transform =
+          `perspective(1100px) rotateY(${tilt.x.toFixed(3)}deg) rotateX(${tilt.y.toFixed(3)}deg) scale(${scale})`;
+      }
+      tiltRafRef.current = window.requestAnimationFrame(animate);
+    };
+    tiltRafRef.current = window.requestAnimationFrame(animate);
+    return () => {
+      if (tiltRafRef.current) window.cancelAnimationFrame(tiltRafRef.current);
+    };
+  }, [fullscreenVisible, fullscreenClosing, isFullscreenOpen]);
+
+  const handleArtworkTouchStart = (event) => {
+    if (event.touches.length !== 1) return;
+    const touch = event.touches[0];
+    artworkTouchRef.current = {
+      id: touch.identifier,
+      startX: touch.clientX,
+      startY: touch.clientY,
+      moved: false,
+    };
+    event.stopPropagation();
+  };
+
+  const handleArtworkTouchMove = (event) => {
+    const touchState = artworkTouchRef.current;
+    if (!touchState) return;
+    const touch = Array.from(event.touches).find((item) => item.identifier === touchState.id);
+    if (!touch) return;
+    if (Math.hypot(touch.clientX - touchState.startX, touch.clientY - touchState.startY) > 4) {
+      touchState.moved = true;
+    }
+    if (!touchState.moved) return;
+    event.preventDefault();
+    event.stopPropagation();
+    artworkDraggingRef.current = true;
+    const xRatio = (touch.clientX / window.innerWidth - 0.5) * 2;
+    const yRatio = (touch.clientY / window.innerHeight - 0.5) * 2;
+    tiltRef.current.targetX = Math.max(-12, Math.min(12, xRatio * 12));
+    tiltRef.current.targetY = Math.max(-12, Math.min(12, -yRatio * 12));
+  };
+
+  const handleArtworkTouchEnd = () => {
+    artworkDraggingRef.current = false;
+    tiltRef.current.targetX = 0;
+    tiltRef.current.targetY = 0;
+    artworkTouchRef.current = null;
+  };
 
   return (
     <>
@@ -208,12 +440,14 @@ export default function MobilePlayer({
         {error ? <p className="mplayer-error">{error}</p> : null}
       </div>
 
-      {isFullscreenOpen ? (
+      {fullscreenVisible ? (
         <div
-          className="mplayer-fullscreen"
+          ref={fullscreenRef}
+          className={`mplayer-fullscreen${fullscreenEntered && !fullscreenClosing ? " is-open" : ""}${fullscreenClosing ? " is-closing" : ""}`}
           role="dialog"
           aria-modal="true"
           aria-label="Плеер"
+          onTransitionEnd={handleFullscreenTransitionEnd}
         >
           <div className="mplayer-backdrop" aria-hidden="true">
             {backdrop.previous ? (
@@ -246,10 +480,17 @@ export default function MobilePlayer({
             <div className="mplayer-stage-frame">
               {artwork ? (
                 <img
+                  ref={artworkRef}
                   src={artwork}
                   alt=""
                   className={`mplayer-artwork${isLyricsOpen ? " is-hidden" : ""}`}
                   aria-hidden={isLyricsOpen}
+                  draggable={false}
+                  onDragStart={(event) => event.preventDefault()}
+                  onTouchStart={handleArtworkTouchStart}
+                  onTouchMove={handleArtworkTouchMove}
+                  onTouchEnd={handleArtworkTouchEnd}
+                  onTouchCancel={handleArtworkTouchEnd}
                 />
               ) : null}
               <aside
