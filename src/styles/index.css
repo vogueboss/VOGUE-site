@@ -7,10 +7,66 @@
   --line: #2a2a2a;
   --line-soft: #3a3a3a;
   --panel: #d9d9d9;
-  --player-h: 112px;
   --display: "Unbounded", "Arial Black", Arial, sans-serif;
   --text-font: "Onest", "Helvetica Neue", Helvetica, Arial, sans-serif;
   --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* Desktop adaptive system. Scope: 1200px and wider (1280+ with a
+     scrollbar), matching the JS breakpoint of the mobile player at 1199px.
+     Proportional scale: --u1 is the live desktop viewport width, so every
+     token is a fixed ratio of the 2K (2560x1440) reference composition
+     scaled by one factor K = viewport / 2560 (0.5 at 1280, 0.75 at 1920,
+     1 at 2K, 1.5 at 4K). Nothing jumps per breakpoint: type, rhythm,
+     header, cross, cascade and player all shrink and grow together, which
+     keeps the composition (and how many rows fit above the player)
+     proportional to the visible window. The desktop layer at the end of
+     this file pins --u1 to 100vw; below 1200px the plain 100vw base keeps
+     the mobile/tablet styles untouched. */
+  --u1: 100vw;
+  --player-h: 112px;
+  --pad-x: 56px;
+  --pad-top: 40px;
+  --pad-bottom: 64px;
+
+  --header-h: 72px;
+  --header-pad: clamp(1.25rem, 3.5vw, 3.5rem);
+  --brand-fs: clamp(1.55rem, 2vw, 2.5rem);
+  --nav-pad-x: clamp(0.35rem, 0.6vw, 1.25rem);
+  --nav-fs: clamp(1rem, 1.35vw, 1.75rem);
+  --nav-gap: 0.2rem;
+  --nav-pad: 0.75rem;
+  --nav-rule-x: 0.5rem;
+
+  /* type — 2K reference sizes */
+  --fs-heading: calc(var(--u1) * 0.04);
+  --fs-album-title: calc(var(--u1) * 0.021875);
+  --fs-track-title: calc(var(--u1) * 0.0084375);
+  --fs-idx: calc(var(--u1) * 0.00546875);
+  --fs-artist: calc(var(--u1) * 0.005078125);
+  --fs-duration: calc(var(--u1) * 0.005078125);
+  --fs-kicker: calc(var(--u1) * 0.005078125);
+  --fs-row-gap: calc(var(--u1) * 0.01953125);
+  --fs-label: calc(var(--u1) * 0.005078125);
+  --fs-label-sm: calc(var(--u1) * 0.004296875);
+  --fs-meta: calc(var(--u1) * 0.00546875);
+
+  /* spacing — 2K reference rhythm */
+  --gap-xl: calc(var(--u1) * 0.04375);
+  --gap-lg: calc(var(--u1) * 0.025);
+  --gap-2lg: calc(var(--u1) * 0.025);
+  --gap-md: calc(var(--u1) * 0.018);
+  --gap-sm: calc(var(--u1) * 0.0125);
+
+  /* component scale — every box keeps its 2K ratio */
+  --content-max: min(100%, 1600px);
+  /* cascade column: 2K size (840/2560 * viewport, capped at the 4K
+     calibration 1320). The album grid (1.2fr / gap / 1fr) caps it to its
+     track, so it never pushes the track list. */
+  --cascade-max: min(calc(var(--u1) * 0.34375), 1320px);
+  --cross-w: clamp(68px, 5.6vw, 88px);
+  --player-center-w: min(42rem, 48vw);
+  --player-seek-w: 650px;
+  --player-autoh: 2.9rem;
 }
 
 *,
@@ -583,12 +639,6 @@ input:focus-visible {
   }
 }
 
-@media (max-width: 1536px) {
-  .site-nav-cross {
-    width: clamp(60px, 4.5vw, 68px);
-  }
-}
-
 @media (max-width: 490px) {
   .site-nav-cross {
     width: clamp(36px, 9vw, 44px);
@@ -651,7 +701,7 @@ input:focus-visible {
 
 main {
   padding-bottom: calc(var(--player-h) + env(safe-area-inset-bottom, 0px));
-  width: min(100%, 1600px);
+  width: min(100%, var(--content-max));
   margin: 0 auto;
 }
 
@@ -1289,13 +1339,6 @@ main {
   max-width: 650px;
 }
 
-@media (min-width: 1181px) and (max-width: 1279px) {
-  .player-bar-center {
-    width: min(42rem, 43vw);
-    min-width: min(42rem, 43vw);
-  }
-}
-
 .player-time {
   min-width: 2.9rem;
   font-family: var(--mono);
@@ -1809,6 +1852,7 @@ main {
 
   .player-bar-seek-inline {
     width: 100%;
+    gap: 0.5rem;
   }
 }
 
@@ -3121,54 +3165,327 @@ input.mplayer-seek-range::-moz-range-thumb {
   }
 }
 
-/* Адаптация под 2K / QHD (от 2000px): больше горизонтального пространства */
-@media (min-width: 2000px) {
-  main {
-    width: min(100%, 2000px);
+/* Desktop layer: the 2K reference composition, expressed entirely through
+   the --u1 tokens declared in :root. The desktop layer pins the whole
+   desktop to one proportional scale (--u1 = live viewport width), so type,
+   rhythm, header, cross, cascade and player keep the exact 2K ratios at
+   every desktop width instead of jumping per breakpoint. Every rule below
+   1200px is untouched. */
+@media (min-width: 1200px) {
+  :root {
+    --u1: 100vw;
+    --player-h: calc(var(--u1) * 0.04375);
+    --pad-x: calc(var(--u1) * 0.021875);
+    --pad-top: calc(var(--u1) * 0.015625);
+    --pad-bottom: calc(var(--u1) * 0.025);
+    --pad-x-2k: calc(var(--u1) * 0.04);
+    --header-h: calc(var(--u1) * 0.028125);
+    --header-pad: calc(var(--u1) * 0.021875);
+    --brand-fs: calc(var(--u1) * 0.01484375);
+    --nav-fs: calc(var(--u1) * 0.0109375);
+    --nav-gap: calc(var(--u1) * 0.00125);
+    --nav-pad: calc(var(--u1) * 0.0046875);
+    --nav-rule-x: calc(var(--u1) * 0.003125);
+    --cross-w: calc(var(--u1) * 0.034375);
+    --player-center-w: calc(var(--u1) * 0.3125);
+    --player-seek-w: calc(var(--u1) * 0.25390625);
+    --player-autoh: calc(var(--u1) * 0.025);
+    --content-max: 100%;
   }
 
   .site-header {
-    padding: 0 clamp(2rem, 4vw, 6rem);
+    padding: 0 var(--header-pad);
+  }
+
+  .site-brand a {
+    font-size: var(--brand-fs);
+    margin-left: calc(var(--u1) * 0.0125);
+  }
+
+  .site-nav {
+    gap: var(--nav-gap);
+  }
+
+  .site-nav a {
+    padding: 0 var(--nav-pad);
+    font-size: var(--nav-fs);
+  }
+
+  .site-nav-cross {
+    width: var(--cross-w);
+  }
+
+  .site-nav a.is-active::after {
+    left: var(--nav-rule-x);
+    right: var(--nav-rule-x);
+  }
+
+  .player-bar-title {
+    font-size: var(--fs-meta);
+  }
+
+  .player-bar-artist {
+    font-size: var(--fs-label);
   }
 
   .player-bar-center {
-    width: min(50rem, 42vw);
-    min-width: min(50rem, 42vw);
+    width: var(--player-center-w);
+    min-width: var(--player-center-w);
   }
 
-  .player-fullscreen-artwork {
-    max-width: min(80vw, 900px);
-    max-height: 75vh;
+  .player-bar-seek-inline {
+    max-width: var(--player-seek-w);
   }
 
-  .home--wide-title .home-cover {
-    width: min(22vw, 34rem);
-    max-height: calc(100vh - var(--player-h) - 15rem);
+  .player-time {
+    min-width: var(--player-autoh);
+    font-size: var(--fs-label-sm);
+  }
+
+  .coming-soon-marquee__track span {
+    font-size: calc(var(--u1) * 0.07);
+  }
+
+  .site-header {
+    height: var(--header-h);
+    min-height: var(--header-h);
+  }
+  .app-shell.page-home main,
+  .home {
+    min-height: calc(100vh - var(--header-h));
+  }
+
+  .app-shell.page-home main {
+    height: calc(100vh - var(--header-h) - var(--player-h));
+    height: calc(100dvh - var(--header-h) - var(--player-h) - env(safe-area-inset-bottom, 0px));
+  }
+
+
+  .vc-root {
+    --vc-root-gap: var(--gap-xl);
+  }
+
+  .vc-cascade {
+    width: min(100%, var(--cascade-max));
+  }
+
+  .vc-album {
+    gap: var(--gap-2lg);
+  }
+
+  .vc-singles-grid {
+    gap: 0 var(--gap-2lg);
+  }
+
+  .vc-heading {
+    font-size: var(--fs-heading);
+  }
+
+  .vc-h {
+    font-size: var(--fs-album-title);
+  }
+
+  .vc-kicker {
+    font-size: var(--fs-kicker);
+  }
+
+  .vc-title {
+    font-size: var(--fs-track-title);
+  }
+
+  .vc-idx {
+    font-size: var(--fs-idx);
+    width: calc(var(--u1) * 0.0125);
+  }
+
+  .vc-artist {
+    font-size: var(--fs-artist);
+  }
+
+  .vc-duration {
+    font-size: var(--fs-duration);
+    min-width: calc(var(--u1) * 0.01875);
+  }
+
+  .year-page {
+    padding: var(--pad-top) var(--pad-x) var(--pad-bottom);
+  }
+
+  /* 2K: symmetric outer gutter of the ALBUMS and SINGLES sections. The base 2K
+     gutter (--pad-x-2k, 102.4px) is widened by the same amount on both sides
+     so the left part (covers, ALBUMS heading, first singles column) moves right
+     and the right part (album info, track lists, second singles column) moves
+     left. The sections share this one page gutter, so their geometry stays
+     aligned; inside, the album grid (1.2fr / gap / 1fr) and the singles grid
+     (1fr / gap / 1fr) keep their proportions and the 64px column gap. */
+  @media (min-width: 2559px) and (max-width: 2561px) {
+    .year-page {
+      padding-left: calc(var(--pad-x-2k) + 160px);
+      padding-right: calc(var(--pad-x-2k) + 160px);
+    }
+  }
+
+  .vc-section-heading {
+    margin: 0 0 calc(var(--u1) * 0.0125);
+  }
+
+  .vc-kicker {
+    font-size: calc(var(--u1) * 0.005078125);
+  }
+
+  .vc-count {
+    font-size: calc(var(--u1) * 0.005078125);
+  }
+
+  .vc-album-meta {
+    margin: calc(var(--u1) * 0.00375) 0 0;
+  }
+
+  .vc-h {
+    margin: calc(var(--u1) * 0.0046875) 0 0;
+  }
+
+  .vc-list {
+    margin-top: calc(var(--u1) * 0.0125);
+  }
+
+  .vc-row {
+    gap: calc(var(--u1) * 0.00625);
+    padding: calc(var(--u1) * 0.00390625) var(--vc-row-bleed);
+  }
+
+  .vc-thumb {
+    width: calc(var(--u1) * 0.015625);
+    height: calc(var(--u1) * 0.015625);
+  }
+
+  .vc-idx-wrap {
+    width: calc(var(--u1) * 0.0125);
+    height: calc(var(--u1) * 0.0125);
+  }
+
+  .vc-title {
+    font-size: var(--fs-track-title);
+  }
+
+  .player-bar {
+    gap: calc(var(--u1) * 0.0078125);
+    padding: 0 calc(var(--u1) * 0.0125) env(safe-area-inset-bottom, 0px);
+  }
+
+  .player-bar-main {
+    gap: calc(var(--u1) * 0.00625);
+  }
+
+  .player-thumb {
+    width: calc(var(--u1) * 0.021875);
+    height: calc(var(--u1) * 0.021875);
+  }
+
+  .player-bar-center {
+    gap: calc(var(--u1) * 0.0046875);
+  }
+
+  .player-bar-controls {
+    --player-controls-gap: calc(var(--u1) * 0.00625);
+    --player-controls-offset: calc(var(--u1) * 0.01296875);
+    transform: translate(var(--player-controls-offset), calc(var(--u1) * -0.00078125));
+  }
+
+  .player-speed {
+    width: calc(var(--u1) * 0.01875);
+    height: calc(var(--u1) * 0.01875);
+  }
+
+  .player-speed-button {
+    width: calc(var(--u1) * 0.01875) !important;
+    height: calc(var(--u1) * 0.01875) !important;
+  }
+
+  .player-speed-menu {
+    grid-template-columns: repeat(3, calc(var(--u1) * 0.01875));
+    width: calc(var(--u1) * 0.05625);
+    padding: calc(var(--u1) * 0.0015625);
+  }
+
+  .player-speed-menu button {
+    width: calc(var(--u1) * 0.01875) !important;
+    height: calc(var(--u1) * 0.0140625) !important;
+  }
+
+  .player-bar-controls button {
+    width: calc(var(--u1) * 0.01875);
+    height: calc(var(--u1) * 0.01875);
+  }
+
+  .player-bar-play,
+  .player-bar-play.is-playing,
+  .player-bar-play.is-paused {
+    width: calc(var(--u1) * 0.0203125) !important;
+    height: calc(var(--u1) * 0.0203125) !important;
+  }
+
+  .player-bar-seek-inline {
+    gap: calc(var(--u1) * 0.003125);
+  }
+
+  .player-bar-volume {
+    gap: calc(var(--u1) * 0.0046875);
+  }
+
+  .player-bar-volume input {
+    width: calc(var(--u1) * 0.0375);
+    flex: 0 0 calc(var(--u1) * 0.0375);
+  }
+
+  .player-volume-toggle {
+    flex: 0 0 calc(var(--u1) * 0.01875);
+    width: calc(var(--u1) * 0.01875);
+    height: calc(var(--u1) * 0.01875);
+  }
+
+  .player-lyrics-toggle {
+    flex: 0 0 calc(var(--u1) * 0.01875);
+    width: calc(var(--u1) * 0.01875);
+    height: calc(var(--u1) * 0.01875);
+  }
+
+  .player-fullscreen-toggle {
+    flex: 0 0 calc(var(--u1) * 0.01875);
+    width: calc(var(--u1) * 0.01875);
+    height: calc(var(--u1) * 0.01875);
+  }
+
+  .player-bar-actions {
+    gap: calc(var(--u1) * 0.003125);
+  }
+
+  .player-bar.is-fullscreen .player-bar-actions,
+  .player-bar.is-overlay .player-bar-actions {
+    right: calc(var(--u1) * 0.0125);
+  }
+
+  .player-error {
+    right: calc(var(--u1) * 0.021875);
+    top: calc(var(--u1) * -0.0109375);
+  }
+
+  .navigator-fab {
+    width: calc(var(--u1) * 0.021875);
+    height: calc(var(--u1) * 0.021875);
+  }
+
+  .navigator-fab svg {
+    width: calc(var(--u1) * 0.009375);
+    height: calc(var(--u1) * 0.009375);
   }
 }
 
-/* Адаптация под 4K / UHD (от 3000px) */
-@media (min-width: 3000px) {
-  main {
-    width: min(100%, 2800px);
-  }
-
-  .site-header {
-    padding: 0 clamp(3rem, 5vw, 8rem);
-  }
-
-  .player-bar-center {
-    width: min(60rem, 38vw);
-    min-width: min(60rem, 38vw);
-  }
-
+/* Desktop fullscreen frame: the artwork keeps its 2K proportion of the viewport
+   at every desktop width. */
+@media (min-width: 1200px) {
   .player-fullscreen-artwork {
-    max-width: min(70vw, 1200px);
-    max-height: 80vh;
-  }
-
-  .home--wide-title .home-cover {
-    width: min(20vw, 40rem);
-    max-height: calc(100vh - var(--player-h) - 14rem);
+    max-width: calc(var(--u1) * 0.46875);
+    max-height: calc(var(--u1) * 0.45);
   }
 }

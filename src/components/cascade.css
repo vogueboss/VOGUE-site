@@ -61,6 +61,21 @@
   overflow: hidden;
 }
 
+@media (min-width: 1200px) {
+  .vc-cascade {
+    width: var(--cascade-max, min(100%, 720px));
+    max-width: var(--cascade-max, 100%);
+    overflow: visible;
+  }
+
+  /* One hover target for the whole cascade: hovering any part (a cover, its
+     edge or the empty area) drives the same single animation of all three
+     covers together, in their fixed z-order (3 / 2 / 1). */
+  .vc-cascade:is(:hover, :has(.vc-cascade-img:hover)) .vc-cascade-img {
+    transform: translate(var(--vc-d), var(--vc-d));
+  }
+}
+
 .vc-album--traumatized-2026 .vc-cascade {
   aspect-ratio: auto;
   overflow: visible;
@@ -656,110 +671,68 @@
   }
 }
 
-/* Адаптация под 2K / QHD */
-@media (min-width: 2000px) {
-  .vc-root {
-    --vc-root-gap: 7rem;
-  }
-
+/* Desktop (desktop adaptive system lives in index.css: --u1 / --vc-* tokens).
+   The cascade itself only needs its own maximum width; type and rhythm come
+   from the shared tokens. */
+/* Desktop: the cascade and the 2026 cover frame must not crop the covers while
+   they slide out (the back cover travels 28px right/down at 2K). The box itself
+   keeps its size — only the crop is lifted. Must stay last (after the base rules). */
+@media (min-width: 1200px) {
   .vc-cascade {
-    width: min(100%, 900px);
+    overflow: visible;
   }
 
-  .vc-heading {
-    font-size: clamp(3rem, 4vw, 7rem);
-  }
-
-  .vc-h {
-    font-size: clamp(1.5rem, 2.5vw, 3.5rem);
-  }
-
-  .vc-album {
-    gap: 3rem;
-  }
-
-  .vc-singles-grid {
-    gap: 0 3rem;
-  }
-
-  .vc-kicker {
-    font-size: 13px;
-  }
-
-  .vc-title {
-    font-size: clamp(1rem, 1.1vw, 1.35rem);
-  }
-
-  .vc-idx {
-    font-size: 14px;
-    width: 2rem;
-  }
-
-  .vc-artist,
-  .vc-duration {
-    font-size: 13px;
+  .vc-album--traumatized-2026 .vc-cascade-frame {
+    overflow: visible;
   }
 }
 
-/* Адаптация под 4K / UHD */
-@media (min-width: 3000px) {
-  .vc-root {
-    --vc-root-gap: 14rem;
+/* 2K (2560x1440): very light idle floating of the three cascade covers.
+   The motion lives on the individual `translate` property, which the browser
+   composes with `transform` (the hover reveal) instead of overwriting it, so
+   both animations run together without conflict. The orbit is a tiny ellipse
+   (about 2px vertical, 0.7px horizontal) over a 5.6s linear loop; small phase
+   offsets keep the three covers reading as one composition. */
+@keyframes vc-float {
+  0% {
+    translate: 0px -2px;
   }
-
-  .vc-cascade {
-    width: min(100%, 1200px);
+  12.5% {
+    translate: 0.49px -1.41px;
   }
-
-  .vc-heading {
-    font-family: Unbounded, sans-serif;
-    font-weight: 700;
-    font-size: clamp(6rem, 5vw, 14rem);
+  25% {
+    translate: 0.7px 0px;
   }
-
-  .vc-h {
-    font-family: Unbounded, sans-serif;
-    font-weight: 600;
-    font-size: clamp(3rem, 2.8vw, 6.5rem);
+  37.5% {
+    translate: 0.49px 1.41px;
   }
-
-  .vc-album {
-    gap: 6rem;
+  50% {
+    translate: 0px 2px;
   }
-
-  .vc-singles-grid {
-    gap: 0 6rem;
+  62.5% {
+    translate: -0.49px 1.41px;
   }
-
-  .vc-kicker {
-    font-family: "IBM Plex Mono", monospace;
-    font-size: 20px;
+  75% {
+    translate: -0.7px 0px;
   }
-
-  .vc-title {
-    font-family: Manrope, sans-serif;
-    font-size: clamp(1.8rem, 1.4vw, 2.6rem);
+  87.5% {
+    translate: -0.49px -1.41px;
   }
-
-  .vc-idx {
-    font-family: "IBM Plex Mono", monospace;
-    font-size: 22px;
-    width: 3rem;
-  }
-
-  .vc-artist,
-  .vc-duration {
-    font-family: "IBM Plex Mono", monospace;
-    font-size: 20px;
+  100% {
+    translate: 0px -2px;
   }
 }
 
-/* Локальная корректировка вертикальных промежутков */
-.vc-album--worst-day {
-  margin-top: -1.5rem;
-}
+@media (min-width: 2559px) and (max-width: 2561px) {
+  .vc-cascade-img {
+    animation: vc-float 5.6s linear infinite;
+  }
 
-.vc-album--zlo {
-  margin-top: -5rem;
-  margin-bottom: -4rem;
+  .vc-cascade-img:nth-child(2) {
+    animation-delay: -0.4s;
+  }
+
+  .vc-cascade-img:nth-child(1) {
+    animation-delay: -0.8s;
+  }
 }
