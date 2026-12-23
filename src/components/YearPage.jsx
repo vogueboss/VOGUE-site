@@ -3,6 +3,7 @@ import { getCovers, getYearEntry } from "../data/catalog.js";
 import { usePlayer } from "../context/PlayerContext.jsx";
 import { encodeMediaPath } from "../utils/media.js";
 import { CascadeYear } from "./CascadeYear.tsx";
+import DecodingTeaser from "./DecodingTeaser.jsx";
 import "./cascade.css";
 
 function buildYearEntry(sourceYearEntry) {
@@ -53,19 +54,15 @@ export default function YearPage({ year }) {
     if (track.id) playTrack(track.id);
   };
 
+  if (year === 2027) {
+    return (
+      <section className="year-page year-page--decoding">
+        <DecodingTeaser />
+      </section>
+    );
+  }
+
   if (!actualEntry || (actualEntry.albums.length === 0 && actualEntry.singles.length === 0)) {
-    if (year === 2027) {
-      return (
-        <section className="year-page year-page--coming-soon" aria-label="Новый альбом скоро выйдет">
-          <div className="coming-soon-marquee">
-            <div className="coming-soon-marquee__track">
-              <span>N3W ALBUM C00MING S00N · </span>
-              <span aria-hidden="true">N3W ALBUM C00MING S00N · </span>
-            </div>
-          </div>
-        </section>
-      );
-    }
     return (
       <section className="year-page">
         <p className="empty-note">Релизы за этот год не найдены.</p>

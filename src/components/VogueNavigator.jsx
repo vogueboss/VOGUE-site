@@ -1,8 +1,9 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { usePlayer } from "../context/PlayerContext.jsx";
 import { flattenQueue, getCatalog } from "../data/catalog.js";
 import { VOGUE_BIO } from "../data/bio.js";
 import { formatTime, padIndex } from "../utils/media.js";
+import TelegramIcon from "./TelegramIcon.jsx";
 import {
   MIN_QUERY_LENGTH,
   formatTimecode,
@@ -116,8 +117,7 @@ function BestTrackRow({ index, track, selected, playing, onPlay }) {
   );
 }
 
-export default function VogueNavigator() {
-  const [open, setOpen] = useState(false);
+export default function VogueNavigator({ open, onOpenChange, crossRef }) {
   const [openSection, setOpenSection] = useState(null);
   const [lyricsIndex, setLyricsIndex] = useState([]);
   const [bestIndex, setBestIndex] = useState([]);
@@ -132,7 +132,6 @@ export default function VogueNavigator() {
   const [sectionHeights, setSectionHeights] = useState({ bio: 0, best: 0, lyrics: 0 });
   const panelRef = useRef(null);
   const sectionsRef = useRef(null);
-  const fabRef = useRef(null);
   const lyricsInputRef = useRef(null);
   const contentRefs = useRef({});
   const { currentTrack, isPlaying, playFromQueue, playTrackAt } = usePlayer();
@@ -178,14 +177,36 @@ export default function VogueNavigator() {
   }, [open]);
 
   useEffect(() => {
-    if (!open) return;
-    const handleOutside = (event) => {
-      if (panelRef.current?.contains(event.target) || fabRef.current?.contains(event.target)) return;
-      setOpen(false);
+    if (!open) return undefined;
+    // Block clicks on the content area while the modal is open: the click only closes it.
+    const handleContentClick = (event) => {
+      const target = event.target;
+      if (!(target instanceof Element)) return;
+      if (panelRef.current?.contains(target)) return;
+      if (
+        target.closest(
+          ".site-header, .player-bar, .mplayer-bar, .player-fullscreen, .player-lyrics-modal, .navigator-curtain"
+        )
+      ) {
+        return;
+      }
+      event.preventDefault();
+      event.stopPropagation();
+      event.stopImmediatePropagation();
+      onOpenChange(false);
     };
-    document.addEventListener("mousedown", handleOutside);
-    return () => document.removeEventListener("mousedown", handleOutside);
-  }, [open]);
+    document.addEventListener("click", handleContentClick, true);
+    return () => document.removeEventListener("click", handleContentClick, true);
+  }, [open, onOpenChange]);
+
+  useEffect(() => {
+    if (!open) return undefined;
+    const handleKey = (event) => {
+      if (event.key === "Escape") onOpenChange(false);
+    };
+    document.addEventListener("keydown", handleKey);
+    return () => document.removeEventListener("keydown", handleKey);
+  }, [open, onOpenChange]);
 
   useLayoutEffect(() => {
     const next = { bio: 0, best: 0, lyrics: 0 };
@@ -302,26 +323,134 @@ export default function VogueNavigator() {
 
   const isOpen = (id) => openSection === id;
 
-  return (
-    <>
-      <button
-        ref={fabRef}
-        type="button"
-        className={`navigator-fab${open ? " is-open" : ""}`}
-        onClick={() => setOpen((value) => !value)}
-        aria-label={open ? "Закрыть навигатор" : "Открыть навигатор"}
-        aria-expanded={open}
-      >
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M4 4h16v12H8l-4 4V4Zm3 4h10M7 12h7" />
-        </svg>
-      </button>
+  const [closing, setClosing] = useState(false);
+  const [geometry, setGeometry] = useState(null);
+  const [slit, setSlit] = useState(null);
+  const closeTimerRef = useRef(null);
+  const wasOpenRef = useRef(false);
 
-      <aside ref={panelRef} className={`navigator-panel${open ? " is-open" : ""}${openSection === "bio" ? " navigator-panel--fade" : ""}`} aria-label="VOGUE NAVIGATOR" aria-hidden={!open}>
-        <button type="button" className="navigator-close" onClick={() => setOpen(false)} aria-label="Закрыть навигатор">×</button>
+  const measureGeometry = useCallback(() => {
+    const cross = crossRef?.current;
+    if (!cross) return;
+    const rect = cross.getBoundingClientRect();
+    if (rect.width <= 0) return;
+    const width = rect.width;
+    const header = document.querySelector(".site-header");
+    let right = 28;
+    let headerBottom = 0;
+    if (header) {
+      const headerRect = header.getBoundingClientRect();
+      headerBottom = headerRect.bottom;
+      const paddingRight = parseFloat(getComputedStyle(header).paddingRight) || 0;
+      right = Math.max(12, window.innerWidth - (headerRect.right - paddingRight));
+    }
+    const players = [".player-bar", ".mplayer-bar"]
+      .map((selector) => document.querySelector(selector))
+      .filter((el) => el && el.getClientRects().length > 0 && getComputedStyle(el).display !== "none");
+    const playerTop = players.length
+      ? Math.min(...players.map((el) => el.getBoundingClientRect().top))
+      : window.innerHeight;
+    const crossBottom = rect.top + width * 1.2865;
+    const top = Math.max(headerBottom + 8, crossBottom + 10);
+    setGeometry({
+      top,
+      right,
+      lineLeft: rect.left + width * 0.4952,
+      maxHeight: Math.max(180, playerTop - top - 12),
+      overlayTop: headerBottom,
+      overlayHeight: Math.max(0, playerTop - headerBottom),
+    });
+  }, [crossRef]);
+
+  useLayoutEffect(() => {
+    measureGeometry();
+    document.fonts?.ready?.then(measureGeometry).catch(() => {});
+    window.addEventListener("resize", measureGeometry);
+    const cross = crossRef?.current;
+    let observer;
+    if (cross && typeof ResizeObserver !== "undefined") {
+      observer = new ResizeObserver(measureGeometry);
+      observer.observe(cross);
+    }
+    return () => {
+      window.removeEventListener("resize", measureGeometry);
+      observer?.disconnect();
+    };
+  }, [measureGeometry, crossRef, open]);
+
+  // Curtain axis: distances from the cross bar center to the panel's left and right edges.
+  useLayoutEffect(() => {
+    const panel = panelRef.current;
+    const cross = crossRef?.current;
+    if (!panel || !cross) return;
+    const crossRect = cross.getBoundingClientRect();
+    if (crossRect.width <= 0) return;
+    const panelRect = panel.getBoundingClientRect();
+    if (panelRect.width <= 0) return;
+    const lineX = crossRect.left + crossRect.width * 0.4952;
+    const left = Math.min(Math.max(0, lineX - panelRect.left), panelRect.width);
+    const right = Math.max(0, panelRect.width - left);
+    setSlit((prev) => {
+      if (prev && Math.abs(prev.left - left) < 0.5 && Math.abs(prev.right - right) < 0.5) return prev;
+      return { left, right };
+    });
+  }, [geometry, crossRef, open]);
+
+  useLayoutEffect(() => {
+    window.clearTimeout(closeTimerRef.current);
+    closeTimerRef.current = null;
+    if (open) {
+      setClosing(false);
+      wasOpenRef.current = true;
+      measureGeometry();
+      panelRef.current?.focus({ preventScroll: true });
+      return;
+    }
+    if (wasOpenRef.current) {
+      wasOpenRef.current = false;
+      setClosing(true);
+      closeTimerRef.current = window.setTimeout(() => {
+        setClosing(false);
+        closeTimerRef.current = null;
+      }, 480);
+      crossRef?.current?.focus({ preventScroll: true });
+    }
+  }, [open, crossRef, measureGeometry]);
+
+  useEffect(() => () => window.clearTimeout(closeTimerRef.current), []);
+
+  const curtainStyle = geometry
+    ? {
+        "--nav-top": `${geometry.top}px`,
+        "--nav-right": `${geometry.right}px`,
+        "--nav-maxh": `${geometry.maxHeight}px`,
+        "--nav-overlay-top": `${geometry.overlayTop}px`,
+        "--nav-overlay-height": `${geometry.overlayHeight}px`,
+        ...(slit
+          ? { "--nav-slit-l": `${slit.left}px`, "--nav-slit-r": `${slit.right}px` }
+          : {}),
+      }
+    : undefined;
+
+  return (
+    <div className={`navigator-curtain${open ? " is-open" : ""}${closing ? " is-closing" : ""}`} style={curtainStyle}>
+      <div className="navigator-backdrop" aria-hidden="true" />
+
+      <aside ref={panelRef} tabIndex={-1} className={`navigator-panel${openSection === "bio" ? " navigator-panel--fade" : ""}`} aria-label="VOGUE NAVIGATOR" aria-hidden={!open}>
+        <button type="button" className="navigator-close" onClick={() => onOpenChange(false)} aria-label="Закрыть навигатор">×</button>
 
         <div className="navigator-greeting">
-          <p>I'm CEO, bitch.</p>
+          <p>LOST? GOOD.</p>
+          <a
+            className="section-play-all navigator-telegram"
+            href="https://t.me/+G-9EVyTLlGo0NWMy"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Telegram-канал"
+          >
+            <TelegramIcon className="navigator-telegram-icon" />
+            <span className="navigator-telegram-label">I'm CEO, bitch</span>
+          </a>
         </div>
 
         <div className="navigator-divider" />
@@ -495,6 +624,6 @@ export default function VogueNavigator() {
           </div>
         </div>
       </aside>
-    </>
+    </div>
   );
 }

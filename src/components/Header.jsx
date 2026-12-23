@@ -2,9 +2,10 @@ import { YEARS } from "../data/catalog.js";
 import { navigate } from "../hooks/useHashRoute.js";
 import NeonCross from "./NeonCross.jsx";
 
-export default function Header({ route }) {
+export default function Header({ route, navigatorOpen = false, onToggleNavigator, navigatorCrossRef }) {
+  const showCross = route.type === "year" || route.type === "home";
   return (
-    <header className="site-header">
+    <header className={`site-header${showCross ? " site-header--has-cross" : ""}`}>
       <div className="site-brand" aria-label="VOGUE home">
         <a
           href="#/"
@@ -63,9 +64,15 @@ export default function Header({ route }) {
               </a>
             );
           })}
-          {route.type === "year" ? <NeonCross /> : null}
         </span>
       </nav>
+      {showCross ? (
+        <NeonCross
+          open={navigatorOpen}
+          onToggle={onToggleNavigator}
+          buttonRef={navigatorCrossRef}
+        />
+      ) : null}
     </header>
   );
 }

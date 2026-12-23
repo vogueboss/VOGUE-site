@@ -30,6 +30,15 @@ export default function App() {
 
   const [splashActive, setSplashActive] = useState(() => initialHomeRef.current);
   const [splashLeaving, setSplashLeaving] = useState(false);
+  const [navigatorOpen, setNavigatorOpen] = useState(false);
+  const navigatorCrossRef = useRef(null);
+
+  const toggleNavigator = useCallback(() => setNavigatorOpen((value) => !value), []);
+
+  // The navigator panel closes whenever the route changes.
+  useEffect(() => {
+    setNavigatorOpen(false);
+  }, [route.type, route.year]);
 
   const [introMode, setIntroMode] = useState(() =>
     REDUCED_MOTION ? "none" : initialHomeRef.current ? "full" : "none",
@@ -191,8 +200,13 @@ export default function App() {
   return (
     <PlayerProvider>
       <div className={shellClass} ref={shellRef}>
-        <Header route={route} />
-        <main ref={mainRef}>
+        <Header
+          route={route}
+          navigatorOpen={navigatorOpen}
+          onToggleNavigator={toggleNavigator}
+          navigatorCrossRef={navigatorCrossRef}
+        />
+        <main ref={mainRef} className={navigatorOpen ? "is-navigator-open" : undefined}>
           {route.type === "home" ? (
             <Home
               introMode={introMode}
@@ -206,7 +220,11 @@ export default function App() {
           )}
         </main>
         <Player />
-        <VogueNavigator />
+        <VogueNavigator
+          open={navigatorOpen}
+          onOpenChange={setNavigatorOpen}
+          crossRef={navigatorCrossRef}
+        />
         {splashActive ? (
           <DrawCrossSplash leaving={splashLeaving} reducedMotion={REDUCED_MOTION} />
         ) : null}
