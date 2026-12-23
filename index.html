@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
+    <meta name="description" content="VOGUE — музыкант из Москвы" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Unbounded:wght@300;400;500;600;700&family=Manrope:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600;700&family=UnifrakturMaguntia&display=swap" rel="stylesheet">
+    <script>
+      (function () {
+        var hash = window.location.hash || "";
+        var isHome = hash === "" || hash === "#" || hash === "#/";
+        if (!isHome) return;
+        var sizes = "calc(100vw - 30px)";
+        var landscape = document.createElement("link");
+        landscape.rel = "preload";
+        landscape.as = "image";
+        landscape.type = "image/avif";
+        landscape.fetchPriority = "high";
+        landscape.media = "(orientation: landscape)";
+        landscape.setAttribute("imagesrcset", "/covers/av2-1280.avif 1280w, /covers/av2-1920.avif 1920w, /covers/av2-2560.avif 2560w, /covers/av2-3840.avif 3840w");
+        landscape.setAttribute("imagesizes", sizes);
+        document.head.appendChild(landscape);
+        var portrait = document.createElement("link");
+        portrait.rel = "preload";
+        portrait.as = "image";
+        portrait.type = "image/avif";
+        portrait.fetchPriority = "high";
+        portrait.media = "(orientation: portrait)";
+        portrait.setAttribute("imagesrcset", "/covers/av3_mobile-640.avif 640w, /covers/av3_mobile-900.avif 900w, /covers/av3_mobile-1200.avif 1200w");
+        portrait.setAttribute("imagesizes", sizes);
+        document.head.appendChild(portrait);
+      })();
+    </script>
+    <link rel="icon" href="data:," />
+    <title>VOGUE</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

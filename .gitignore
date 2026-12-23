@@ -1,0 +1,10 @@
+*.log
+node_modules/
+dist/
+ngrok.exe
+*.pre_lufs_backup
+
+dist/
+ngrok.exe
+node_modules/
+*.pre_lufs_backup

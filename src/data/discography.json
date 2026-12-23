@@ -1,0 +1,1386 @@
+{
+  "generatedAt": "2026-12-19T21:20:29.495Z",
+  "covers": {
+    "portrait": null,
+    "artwork": "/covers/av1.webp"
+  },
+  "years": [
+    {
+      "year": 2021,
+      "albums": [],
+      "singles": [
+        {
+          "id": "music/2021/singles/01 QUADRO, VOGUE, young Dee, Lil Чай - Курим по крупному.mp3",
+          "src": "/music/2021/singles/01 QUADRO, VOGUE, young Dee, Lil Чай - Курим по крупному.mp3",
+          "fileName": "01 QUADRO, VOGUE, young Dee, Lil Чай - Курим по крупному.mp3",
+          "displayName": "QUADRO, VOGUE, young Dee, Lil Чай - Курим по крупному",
+          "title": "Курим по крупному",
+          "artist": "QUADRO, VOGUE, young Dee, Lil Чай",
+          "year": 2021,
+          "releaseType": "single",
+          "releaseTitle": "QUADRO, VOGUE, young Dee, Lil Чай - Курим по крупному",
+          "duration": 276.34
+        },
+        {
+          "id": "music/2021/singles/02 VOGUE - Маленькая сука.mp3",
+          "src": "/music/2021/singles/02 VOGUE - Маленькая сука.mp3",
+          "fileName": "02 VOGUE - Маленькая сука.mp3",
+          "displayName": "VOGUE - Маленькая сука",
+          "title": "Маленькая сука",
+          "artist": "VOGUE",
+          "year": 2021,
+          "releaseType": "single",
+          "releaseTitle": "VOGUE - Маленькая сука",
+          "duration": 159.02
+        },
+        {
+          "id": "music/2021/singles/03 VOGUE - Отчаяние.mp3",
+          "src": "/music/2021/singles/03 VOGUE - Отчаяние.mp3",
+          "fileName": "03 VOGUE - Отчаяние.mp3",
+          "displayName": "VOGUE - Отчаяние",
+          "title": "Отчаяние",
+          "artist": "VOGUE",
+          "year": 2021,
+          "releaseType": "single",
+          "releaseTitle": "VOGUE - Отчаяние",
+          "duration": 149.57
+        },
+        {
+          "id": "music/2021/singles/04 VOGUE - PATEK PHILIPPE.mp3",
+          "src": "/music/2021/singles/04 VOGUE - PATEK PHILIPPE.mp3",
+          "fileName": "04 VOGUE - PATEK PHILIPPE.mp3",
+          "displayName": "VOGUE - PATEK PHILIPPE",
+          "title": "PATEK PHILIPPE",
+          "artist": "VOGUE",
+          "year": 2021,
+          "releaseType": "single",
+          "releaseTitle": "VOGUE - PATEK PHILIPPE",
+          "duration": 163.25
+        },
+        {
+          "id": "music/2021/singles/05 VOGUE - Выехал из Польши.mp3",
+          "src": "/music/2021/singles/05 VOGUE - Выехал из Польши.mp3",
+          "fileName": "05 VOGUE - Выехал из Польши.mp3",
+          "displayName": "VOGUE - Выехал из Польши",
+          "title": "Выехал из Польши",
+          "artist": "VOGUE",
+          "year": 2021,
+          "releaseType": "single",
+          "releaseTitle": "VOGUE - Выехал из Польши",
+          "duration": 196.46
+        },
+        {
+          "id": "music/2021/singles/06 QUADRO, young Dee, VOGUE - д`Акоста.mp3",
+          "src": "/music/2021/singles/06 QUADRO, young Dee, VOGUE - д`Акоста.mp3",
+          "fileName": "06 QUADRO, young Dee, VOGUE - д`Акоста.mp3",
+          "displayName": "QUADRO, young Dee, VOGUE - д`Акоста",
+          "title": "д`Акоста",
+          "artist": "QUADRO, young Dee, VOGUE",
+          "year": 2021,
+          "releaseType": "single",
+          "releaseTitle": "QUADRO, young Dee, VOGUE - д`Акоста",
+          "duration": 238.25
+        },
+        {
+          "id": "music/2021/singles/07 kulichi, klrya, QUADRO - Подняться повыше.mp3",
+          "src": "/music/2021/singles/07 kulichi, klrya, QUADRO - Подняться повыше.mp3",
+          "fileName": "07 kulichi, klrya, QUADRO - Подняться повыше.mp3",
+          "displayName": "kulichi, klrya, QUADRO - Подняться повыше",
+          "title": "Подняться повыше",
+          "artist": "kulichi, klrya, QUADRO",
+          "year": 2021,
+          "releaseType": "single",
+          "releaseTitle": "kulichi, klrya, QUADRO - Подняться повыше",
+          "duration": 81.5
+        },
+        {
+          "id": "music/2021/singles/08 Egor (AHMAT), pashtet na xleb, kulichi - CYKA MODE.mp3",
+          "src": "/music/2021/singles/08 Egor (AHMAT), pashtet na xleb, kulichi - CYKA MODE.mp3",
+          "fileName": "08 Egor (AHMAT), pashtet na xleb, kulichi - CYKA MODE.mp3",
+          "displayName": "Egor (AHMAT), pashtet na xleb, kulichi - CYKA MODE",
+          "title": "CYKA MODE",
+          "artist": "Egor (AHMAT), pashtet na xleb, kulichi",
+          "year": 2021,
+          "releaseType": "single",
+          "releaseTitle": "Egor (AHMAT), pashtet na xleb, kulichi - CYKA MODE",
+          "duration": 78.89
+        },
+        {
+          "id": "music/2021/singles/09 Egor (AHMAT), QUADRO, kulichi - РАСПИДАРАС.mp3",
+          "src": "/music/2021/singles/09 Egor (AHMAT), QUADRO, kulichi - РАСПИДАРАС.mp3",
+          "fileName": "09 Egor (AHMAT), QUADRO, kulichi - РАСПИДАРАС.mp3",
+          "displayName": "Egor (AHMAT), QUADRO, kulichi - РАСПИДАРАС",
+          "title": "РАСПИДАРАС",
+          "artist": "Egor (AHMAT), QUADRO, kulichi",
+          "year": 2021,
+          "releaseType": "single",
+          "releaseTitle": "Egor (AHMAT), QUADRO, kulichi - РАСПИДАРАС",
+          "duration": 103.22
+        },
+        {
+          "id": "music/2021/singles/10 VOGUE, young Dee - Mirage.mp3",
+          "src": "/music/2021/singles/10 VOGUE, young Dee - Mirage.mp3",
+          "fileName": "10 VOGUE, young Dee - Mirage.mp3",
+          "displayName": "VOGUE, young Dee - Mirage",
+          "title": "Mirage",
+          "artist": "VOGUE, young Dee",
+          "year": 2021,
+          "releaseType": "single",
+          "releaseTitle": "VOGUE, young Dee - Mirage",
+          "duration": 172.56
+        }
+      ]
+    },
+    {
+      "year": 2022,
+      "albums": [
+        {
+          "title": "BUSINESS CLASS",
+          "cover": "/music/2022/albums/BUSINESS CLASS/BUSINESS_CLASS.jpeg",
+          "tracks": [
+            {
+              "id": "music/2022/albums/BUSINESS CLASS/01 Lil Chai - BUSINESS CLASS.mp3",
+              "src": "/music/2022/albums/BUSINESS CLASS/01 Lil Chai - BUSINESS CLASS.mp3",
+              "fileName": "01 Lil Chai - BUSINESS CLASS.mp3",
+              "displayName": "Lil Chai - BUSINESS CLASS",
+              "title": "BUSINESS CLASS",
+              "artist": "Lil Chai",
+              "year": 2022,
+              "releaseType": "album",
+              "releaseTitle": "BUSINESS CLASS",
+              "duration": 120.07
+            },
+            {
+              "id": "music/2022/albums/BUSINESS CLASS/02 VOGUE - Прогресс.mp3",
+              "src": "/music/2022/albums/BUSINESS CLASS/02 VOGUE - Прогресс.mp3",
+              "fileName": "02 VOGUE - Прогресс.mp3",
+              "displayName": "VOGUE - Прогресс",
+              "title": "Прогресс",
+              "artist": "VOGUE",
+              "year": 2022,
+              "releaseType": "album",
+              "releaseTitle": "BUSINESS CLASS",
+              "duration": 144.72
+            },
+            {
+              "id": "music/2022/albums/BUSINESS CLASS/03 VOGUE - Крайности.mp3",
+              "src": "/music/2022/albums/BUSINESS CLASS/03 VOGUE - Крайности.mp3",
+              "fileName": "03 VOGUE - Крайности.mp3",
+              "displayName": "VOGUE - Крайности",
+              "title": "Крайности",
+              "artist": "VOGUE",
+              "year": 2022,
+              "releaseType": "album",
+              "releaseTitle": "BUSINESS CLASS",
+              "duration": 126.94
+            },
+            {
+              "id": "music/2022/albums/BUSINESS CLASS/04 VOGUE - Уверенно.mp3",
+              "src": "/music/2022/albums/BUSINESS CLASS/04 VOGUE - Уверенно.mp3",
+              "fileName": "04 VOGUE - Уверенно.mp3",
+              "displayName": "VOGUE - Уверенно",
+              "title": "Уверенно",
+              "artist": "VOGUE",
+              "year": 2022,
+              "releaseType": "album",
+              "releaseTitle": "BUSINESS CLASS",
+              "duration": 174.43
+            },
+            {
+              "id": "music/2022/albums/BUSINESS CLASS/05 VOGUE - Забыл твоё имя.mp3",
+              "src": "/music/2022/albums/BUSINESS CLASS/05 VOGUE - Забыл твоё имя.mp3",
+              "fileName": "05 VOGUE - Забыл твоё имя.mp3",
+              "displayName": "VOGUE - Забыл твоё имя",
+              "title": "Забыл твоё имя",
+              "artist": "VOGUE",
+              "year": 2022,
+              "releaseType": "album",
+              "releaseTitle": "BUSINESS CLASS",
+              "duration": 188.54
+            },
+            {
+              "id": "music/2022/albums/BUSINESS CLASS/06 young Dee, VOGUE - Всё равно.mp3",
+              "src": "/music/2022/albums/BUSINESS CLASS/06 young Dee, VOGUE - Всё равно.mp3",
+              "fileName": "06 young Dee, VOGUE - Всё равно.mp3",
+              "displayName": "young Dee, VOGUE - Всё равно",
+              "title": "Всё равно",
+              "artist": "young Dee, VOGUE",
+              "year": 2022,
+              "releaseType": "album",
+              "releaseTitle": "BUSINESS CLASS",
+              "duration": 186.05
+            },
+            {
+              "id": "music/2022/albums/BUSINESS CLASS/07 young Dee - 99 проблем.mp3",
+              "src": "/music/2022/albums/BUSINESS CLASS/07 young Dee - 99 проблем.mp3",
+              "fileName": "07 young Dee - 99 проблем.mp3",
+              "displayName": "young Dee - 99 проблем",
+              "title": "99 проблем",
+              "artist": "young Dee",
+              "year": 2022,
+              "releaseType": "album",
+              "releaseTitle": "BUSINESS CLASS",
+              "duration": 97.39
+            },
+            {
+              "id": "music/2022/albums/BUSINESS CLASS/08 QUADRO - Чат.mp3",
+              "src": "/music/2022/albums/BUSINESS CLASS/08 QUADRO - Чат.mp3",
+              "fileName": "08 QUADRO - Чат.mp3",
+              "displayName": "QUADRO - Чат",
+              "title": "Чат",
+              "artist": "QUADRO",
+              "year": 2022,
+              "releaseType": "album",
+              "releaseTitle": "BUSINESS CLASS",
+              "duration": 130.9
+            },
+            {
+              "id": "music/2022/albums/BUSINESS CLASS/09 Lil Chai, VOGUE, young Dee, QUADRO - GANG.mp3",
+              "src": "/music/2022/albums/BUSINESS CLASS/09 Lil Chai, VOGUE, young Dee, QUADRO - GANG.mp3",
+              "fileName": "09 Lil Chai, VOGUE, young Dee, QUADRO - GANG.mp3",
+              "displayName": "Lil Chai, VOGUE, young Dee, QUADRO - GANG",
+              "title": "GANG",
+              "artist": "Lil Chai, VOGUE, young Dee, QUADRO",
+              "year": 2022,
+              "releaseType": "album",
+              "releaseTitle": "BUSINESS CLASS",
+              "duration": 92.95
+            },
+            {
+              "id": "music/2022/albums/BUSINESS CLASS/10 VOGUE - Вдохновение.mp3",
+              "src": "/music/2022/albums/BUSINESS CLASS/10 VOGUE - Вдохновение.mp3",
+              "fileName": "10 VOGUE - Вдохновение.mp3",
+              "displayName": "VOGUE - Вдохновение",
+              "title": "Вдохновение",
+              "artist": "VOGUE",
+              "year": 2022,
+              "releaseType": "album",
+              "releaseTitle": "BUSINESS CLASS",
+              "duration": 191.4
+            },
+            {
+              "id": "music/2022/albums/BUSINESS CLASS/11 VOGUE - Новый.mp3",
+              "src": "/music/2022/albums/BUSINESS CLASS/11 VOGUE - Новый.mp3",
+              "fileName": "11 VOGUE - Новый.mp3",
+              "displayName": "VOGUE - Новый",
+              "title": "Новый",
+              "artist": "VOGUE",
+              "year": 2022,
+              "releaseType": "album",
+              "releaseTitle": "BUSINESS CLASS",
+              "duration": 104.3
+            },
+            {
+              "id": "music/2022/albums/BUSINESS CLASS/12 VOGUE - Шипы.mp3",
+              "src": "/music/2022/albums/BUSINESS CLASS/12 VOGUE - Шипы.mp3",
+              "fileName": "12 VOGUE - Шипы.mp3",
+              "displayName": "VOGUE - Шипы",
+              "title": "Шипы",
+              "artist": "VOGUE",
+              "year": 2022,
+              "releaseType": "album",
+              "releaseTitle": "BUSINESS CLASS",
+              "duration": 158.14
+            },
+            {
+              "id": "music/2022/albums/BUSINESS CLASS/13 young Dee, VOGUE - Суперспособность.mp3",
+              "src": "/music/2022/albums/BUSINESS CLASS/13 young Dee, VOGUE - Суперспособность.mp3",
+              "fileName": "13 young Dee, VOGUE - Суперспособность.mp3",
+              "displayName": "young Dee, VOGUE - Суперспособность",
+              "title": "Суперспособность",
+              "artist": "young Dee, VOGUE",
+              "year": 2022,
+              "releaseType": "album",
+              "releaseTitle": "BUSINESS CLASS",
+              "duration": 111.74
+            },
+            {
+              "id": "music/2022/albums/BUSINESS CLASS/14 young Dee, VOGUE - Зависимость.mp3",
+              "src": "/music/2022/albums/BUSINESS CLASS/14 young Dee, VOGUE - Зависимость.mp3",
+              "fileName": "14 young Dee, VOGUE - Зависимость.mp3",
+              "displayName": "young Dee, VOGUE - Зависимость",
+              "title": "Зависимость",
+              "artist": "young Dee, VOGUE",
+              "year": 2022,
+              "releaseType": "album",
+              "releaseTitle": "BUSINESS CLASS",
+              "duration": 157.8
+            },
+            {
+              "id": "music/2022/albums/BUSINESS CLASS/15 VOGUE - Ближе.mp3",
+              "src": "/music/2022/albums/BUSINESS CLASS/15 VOGUE - Ближе.mp3",
+              "fileName": "15 VOGUE - Ближе.mp3",
+              "displayName": "VOGUE - Ближе",
+              "title": "Ближе",
+              "artist": "VOGUE",
+              "year": 2022,
+              "releaseType": "album",
+              "releaseTitle": "BUSINESS CLASS",
+              "duration": 128.62
+            },
+            {
+              "id": "music/2022/albums/BUSINESS CLASS/16 VOGUE - Ты думала.mp3",
+              "src": "/music/2022/albums/BUSINESS CLASS/16 VOGUE - Ты думала.mp3",
+              "fileName": "16 VOGUE - Ты думала.mp3",
+              "displayName": "VOGUE - Ты думала",
+              "title": "Ты думала",
+              "artist": "VOGUE",
+              "year": 2022,
+              "releaseType": "album",
+              "releaseTitle": "BUSINESS CLASS",
+              "duration": 146.71
+            },
+            {
+              "id": "music/2022/albums/BUSINESS CLASS/17 Lil Чай - Тарзан.mp3",
+              "src": "/music/2022/albums/BUSINESS CLASS/17 Lil Чай - Тарзан.mp3",
+              "fileName": "17 Lil Чай - Тарзан.mp3",
+              "displayName": "Lil Чай - Тарзан",
+              "title": "Тарзан",
+              "artist": "Lil Чай",
+              "year": 2022,
+              "releaseType": "album",
+              "releaseTitle": "BUSINESS CLASS",
+              "duration": 144.85
+            }
+          ]
+        },
+        {
+          "title": "From Ghetto to Ghetto",
+          "cover": "/music/2022/albums/From Ghetto to Ghetto/from ghetto to ghetto.webp",
+          "tracks": [
+            {
+              "id": "music/2022/albums/From Ghetto to Ghetto/01 VOGUE & young Dee - ТРЕЗВЫЧИ (Интро).mp3",
+              "src": "/music/2022/albums/From Ghetto to Ghetto/01 VOGUE & young Dee - ТРЕЗВЫЧИ (Интро).mp3",
+              "fileName": "01 VOGUE & young Dee - ТРЕЗВЫЧИ (Интро).mp3",
+              "displayName": "VOGUE & young Dee - ТРЕЗВЫЧИ (Интро)",
+              "title": "ТРЕЗВЫЧИ (Интро)",
+              "artist": "VOGUE & young Dee",
+              "year": 2022,
+              "releaseType": "album",
+              "releaseTitle": "From Ghetto to Ghetto",
+              "duration": 99.91
+            },
+            {
+              "id": "music/2022/albums/From Ghetto to Ghetto/02 VOGUE & young Dee - Back to the Basics.mp3",
+              "src": "/music/2022/albums/From Ghetto to Ghetto/02 VOGUE & young Dee - Back to the Basics.mp3",
+              "fileName": "02 VOGUE & young Dee - Back to the Basics.mp3",
+              "displayName": "VOGUE & young Dee - Back to the Basics",
+              "title": "Back to the Basics",
+              "artist": "VOGUE & young Dee",
+              "year": 2022,
+              "releaseType": "album",
+              "releaseTitle": "From Ghetto to Ghetto",
+              "duration": 101.23
+            },
+            {
+              "id": "music/2022/albums/From Ghetto to Ghetto/03 VOGUE & young Dee - Twizzy.mp3",
+              "src": "/music/2022/albums/From Ghetto to Ghetto/03 VOGUE & young Dee - Twizzy.mp3",
+              "fileName": "03 VOGUE & young Dee - Twizzy.mp3",
+              "displayName": "VOGUE & young Dee - Twizzy",
+              "title": "Twizzy",
+              "artist": "VOGUE & young Dee",
+              "year": 2022,
+              "releaseType": "album",
+              "releaseTitle": "From Ghetto to Ghetto",
+              "duration": 111.74
+            },
+            {
+              "id": "music/2022/albums/From Ghetto to Ghetto/04 VOGUE & young Dee - West Coast.mp3",
+              "src": "/music/2022/albums/From Ghetto to Ghetto/04 VOGUE & young Dee - West Coast.mp3",
+              "fileName": "04 VOGUE & young Dee - West Coast.mp3",
+              "displayName": "VOGUE & young Dee - West Coast",
+              "title": "West Coast",
+              "artist": "VOGUE & young Dee",
+              "year": 2022,
+              "releaseType": "album",
+              "releaseTitle": "From Ghetto to Ghetto",
+              "duration": 130.44
+            },
+            {
+              "id": "music/2022/albums/From Ghetto to Ghetto/05 VOGUE & young Dee - Дальше.mp3",
+              "src": "/music/2022/albums/From Ghetto to Ghetto/05 VOGUE & young Dee - Дальше.mp3",
+              "fileName": "05 VOGUE & young Dee - Дальше.mp3",
+              "displayName": "VOGUE & young Dee - Дальше",
+              "title": "Дальше",
+              "artist": "VOGUE & young Dee",
+              "year": 2022,
+              "releaseType": "album",
+              "releaseTitle": "From Ghetto to Ghetto",
+              "duration": 153.58
+            },
+            {
+              "id": "music/2022/albums/From Ghetto to Ghetto/06 VOGUE - Скажи.mp3",
+              "src": "/music/2022/albums/From Ghetto to Ghetto/06 VOGUE - Скажи.mp3",
+              "fileName": "06 VOGUE - Скажи.mp3",
+              "displayName": "VOGUE - Скажи",
+              "title": "Скажи",
+              "artist": "VOGUE",
+              "year": 2022,
+              "releaseType": "album",
+              "releaseTitle": "From Ghetto to Ghetto",
+              "duration": 139.13
+            },
+            {
+              "id": "music/2022/albums/From Ghetto to Ghetto/07 young Dee - GHETTO.mp3",
+              "src": "/music/2022/albums/From Ghetto to Ghetto/07 young Dee - GHETTO.mp3",
+              "fileName": "07 young Dee - GHETTO.mp3",
+              "displayName": "young Dee - GHETTO",
+              "title": "GHETTO",
+              "artist": "young Dee",
+              "year": 2022,
+              "releaseType": "album",
+              "releaseTitle": "From Ghetto to Ghetto",
+              "duration": 151.25
+            },
+            {
+              "id": "music/2022/albums/From Ghetto to Ghetto/08 young Dee - Stepper.mp3",
+              "src": "/music/2022/albums/From Ghetto to Ghetto/08 young Dee - Stepper.mp3",
+              "fileName": "08 young Dee - Stepper.mp3",
+              "displayName": "young Dee - Stepper",
+              "title": "Stepper",
+              "artist": "young Dee",
+              "year": 2022,
+              "releaseType": "album",
+              "releaseTitle": "From Ghetto to Ghetto",
+              "duration": 116.69
+            },
+            {
+              "id": "music/2022/albums/From Ghetto to Ghetto/09 VOGUE & young Dee - ;-(.mp3",
+              "src": "/music/2022/albums/From Ghetto to Ghetto/09 VOGUE & young Dee - ;-(.mp3",
+              "fileName": "09 VOGUE & young Dee - ;-(.mp3",
+              "displayName": "VOGUE & young Dee - ;-(",
+              "title": ";-(",
+              "artist": "VOGUE & young Dee",
+              "year": 2022,
+              "releaseType": "album",
+              "releaseTitle": "From Ghetto to Ghetto",
+              "duration": 117.24
+            },
+            {
+              "id": "music/2022/albums/From Ghetto to Ghetto/10 VOGUE & young Dee - From Ghetto 2 Ghetto.mp3",
+              "src": "/music/2022/albums/From Ghetto to Ghetto/10 VOGUE & young Dee - From Ghetto 2 Ghetto.mp3",
+              "fileName": "10 VOGUE & young Dee - From Ghetto 2 Ghetto.mp3",
+              "displayName": "VOGUE & young Dee - From Ghetto 2 Ghetto",
+              "title": "From Ghetto 2 Ghetto",
+              "artist": "VOGUE & young Dee",
+              "year": 2022,
+              "releaseType": "album",
+              "releaseTitle": "From Ghetto to Ghetto",
+              "duration": 174.05
+            },
+            {
+              "id": "music/2022/albums/From Ghetto to Ghetto/11 VOGUE & young Dee - RIPBOZO.mp3",
+              "src": "/music/2022/albums/From Ghetto to Ghetto/11 VOGUE & young Dee - RIPBOZO.mp3",
+              "fileName": "11 VOGUE & young Dee - RIPBOZO.mp3",
+              "displayName": "VOGUE & young Dee - RIPBOZO",
+              "title": "RIPBOZO",
+              "artist": "VOGUE & young Dee",
+              "year": 2022,
+              "releaseType": "album",
+              "releaseTitle": "From Ghetto to Ghetto",
+              "duration": 123.6
+            },
+            {
+              "id": "music/2022/albums/From Ghetto to Ghetto/12 young Dee - Ещё.mp3",
+              "src": "/music/2022/albums/From Ghetto to Ghetto/12 young Dee - Ещё.mp3",
+              "fileName": "12 young Dee - Ещё.mp3",
+              "displayName": "young Dee - Ещё",
+              "title": "Ещё",
+              "artist": "young Dee",
+              "year": 2022,
+              "releaseType": "album",
+              "releaseTitle": "From Ghetto to Ghetto",
+              "duration": 131.21
+            },
+            {
+              "id": "music/2022/albums/From Ghetto to Ghetto/13 VOGUE & young Dee - Гравитация.mp3",
+              "src": "/music/2022/albums/From Ghetto to Ghetto/13 VOGUE & young Dee - Гравитация.mp3",
+              "fileName": "13 VOGUE & young Dee - Гравитация.mp3",
+              "displayName": "VOGUE & young Dee - Гравитация",
+              "title": "Гравитация",
+              "artist": "VOGUE & young Dee",
+              "year": 2022,
+              "releaseType": "album",
+              "releaseTitle": "From Ghetto to Ghetto",
+              "duration": 142.13
+            },
+            {
+              "id": "music/2022/albums/From Ghetto to Ghetto/14 VOGUE & young Dee - Твои слова.mp3",
+              "src": "/music/2022/albums/From Ghetto to Ghetto/14 VOGUE & young Dee - Твои слова.mp3",
+              "fileName": "14 VOGUE & young Dee - Твои слова.mp3",
+              "displayName": "VOGUE & young Dee - Твои слова",
+              "title": "Твои слова",
+              "artist": "VOGUE & young Dee",
+              "year": 2022,
+              "releaseType": "album",
+              "releaseTitle": "From Ghetto to Ghetto",
+              "duration": 192.26
+            }
+          ]
+        },
+        {
+          "title": "SEASON 1: ALREADY GOAT",
+          "cover": "/music/2022/albums/SEASON 1 ALREADY GOAT/season 1 already goat.jpeg",
+          "tracks": [
+            {
+              "id": "music/2022/albums/SEASON 1 ALREADY GOAT/01 VOGUE - INTRO.mp3",
+              "src": "/music/2022/albums/SEASON 1 ALREADY GOAT/01 VOGUE - INTRO.mp3",
+              "fileName": "01 VOGUE - INTRO.mp3",
+              "displayName": "VOGUE - INTRO",
+              "title": "INTRO",
+              "artist": "VOGUE",
+              "year": 2022,
+              "releaseType": "album",
+              "releaseTitle": "SEASON 1: ALREADY GOAT",
+              "duration": 109.66
+            },
+            {
+              "id": "music/2022/albums/SEASON 1 ALREADY GOAT/02 VOGUE - 2XL.mp3",
+              "src": "/music/2022/albums/SEASON 1 ALREADY GOAT/02 VOGUE - 2XL.mp3",
+              "fileName": "02 VOGUE - 2XL.mp3",
+              "displayName": "VOGUE - 2XL",
+              "title": "2XL",
+              "artist": "VOGUE",
+              "year": 2022,
+              "releaseType": "album",
+              "releaseTitle": "SEASON 1: ALREADY GOAT",
+              "duration": 186.31
+            },
+            {
+              "id": "music/2022/albums/SEASON 1 ALREADY GOAT/03 VOGUE - Баланс.mp3",
+              "src": "/music/2022/albums/SEASON 1 ALREADY GOAT/03 VOGUE - Баланс.mp3",
+              "fileName": "03 VOGUE - Баланс.mp3",
+              "displayName": "VOGUE - Баланс",
+              "title": "Баланс",
+              "artist": "VOGUE",
+              "year": 2022,
+              "releaseType": "album",
+              "releaseTitle": "SEASON 1: ALREADY GOAT",
+              "duration": 154.32
+            },
+            {
+              "id": "music/2022/albums/SEASON 1 ALREADY GOAT/04 VOGUE - Цифры.mp3",
+              "src": "/music/2022/albums/SEASON 1 ALREADY GOAT/04 VOGUE - Цифры.mp3",
+              "fileName": "04 VOGUE - Цифры.mp3",
+              "displayName": "VOGUE - Цифры",
+              "title": "Цифры",
+              "artist": "VOGUE",
+              "year": 2022,
+              "releaseType": "album",
+              "releaseTitle": "SEASON 1: ALREADY GOAT",
+              "duration": 162.53
+            },
+            {
+              "id": "music/2022/albums/SEASON 1 ALREADY GOAT/05 VOGUE - Глаза.mp3",
+              "src": "/music/2022/albums/SEASON 1 ALREADY GOAT/05 VOGUE - Глаза.mp3",
+              "fileName": "05 VOGUE - Глаза.mp3",
+              "displayName": "VOGUE - Глаза",
+              "title": "Глаза",
+              "artist": "VOGUE",
+              "year": 2022,
+              "releaseType": "album",
+              "releaseTitle": "SEASON 1: ALREADY GOAT",
+              "duration": 141.62
+            },
+            {
+              "id": "music/2022/albums/SEASON 1 ALREADY GOAT/06 VOGUE - TORONTO.mp3",
+              "src": "/music/2022/albums/SEASON 1 ALREADY GOAT/06 VOGUE - TORONTO.mp3",
+              "fileName": "06 VOGUE - TORONTO.mp3",
+              "displayName": "VOGUE - TORONTO",
+              "title": "TORONTO",
+              "artist": "VOGUE",
+              "year": 2022,
+              "releaseType": "album",
+              "releaseTitle": "SEASON 1: ALREADY GOAT",
+              "duration": 160.27
+            },
+            {
+              "id": "music/2022/albums/SEASON 1 ALREADY GOAT/07 VOGUE - Водопады.mp3",
+              "src": "/music/2022/albums/SEASON 1 ALREADY GOAT/07 VOGUE - Водопады.mp3",
+              "fileName": "07 VOGUE - Водопады.mp3",
+              "displayName": "VOGUE - Водопады",
+              "title": "Водопады",
+              "artist": "VOGUE",
+              "year": 2022,
+              "releaseType": "album",
+              "releaseTitle": "SEASON 1: ALREADY GOAT",
+              "duration": 132.89
+            }
+          ]
+        },
+        {
+          "title": "The Worst Day",
+          "cover": "/music/2022/albums/The Worst Day/the worst day.jpeg",
+          "tracks": [
+            {
+              "id": "music/2022/albums/The Worst Day/01 VOGUE - Jahseh Onfroy.mp3",
+              "src": "/music/2022/albums/The Worst Day/01 VOGUE - Jahseh Onfroy.mp3",
+              "fileName": "01 VOGUE - Jahseh Onfroy.mp3",
+              "displayName": "VOGUE - Jahseh Onfroy",
+              "title": "Jahseh Onfroy",
+              "artist": "VOGUE",
+              "year": 2022,
+              "releaseType": "album",
+              "releaseTitle": "The Worst Day",
+              "duration": 159
+            },
+            {
+              "id": "music/2022/albums/The Worst Day/02 VOGUE - Вундеркинд.mp3",
+              "src": "/music/2022/albums/The Worst Day/02 VOGUE - Вундеркинд.mp3",
+              "fileName": "02 VOGUE - Вундеркинд.mp3",
+              "displayName": "VOGUE - Вундеркинд",
+              "title": "Вундеркинд",
+              "artist": "VOGUE",
+              "year": 2022,
+              "releaseType": "album",
+              "releaseTitle": "The Worst Day",
+              "duration": 132.1
+            },
+            {
+              "id": "music/2022/albums/The Worst Day/03 VOGUE - Süb zero.mp3",
+              "src": "/music/2022/albums/The Worst Day/03 VOGUE - Süb zero.mp3",
+              "fileName": "03 VOGUE - Süb zero.mp3",
+              "displayName": "VOGUE - Süb zero",
+              "title": "Süb zero",
+              "artist": "VOGUE",
+              "year": 2022,
+              "releaseType": "album",
+              "releaseTitle": "The Worst Day",
+              "duration": 117.91
+            },
+            {
+              "id": "music/2022/albums/The Worst Day/04 VOGUE - Вечный двигатель.mp3",
+              "src": "/music/2022/albums/The Worst Day/04 VOGUE - Вечный двигатель.mp3",
+              "fileName": "04 VOGUE - Вечный двигатель.mp3",
+              "displayName": "VOGUE - Вечный двигатель",
+              "title": "Вечный двигатель",
+              "artist": "VOGUE",
+              "year": 2022,
+              "releaseType": "album",
+              "releaseTitle": "The Worst Day",
+              "duration": 65.47
+            },
+            {
+              "id": "music/2022/albums/The Worst Day/05 VOGUE - Настоящий.mp3",
+              "src": "/music/2022/albums/The Worst Day/05 VOGUE - Настоящий.mp3",
+              "fileName": "05 VOGUE - Настоящий.mp3",
+              "displayName": "VOGUE - Настоящий",
+              "title": "Настоящий",
+              "artist": "VOGUE",
+              "year": 2022,
+              "releaseType": "album",
+              "releaseTitle": "The Worst Day",
+              "duration": 94.1
+            },
+            {
+              "id": "music/2022/albums/The Worst Day/06 VOGUE & young Dee & QUADRO - Трезвычи 2.mp3",
+              "src": "/music/2022/albums/The Worst Day/06 VOGUE & young Dee & QUADRO - Трезвычи 2.mp3",
+              "fileName": "06 VOGUE & young Dee & QUADRO - Трезвычи 2.mp3",
+              "displayName": "VOGUE & young Dee & QUADRO - Трезвычи 2",
+              "title": "Трезвычи 2",
+              "artist": "VOGUE & young Dee & QUADRO",
+              "year": 2022,
+              "releaseType": "album",
+              "releaseTitle": "The Worst Day",
+              "duration": 121.03
+            },
+            {
+              "id": "music/2022/albums/The Worst Day/07 VOGUE - Истоки (Аутро).mp3",
+              "src": "/music/2022/albums/The Worst Day/07 VOGUE - Истоки (Аутро).mp3",
+              "fileName": "07 VOGUE - Истоки (Аутро).mp3",
+              "displayName": "VOGUE - Истоки (Аутро)",
+              "title": "Истоки (Аутро)",
+              "artist": "VOGUE",
+              "year": 2022,
+              "releaseType": "album",
+              "releaseTitle": "The Worst Day",
+              "duration": 177.29
+            }
+          ]
+        }
+      ],
+      "singles": [
+        {
+          "id": "music/2022/singles/01 young Dee, QUADRO - Не перезвоню.mp3",
+          "src": "/music/2022/singles/01 young Dee, QUADRO - Не перезвоню.mp3",
+          "fileName": "01 young Dee, QUADRO - Не перезвоню.mp3",
+          "displayName": "young Dee, QUADRO - Не перезвоню",
+          "title": "Не перезвоню",
+          "artist": "young Dee, QUADRO",
+          "year": 2022,
+          "releaseType": "single",
+          "releaseTitle": "young Dee, QUADRO - Не перезвоню",
+          "duration": 185.47
+        },
+        {
+          "id": "music/2022/singles/02 young Dee, VOGUE - Drip Season.mp3",
+          "src": "/music/2022/singles/02 young Dee, VOGUE - Drip Season.mp3",
+          "fileName": "02 young Dee, VOGUE - Drip Season.mp3",
+          "displayName": "young Dee, VOGUE - Drip Season",
+          "title": "Drip Season",
+          "artist": "young Dee, VOGUE",
+          "year": 2022,
+          "releaseType": "single",
+          "releaseTitle": "young Dee, VOGUE - Drip Season",
+          "duration": 177.29
+        },
+        {
+          "id": "music/2022/singles/pashtet na xleb, QUADRO, VOGUE, kulichi, young Dee - SOUTH SYPHER.mp3",
+          "src": "/music/2022/singles/pashtet na xleb, QUADRO, VOGUE, kulichi, young Dee - SOUTH SYPHER.mp3",
+          "fileName": "pashtet na xleb, QUADRO, VOGUE, kulichi, young Dee - SOUTH SYPHER.mp3",
+          "displayName": "pashtet na xleb, QUADRO, VOGUE, kulichi, young Dee - SOUTH SYPHER",
+          "title": "SOUTH SYPHER",
+          "artist": "pashtet na xleb, QUADRO, VOGUE, kulichi, young Dee",
+          "year": 2022,
+          "releaseType": "single",
+          "releaseTitle": "pashtet na xleb, QUADRO, VOGUE, kulichi, young Dee - SOUTH SYPHER",
+          "duration": 218.66
+        },
+        {
+          "id": "music/2022/singles/QUADRO, kulichi - Стаканы.mp3",
+          "src": "/music/2022/singles/QUADRO, kulichi - Стаканы.mp3",
+          "fileName": "QUADRO, kulichi - Стаканы.mp3",
+          "displayName": "QUADRO, kulichi - Стаканы",
+          "title": "Стаканы",
+          "artist": "QUADRO, kulichi",
+          "year": 2022,
+          "releaseType": "single",
+          "releaseTitle": "QUADRO, kulichi - Стаканы",
+          "duration": 143.74
+        },
+        {
+          "id": "music/2022/singles/VOGUE - Гендер.mp3",
+          "src": "/music/2022/singles/VOGUE - Гендер.mp3",
+          "fileName": "VOGUE - Гендер.mp3",
+          "displayName": "VOGUE - Гендер",
+          "title": "Гендер",
+          "artist": "VOGUE",
+          "year": 2022,
+          "releaseType": "single",
+          "releaseTitle": "VOGUE - Гендер",
+          "duration": 109.92
+        },
+        {
+          "id": "music/2022/singles/VOGUE - Соучастник.mp3",
+          "src": "/music/2022/singles/VOGUE - Соучастник.mp3",
+          "fileName": "VOGUE - Соучастник.mp3",
+          "displayName": "VOGUE - Соучастник",
+          "title": "Соучастник",
+          "artist": "VOGUE",
+          "year": 2022,
+          "releaseType": "single",
+          "releaseTitle": "VOGUE - Соучастник",
+          "duration": 182.3
+        },
+        {
+          "id": "music/2022/singles/VOGUE - Сочувствие.mp3",
+          "src": "/music/2022/singles/VOGUE - Сочувствие.mp3",
+          "fileName": "VOGUE - Сочувствие.mp3",
+          "displayName": "VOGUE - Сочувствие",
+          "title": "Сочувствие",
+          "artist": "VOGUE",
+          "year": 2022,
+          "releaseType": "single",
+          "releaseTitle": "VOGUE - Сочувствие",
+          "duration": 89.26
+        },
+        {
+          "id": "music/2022/singles/VOGUE - Циклоп.mp3",
+          "src": "/music/2022/singles/VOGUE - Циклоп.mp3",
+          "fileName": "VOGUE - Циклоп.mp3",
+          "displayName": "VOGUE - Циклоп",
+          "title": "Циклоп",
+          "artist": "VOGUE",
+          "year": 2022,
+          "releaseType": "single",
+          "releaseTitle": "VOGUE - Циклоп",
+          "duration": 46.76
+        },
+        {
+          "id": "music/2022/singles/VOGUE - Я люблю.mp3",
+          "src": "/music/2022/singles/VOGUE - Я люблю.mp3",
+          "fileName": "VOGUE - Я люблю.mp3",
+          "displayName": "VOGUE - Я люблю",
+          "title": "Я люблю",
+          "artist": "VOGUE",
+          "year": 2022,
+          "releaseType": "single",
+          "releaseTitle": "VOGUE - Я люблю",
+          "duration": 113.82
+        },
+        {
+          "id": "music/2022/singles/VOGUE & young Dee - Чипсы.mp3",
+          "src": "/music/2022/singles/VOGUE & young Dee - Чипсы.mp3",
+          "fileName": "VOGUE & young Dee - Чипсы.mp3",
+          "displayName": "VOGUE & young Dee - Чипсы",
+          "title": "Чипсы",
+          "artist": "VOGUE & young Dee",
+          "year": 2022,
+          "releaseType": "single",
+          "releaseTitle": "VOGUE & young Dee - Чипсы",
+          "duration": 90.82
+        },
+        {
+          "id": "music/2022/singles/VOGUE, young Dee, QUADRO - Slime freestyle.mp3",
+          "src": "/music/2022/singles/VOGUE, young Dee, QUADRO - Slime freestyle.mp3",
+          "fileName": "VOGUE, young Dee, QUADRO - Slime freestyle.mp3",
+          "displayName": "VOGUE, young Dee, QUADRO - Slime freestyle",
+          "title": "Slime freestyle",
+          "artist": "VOGUE, young Dee, QUADRO",
+          "year": 2022,
+          "releaseType": "single",
+          "releaseTitle": "VOGUE, young Dee, QUADRO - Slime freestyle",
+          "duration": 184.66
+        },
+        {
+          "id": "music/2022/singles/young Dee - Cash O`Clock.mp3",
+          "src": "/music/2022/singles/young Dee - Cash O`Clock.mp3",
+          "fileName": "young Dee - Cash O`Clock.mp3",
+          "displayName": "young Dee - Cash O`Clock",
+          "title": "Cash O`Clock",
+          "artist": "young Dee",
+          "year": 2022,
+          "releaseType": "single",
+          "releaseTitle": "young Dee - Cash O`Clock",
+          "duration": 189.34
+        },
+        {
+          "id": "music/2022/singles/young Dee, VOGUE, QUADRO - FREESTYLE.mp3",
+          "src": "/music/2022/singles/young Dee, VOGUE, QUADRO - FREESTYLE.mp3",
+          "fileName": "young Dee, VOGUE, QUADRO - FREESTYLE.mp3",
+          "displayName": "young Dee, VOGUE, QUADRO - FREESTYLE",
+          "title": "FREESTYLE",
+          "artist": "young Dee, VOGUE, QUADRO",
+          "year": 2022,
+          "releaseType": "single",
+          "releaseTitle": "young Dee, VOGUE, QUADRO - FREESTYLE",
+          "duration": 184.66
+        }
+      ]
+    },
+    {
+      "year": 2023,
+      "albums": [
+        {
+          "title": "VOGUE WORLD",
+          "cover": "/music/2023/albums/VOGUE WORLD/vogue world.png",
+          "tracks": [
+            {
+              "id": "music/2023/albums/VOGUE WORLD/01 VOGUE - VOGUE WORLD.mp3",
+              "src": "/music/2023/albums/VOGUE WORLD/01 VOGUE - VOGUE WORLD.mp3",
+              "fileName": "01 VOGUE - VOGUE WORLD.mp3",
+              "displayName": "VOGUE - VOGUE WORLD",
+              "title": "VOGUE WORLD",
+              "artist": "VOGUE",
+              "year": 2023,
+              "releaseType": "album",
+              "releaseTitle": "VOGUE WORLD",
+              "duration": 148.24
+            },
+            {
+              "id": "music/2023/albums/VOGUE WORLD/02 VOGUE - Элита.mp3",
+              "src": "/music/2023/albums/VOGUE WORLD/02 VOGUE - Элита.mp3",
+              "fileName": "02 VOGUE - Элита.mp3",
+              "displayName": "VOGUE - Элита",
+              "title": "Элита",
+              "artist": "VOGUE",
+              "year": 2023,
+              "releaseType": "album",
+              "releaseTitle": "VOGUE WORLD",
+              "duration": 118.18
+            },
+            {
+              "id": "music/2023/albums/VOGUE WORLD/03 VOGUE - Эйфория.mp3",
+              "src": "/music/2023/albums/VOGUE WORLD/03 VOGUE - Эйфория.mp3",
+              "fileName": "03 VOGUE - Эйфория.mp3",
+              "displayName": "VOGUE - Эйфория",
+              "title": "Эйфория",
+              "artist": "VOGUE",
+              "year": 2023,
+              "releaseType": "album",
+              "releaseTitle": "VOGUE WORLD",
+              "duration": 207.78
+            },
+            {
+              "id": "music/2023/albums/VOGUE WORLD/04 VOGUE - Gasolina.mp3",
+              "src": "/music/2023/albums/VOGUE WORLD/04 VOGUE - Gasolina.mp3",
+              "fileName": "04 VOGUE - Gasolina.mp3",
+              "displayName": "VOGUE - Gasolina",
+              "title": "Gasolina",
+              "artist": "VOGUE",
+              "year": 2023,
+              "releaseType": "album",
+              "releaseTitle": "VOGUE WORLD",
+              "duration": 105.04
+            },
+            {
+              "id": "music/2023/albums/VOGUE WORLD/05 VOGUE - baby interlude.mp3",
+              "src": "/music/2023/albums/VOGUE WORLD/05 VOGUE - baby interlude.mp3",
+              "fileName": "05 VOGUE - baby interlude.mp3",
+              "displayName": "VOGUE - baby interlude",
+              "title": "baby interlude",
+              "artist": "VOGUE",
+              "year": 2023,
+              "releaseType": "album",
+              "releaseTitle": "VOGUE WORLD",
+              "duration": 186.67
+            },
+            {
+              "id": "music/2023/albums/VOGUE WORLD/06 VOGUE - Психоделик.mp3",
+              "src": "/music/2023/albums/VOGUE WORLD/06 VOGUE - Психоделик.mp3",
+              "fileName": "06 VOGUE - Психоделик.mp3",
+              "displayName": "VOGUE - Психоделик",
+              "title": "Психоделик",
+              "artist": "VOGUE",
+              "year": 2023,
+              "releaseType": "album",
+              "releaseTitle": "VOGUE WORLD",
+              "duration": 157.96
+            },
+            {
+              "id": "music/2023/albums/VOGUE WORLD/07 VOGUE - Maybach.mp3",
+              "src": "/music/2023/albums/VOGUE WORLD/07 VOGUE - Maybach.mp3",
+              "fileName": "07 VOGUE - Maybach.mp3",
+              "displayName": "VOGUE - Maybach",
+              "title": "Maybach",
+              "artist": "VOGUE",
+              "year": 2023,
+              "releaseType": "album",
+              "releaseTitle": "VOGUE WORLD",
+              "duration": 163.97
+            },
+            {
+              "id": "music/2023/albums/VOGUE WORLD/08 VOGUE - Rollin.mp3",
+              "src": "/music/2023/albums/VOGUE WORLD/08 VOGUE - Rollin.mp3",
+              "fileName": "08 VOGUE - Rollin.mp3",
+              "displayName": "VOGUE - Rollin",
+              "title": "Rollin",
+              "artist": "VOGUE",
+              "year": 2023,
+              "releaseType": "album",
+              "releaseTitle": "VOGUE WORLD",
+              "duration": 152.84
+            },
+            {
+              "id": "music/2023/albums/VOGUE WORLD/09 VOGUE - Легко.mp3",
+              "src": "/music/2023/albums/VOGUE WORLD/09 VOGUE - Легко.mp3",
+              "fileName": "09 VOGUE - Легко.mp3",
+              "displayName": "VOGUE - Легко",
+              "title": "Легко",
+              "artist": "VOGUE",
+              "year": 2023,
+              "releaseType": "album",
+              "releaseTitle": "VOGUE WORLD",
+              "duration": 149.79
+            },
+            {
+              "id": "music/2023/albums/VOGUE WORLD/10 VOGUE - Что оставлю после.mp3",
+              "src": "/music/2023/albums/VOGUE WORLD/10 VOGUE - Что оставлю после.mp3",
+              "fileName": "10 VOGUE - Что оставлю после.mp3",
+              "displayName": "VOGUE - Что оставлю после",
+              "title": "Что оставлю после",
+              "artist": "VOGUE",
+              "year": 2023,
+              "releaseType": "album",
+              "releaseTitle": "VOGUE WORLD",
+              "duration": 158.48
+            }
+          ]
+        },
+        {
+          "title": "ZLO",
+          "cover": "/music/2023/albums/ZLO/zlo.jpeg",
+          "tracks": [
+            {
+              "id": "music/2023/albums/ZLO/01 VOGUE & QUADRO - LATINA.mp3",
+              "src": "/music/2023/albums/ZLO/01 VOGUE & QUADRO - LATINA.mp3",
+              "fileName": "01 VOGUE & QUADRO - LATINA.mp3",
+              "displayName": "VOGUE & QUADRO - LATINA",
+              "title": "LATINA",
+              "artist": "VOGUE & QUADRO",
+              "year": 2023,
+              "releaseType": "album",
+              "releaseTitle": "ZLO",
+              "duration": 112.54
+            },
+            {
+              "id": "music/2023/albums/ZLO/02 QUADRO & VOGUE - ОТДЫШКА.mp3",
+              "src": "/music/2023/albums/ZLO/02 QUADRO & VOGUE - ОТДЫШКА.mp3",
+              "fileName": "02 QUADRO & VOGUE - ОТДЫШКА.mp3",
+              "displayName": "QUADRO & VOGUE - ОТДЫШКА",
+              "title": "ОТДЫШКА",
+              "artist": "QUADRO & VOGUE",
+              "year": 2023,
+              "releaseType": "album",
+              "releaseTitle": "ZLO",
+              "duration": 109.06
+            },
+            {
+              "id": "music/2023/albums/ZLO/03 QUADRO - Титан.mp3",
+              "src": "/music/2023/albums/ZLO/03 QUADRO - Титан.mp3",
+              "fileName": "03 QUADRO - Титан.mp3",
+              "displayName": "QUADRO - Титан",
+              "title": "Титан",
+              "artist": "QUADRO",
+              "year": 2023,
+              "releaseType": "album",
+              "releaseTitle": "ZLO",
+              "duration": 120.79
+            },
+            {
+              "id": "music/2023/albums/ZLO/04 QUADRO - Много дыр.mp3",
+              "src": "/music/2023/albums/ZLO/04 QUADRO - Много дыр.mp3",
+              "fileName": "04 QUADRO - Много дыр.mp3",
+              "displayName": "QUADRO - Много дыр",
+              "title": "Много дыр",
+              "artist": "QUADRO",
+              "year": 2023,
+              "releaseType": "album",
+              "releaseTitle": "ZLO",
+              "duration": 141.69
+            },
+            {
+              "id": "music/2023/albums/ZLO/05 VOGUE & QUADO & young Dee - БУХАЛЫЧИ.mp3",
+              "src": "/music/2023/albums/ZLO/05 VOGUE & QUADO & young Dee - БУХАЛЫЧИ.mp3",
+              "fileName": "05 VOGUE & QUADO & young Dee - БУХАЛЫЧИ.mp3",
+              "displayName": "VOGUE & QUADO & young Dee - БУХАЛЫЧИ",
+              "title": "БУХАЛЫЧИ",
+              "artist": "VOGUE & QUADO & young Dee",
+              "year": 2023,
+              "releaseType": "album",
+              "releaseTitle": "ZLO",
+              "duration": 154.75
+            }
+          ]
+        }
+      ],
+      "singles": [
+        {
+          "id": "music/2023/singles/01 VOGUE - Начни.mp3",
+          "src": "/music/2023/singles/01 VOGUE - Начни.mp3",
+          "fileName": "01 VOGUE - Начни.mp3",
+          "displayName": "VOGUE - Начни",
+          "title": "Начни",
+          "artist": "VOGUE",
+          "year": 2023,
+          "releaseType": "single",
+          "releaseTitle": "VOGUE - Начни",
+          "duration": 124.89
+        },
+        {
+          "id": "music/2023/singles/02 VOGUE - Cook Old.mp3",
+          "src": "/music/2023/singles/02 VOGUE - Cook Old.mp3",
+          "fileName": "02 VOGUE - Cook Old.mp3",
+          "displayName": "VOGUE - Cook Old",
+          "title": "Cook Old",
+          "artist": "VOGUE",
+          "year": 2023,
+          "releaseType": "single",
+          "releaseTitle": "VOGUE - Cook Old",
+          "duration": 119.64
+        },
+        {
+          "id": "music/2023/singles/03 VOGUE - Со мной.mp3",
+          "src": "/music/2023/singles/03 VOGUE - Со мной.mp3",
+          "fileName": "03 VOGUE - Со мной.mp3",
+          "displayName": "VOGUE - Со мной",
+          "title": "Со мной",
+          "artist": "VOGUE",
+          "year": 2023,
+          "releaseType": "single",
+          "releaseTitle": "VOGUE - Со мной",
+          "duration": 127.45
+        },
+        {
+          "id": "music/2023/singles/04 VOGUE - Паранойя.mp3",
+          "src": "/music/2023/singles/04 VOGUE - Паранойя.mp3",
+          "fileName": "04 VOGUE - Паранойя.mp3",
+          "displayName": "VOGUE - Паранойя",
+          "title": "Паранойя",
+          "artist": "VOGUE",
+          "year": 2023,
+          "releaseType": "single",
+          "releaseTitle": "VOGUE - Паранойя",
+          "duration": 91.77
+        }
+      ]
+    },
+    {
+      "year": 2024,
+      "albums": [],
+      "singles": [
+        {
+          "id": "music/2024/singles/01 VOGUE - Отрываюсь.mp3",
+          "src": "/music/2024/singles/01 VOGUE - Отрываюсь.mp3",
+          "fileName": "01 VOGUE - Отрываюсь.mp3",
+          "displayName": "VOGUE - Отрываюсь",
+          "title": "Отрываюсь",
+          "artist": "VOGUE",
+          "year": 2024,
+          "releaseType": "single",
+          "releaseTitle": "VOGUE - Отрываюсь",
+          "duration": 147.67
+        },
+        {
+          "id": "music/2024/singles/02 VOGUE - Zooted.mp3",
+          "src": "/music/2024/singles/02 VOGUE - Zooted.mp3",
+          "fileName": "02 VOGUE - Zooted.mp3",
+          "displayName": "VOGUE - Zooted",
+          "title": "Zooted",
+          "artist": "VOGUE",
+          "year": 2024,
+          "releaseType": "single",
+          "releaseTitle": "VOGUE - Zooted",
+          "duration": 100.15
+        },
+        {
+          "id": "music/2024/singles/03 VOGUE - Привет.mp3",
+          "src": "/music/2024/singles/03 VOGUE - Привет.mp3",
+          "fileName": "03 VOGUE - Привет.mp3",
+          "displayName": "VOGUE - Привет",
+          "title": "Привет",
+          "artist": "VOGUE",
+          "year": 2024,
+          "releaseType": "single",
+          "releaseTitle": "VOGUE - Привет",
+          "duration": 114.23
+        },
+        {
+          "id": "music/2024/singles/04 VOGUE - Саморефлексирую.mp3",
+          "src": "/music/2024/singles/04 VOGUE - Саморефлексирую.mp3",
+          "fileName": "04 VOGUE - Саморефлексирую.mp3",
+          "displayName": "VOGUE - Саморефлексирую",
+          "title": "Саморефлексирую",
+          "artist": "VOGUE",
+          "year": 2024,
+          "releaseType": "single",
+          "releaseTitle": "VOGUE - Саморефлексирую",
+          "duration": 136.07
+        },
+        {
+          "id": "music/2024/singles/05 VOGUE - balenci_rickowens.mp3",
+          "src": "/music/2024/singles/05 VOGUE - balenci_rickowens.mp3",
+          "fileName": "05 VOGUE - balenci_rickowens.mp3",
+          "displayName": "VOGUE - balenci_rickowens",
+          "title": "balenci_rickowens",
+          "artist": "VOGUE",
+          "year": 2024,
+          "releaseType": "single",
+          "releaseTitle": "VOGUE - balenci_rickowens",
+          "duration": 107.39
+        },
+        {
+          "id": "music/2024/singles/06 VOGUE - Бентли.mp3",
+          "src": "/music/2024/singles/06 VOGUE - Бентли.mp3",
+          "fileName": "06 VOGUE - Бентли.mp3",
+          "displayName": "VOGUE - Бентли",
+          "title": "Бентли",
+          "artist": "VOGUE",
+          "year": 2024,
+          "releaseType": "single",
+          "releaseTitle": "VOGUE - Бентли",
+          "duration": 135.68
+        },
+        {
+          "id": "music/2024/singles/07 VOGUE - Никогда.mp3",
+          "src": "/music/2024/singles/07 VOGUE - Никогда.mp3",
+          "fileName": "07 VOGUE - Никогда.mp3",
+          "displayName": "VOGUE - Никогда",
+          "title": "Никогда",
+          "artist": "VOGUE",
+          "year": 2024,
+          "releaseType": "single",
+          "releaseTitle": "VOGUE - Никогда",
+          "duration": 119.98
+        },
+        {
+          "id": "music/2024/singles/08 VOGUE - Последний раз.mp3",
+          "src": "/music/2024/singles/08 VOGUE - Последний раз.mp3",
+          "fileName": "08 VOGUE - Последний раз.mp3",
+          "displayName": "VOGUE - Последний раз",
+          "title": "Последний раз",
+          "artist": "VOGUE",
+          "year": 2024,
+          "releaseType": "single",
+          "releaseTitle": "VOGUE - Последний раз",
+          "duration": 96.78
+        }
+      ]
+    },
+    {
+      "year": 2025,
+      "albums": [],
+      "singles": [
+        {
+          "id": "music/2025/singles/01 VOGUE & YADERNII - Актуальность.mp3",
+          "src": "/music/2025/singles/01 VOGUE & YADERNII - Актуальность.mp3",
+          "fileName": "01 VOGUE & YADERNII - Актуальность.mp3",
+          "displayName": "VOGUE & YADERNII - Актуальность",
+          "title": "Актуальность",
+          "artist": "VOGUE & YADERNII",
+          "year": 2025,
+          "releaseType": "single",
+          "releaseTitle": "VOGUE & YADERNII - Актуальность",
+          "duration": 149.76
+        },
+        {
+          "id": "music/2025/singles/02 YADERNII & VOGUE - CEO.mp3",
+          "src": "/music/2025/singles/02 YADERNII & VOGUE - CEO.mp3",
+          "fileName": "02 YADERNII & VOGUE - CEO.mp3",
+          "displayName": "YADERNII & VOGUE - CEO",
+          "title": "CEO",
+          "artist": "YADERNII & VOGUE",
+          "year": 2025,
+          "releaseType": "single",
+          "releaseTitle": "YADERNII & VOGUE - CEO",
+          "duration": 138.4
+        },
+        {
+          "id": "music/2025/singles/03 VOGUE - OnlyFans.mp3",
+          "src": "/music/2025/singles/03 VOGUE - OnlyFans.mp3",
+          "fileName": "03 VOGUE - OnlyFans.mp3",
+          "displayName": "VOGUE - OnlyFans",
+          "title": "OnlyFans",
+          "artist": "VOGUE",
+          "year": 2025,
+          "releaseType": "single",
+          "releaseTitle": "VOGUE - OnlyFans",
+          "duration": 116.79
+        },
+        {
+          "id": "music/2025/singles/04 YADERNII & VOGUE - Как Там с Деньгами.mp3",
+          "src": "/music/2025/singles/04 YADERNII & VOGUE - Как Там с Деньгами.mp3",
+          "fileName": "04 YADERNII & VOGUE - Как Там с Деньгами.mp3",
+          "displayName": "YADERNII & VOGUE - Как Там с Деньгами",
+          "title": "Как Там с Деньгами",
+          "artist": "YADERNII & VOGUE",
+          "year": 2025,
+          "releaseType": "single",
+          "releaseTitle": "YADERNII & VOGUE - Как Там с Деньгами",
+          "duration": 123.38
+        }
+      ]
+    },
+    {
+      "year": 2026,
+      "albums": [
+        {
+          "title": "TRAUMATIZED",
+          "cover": "/music/2026/albums/TRAUMATIZED/traumatized.jpeg",
+          "tracks": [
+            {
+              "id": "music/2026/albums/TRAUMATIZED/01 VOGUE - Одержим.mp3",
+              "src": "/music/2026/albums/TRAUMATIZED/01 VOGUE - Одержим.mp3",
+              "fileName": "01 VOGUE - Одержим.mp3",
+              "displayName": "VOGUE - Одержим",
+              "title": "Одержим",
+              "artist": "VOGUE",
+              "year": 2026,
+              "releaseType": "album",
+              "releaseTitle": "TRAUMATIZED",
+              "duration": 104.93
+            },
+            {
+              "id": "music/2026/albums/TRAUMATIZED/02 VOGUE - Паника.mp3",
+              "src": "/music/2026/albums/TRAUMATIZED/02 VOGUE - Паника.mp3",
+              "fileName": "02 VOGUE - Паника.mp3",
+              "displayName": "VOGUE - Паника",
+              "title": "Паника",
+              "artist": "VOGUE",
+              "year": 2026,
+              "releaseType": "album",
+              "releaseTitle": "TRAUMATIZED",
+              "duration": 109.71
+            },
+            {
+              "id": "music/2026/albums/TRAUMATIZED/03 VOGUE - Без тебя хуже.mp3",
+              "src": "/music/2026/albums/TRAUMATIZED/03 VOGUE - Без тебя хуже.mp3",
+              "fileName": "03 VOGUE - Без тебя хуже.mp3",
+              "displayName": "VOGUE - Без тебя хуже",
+              "title": "Без тебя хуже",
+              "artist": "VOGUE",
+              "year": 2026,
+              "releaseType": "album",
+              "releaseTitle": "TRAUMATIZED",
+              "duration": 113.35
+            },
+            {
+              "id": "music/2026/albums/TRAUMATIZED/04 VOGUE - Обсессия.mp3",
+              "src": "/music/2026/albums/TRAUMATIZED/04 VOGUE - Обсессия.mp3",
+              "fileName": "04 VOGUE - Обсессия.mp3",
+              "displayName": "VOGUE - Обсессия",
+              "title": "Обсессия",
+              "artist": "VOGUE",
+              "year": 2026,
+              "releaseType": "album",
+              "releaseTitle": "TRAUMATIZED",
+              "duration": 168.05
+            },
+            {
+              "id": "music/2026/albums/TRAUMATIZED/05 VOGUE - Совершаю Ошибки.mp3",
+              "src": "/music/2026/albums/TRAUMATIZED/05 VOGUE - Совершаю Ошибки.mp3",
+              "fileName": "05 VOGUE - Совершаю Ошибки.mp3",
+              "displayName": "VOGUE - Совершаю Ошибки",
+              "title": "Совершаю Ошибки",
+              "artist": "VOGUE",
+              "year": 2026,
+              "releaseType": "album",
+              "releaseTitle": "TRAUMATIZED",
+              "duration": 98.51
+            },
+            {
+              "id": "music/2026/albums/TRAUMATIZED/06 VOGUE - Творческий кризис.mp3",
+              "src": "/music/2026/albums/TRAUMATIZED/06 VOGUE - Творческий кризис.mp3",
+              "fileName": "06 VOGUE - Творческий кризис.mp3",
+              "displayName": "VOGUE - Творческий кризис",
+              "title": "Творческий кризис",
+              "artist": "VOGUE",
+              "year": 2026,
+              "releaseType": "album",
+              "releaseTitle": "TRAUMATIZED",
+              "duration": 96.89
+            }
+          ]
+        }
+      ],
+      "singles": [
+        {
+          "id": "music/2026/singles/01 VOGUE - В другой.mp3",
+          "src": "/music/2026/singles/01 VOGUE - В другой.mp3",
+          "fileName": "01 VOGUE - В другой.mp3",
+          "displayName": "VOGUE - В другой",
+          "title": "В другой",
+          "artist": "VOGUE",
+          "year": 2026,
+          "releaseType": "single",
+          "releaseTitle": "VOGUE - В другой",
+          "duration": 109.77
+        },
+        {
+          "id": "music/2026/singles/02 VOGUE - Почему так ебано.mp3",
+          "src": "/music/2026/singles/02 VOGUE - Почему так ебано.mp3",
+          "fileName": "02 VOGUE - Почему так ебано.mp3",
+          "displayName": "VOGUE - Почему так ебано",
+          "title": "Почему так ебано",
+          "artist": "VOGUE",
+          "year": 2026,
+          "releaseType": "single",
+          "releaseTitle": "VOGUE - Почему так ебано",
+          "duration": 138.29
+        },
+        {
+          "id": "music/2026/singles/03 VOGUE - Matrix.mp3",
+          "src": "/music/2026/singles/03 VOGUE - Matrix.mp3",
+          "fileName": "03 VOGUE - Matrix.mp3",
+          "displayName": "VOGUE - Matrix",
+          "title": "Matrix",
+          "artist": "VOGUE",
+          "year": 2026,
+          "releaseType": "single",
+          "releaseTitle": "VOGUE - Matrix",
+          "duration": 105.04
+        }
+      ]
+    }
+  ]
+}
