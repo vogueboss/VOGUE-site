@@ -237,6 +237,7 @@ export function CascadeYear({
 }) {
   const [current, setCurrent] = useState<string | null>(activeId ?? null);
   const hasAlbums = entry.albums.length > 0;
+  const is2026 = entry.year === 2026;
   const rootRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -367,6 +368,19 @@ export function CascadeYear({
 
     const blocks = Array.from(root.querySelectorAll<HTMLElement>(".vc-album, .vc-singles-wrap"));
     if (blocks.length === 0) return;
+
+    // On the 2026 page the Singles block may already be on screen together with
+    // the Traumatized album. In that case its reveal is tied to the album's
+    // reveal (see below) instead of running on its own accelerated schedule.
+    const singlesBlock = is2026 ? root.querySelector<HTMLElement>(".vc-singles-wrap") : null;
+    const singlesInitiallyVisible =
+      !!singlesBlock &&
+      (() => {
+        const r = singlesBlock.getBoundingClientRect();
+        const visible = Math.max(0, Math.min(r.bottom, window.innerHeight) - Math.max(r.top, 0));
+        const ratio = r.height > 0 ? visible / r.height : 0;
+        return ratio >= 0.28;
+      })();
 
     blocks.forEach((block) => {
       block.classList.remove("is-revealed");
@@ -526,9 +540,12 @@ export function CascadeYear({
     // Wait until the album's cover images are loaded and decoded before
     // revealing, so the cascade's initial (stacked) state is measured and
     // painted before the animation starts, and no image decode happens mid-flight.
-    const revealWhenReady = (el: HTMLElement) => {
+    // Accepts a single element or a list, so the 2026 album and its Singles
+    // block can be revealed in the same frame.
+    const revealWhenReady = (target: HTMLElement | HTMLElement[]) => {
       if (cancelled) return;
-      const imgs = Array.from(el.querySelectorAll<HTMLImageElement>(".vc-cascade-img"));
+      const els = Array.isArray(target) ? target : [target];
+      const imgs = els.flatMap((el) => Array.from(el.querySelectorAll<HTMLImageElement>(".vc-cascade-img")));
       const pending = imgs.filter((img) => !(img.complete && img.naturalWidth > 0));
       const start = () => {
         Promise.all(
@@ -537,7 +554,8 @@ export function CascadeYear({
           if (cancelled) return;
           requestAnimationFrame(() => {
             requestAnimationFrame(() => {
-              if (!cancelled) revealBlock(el);
+              if (cancelled) return;
+              els.forEach((el) => revealBlock(el));
             });
           });
         });
@@ -569,19 +587,38 @@ export function CascadeYear({
       }, 3000);
     };
 
+    let singlesCoRevealed = false;
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
           if (!entry.isIntersecting) return;
           const el = entry.target as HTMLElement;
           observer.unobserve(el);
-          revealWhenReady(el);
+          // On 2026, when the Traumatized album and Singles are both on screen
+          // from the start, reveal them in the same frame so their animations
+          // stay synchronised.
+          if (
+            is2026 &&
+            singlesInitiallyVisible &&
+            !singlesCoRevealed &&
+            el.classList.contains("vc-album") &&
+            singlesBlock
+          ) {
+            singlesCoRevealed = true;
+            observer.unobserve(singlesBlock);
+            revealWhenReady([el, singlesBlock]);
+          } else {
+            revealWhenReady(el);
+          }
         });
       },
       { threshold: 0.28 }
     );
 
-    blocks.forEach((block) => observer.observe(block));
+    blocks.forEach((block) => {
+      if (is2026 && singlesInitiallyVisible && block === singlesBlock) return;
+      observer.observe(block);
+    });
     return () => {
       cancelled = true;
       observer.disconnect();
@@ -655,7 +692,7 @@ export function CascadeYear({
       ) : null}
 
       {entry.singles.length > 0 && (
-        <section className="vc-singles-wrap vc-reveal vc-rise">
+        <section className={`vc-singles-wrap vc-reveal vc-rise${is2026 ? " vc-singles-sync" : ""}`}>
           <div className="vc-section-heading vc-section-heading--singles">
             <h2 className="vc-heading">
               <AnimatedTitle title="#SINGL3S" />
