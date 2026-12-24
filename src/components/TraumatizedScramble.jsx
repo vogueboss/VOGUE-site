@@ -46,6 +46,7 @@ export default function TraumatizedScramble({ startToken = 0, startDelay = 500 }
   const isAnimatingRef = useRef(false);
   const visibleRef = useRef(false);
   const rafRef = useRef(0);
+  const repeatTimerRef = useRef(0);
   const delayRef = useRef(0);
   const startDelayRef = useRef(startDelay);
   const lastStartTokenRef = useRef(0);
@@ -66,6 +67,13 @@ export default function TraumatizedScramble({ startToken = 0, startDelay = 500 }
     if (delayRef.current) {
       clearTimeout(delayRef.current);
       delayRef.current = 0;
+    }
+  };
+
+  const clearRepeatTimer = () => {
+    if (repeatTimerRef.current) {
+      clearTimeout(repeatTimerRef.current);
+      repeatTimerRef.current = 0;
     }
   };
 
@@ -166,6 +174,19 @@ export default function TraumatizedScramble({ startToken = 0, startDelay = 500 }
       }
       isAnimatingRef.current = false;
       rafRef.current = 0;
+      visibleRef.current = true;
+      linkRef.current?.classList.remove("trauma-scramble--hidden");
+
+      // Repeat the initial scramble 5s after the previous one finishes.
+      if (modeRef.current === "initial" && !reducedRef.current && !document.hidden) {
+        clearRepeatTimer();
+        repeatTimerRef.current = window.setTimeout(() => {
+          repeatTimerRef.current = 0;
+          if (reducedRef.current || document.hidden || isAnimatingRef.current) return;
+          measureLetters();
+          startScramble("initial");
+        }, 5000);
+      }
       return;
     }
 
@@ -285,6 +306,7 @@ export default function TraumatizedScramble({ startToken = 0, startDelay = 500 }
       reducedRef.current = !!(reduceQuery && reduceQuery.matches);
       if (reducedRef.current) {
         clearDelay();
+        clearRepeatTimer();
         cancelLoop();
         showFinalWord();
       }
@@ -307,10 +329,30 @@ export default function TraumatizedScramble({ startToken = 0, startDelay = 500 }
       linkRef.current?.classList.add("trauma-scramble--hidden");
     }
 
+    const onVisibilityChange = () => {
+      if (document.hidden) {
+        clearRepeatTimer();
+        cancelLoop();
+        isAnimatingRef.current = false;
+        showFinalWord();
+      } else if (!reducedRef.current) {
+        clearRepeatTimer();
+        repeatTimerRef.current = window.setTimeout(() => {
+          repeatTimerRef.current = 0;
+          if (reducedRef.current || document.hidden || isAnimatingRef.current) return;
+          measureLetters();
+          startScramble("initial");
+        }, 5000);
+      }
+    };
+    document.addEventListener("visibilitychange", onVisibilityChange);
+
     return () => {
       cancelled = true;
       clearDelay();
+      clearRepeatTimer();
       cancelLoop();
+      document.removeEventListener("visibilitychange", onVisibilityChange);
       window.removeEventListener("resize", onResize);
       document.fonts?.removeEventListener?.("loadingdone", onFontsLoadingDone);
       if (resizeObserver) resizeObserver.disconnect();
@@ -374,6 +416,7 @@ export default function TraumatizedScramble({ startToken = 0, startDelay = 500 }
 
       cancelled = true;
       clearDelay();
+      clearRepeatTimer();
       cancelLoop();
       isAnimatingRef.current = false;
     };
