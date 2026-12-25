@@ -5674,13 +5674,13 @@ input.mplayer-seek-range::-moz-range-thumb {
   animation-delay: 1050ms;
 }
 
-.app-shell.intro-full .site-nav a:nth-child(1) { animation-delay: 1100ms; }
-.app-shell.intro-full .site-nav a:nth-child(2) { animation-delay: 1150ms; }
-.app-shell.intro-full .site-nav a:nth-child(3) { animation-delay: 1200ms; }
-.app-shell.intro-full .site-nav a:nth-child(4) { animation-delay: 1250ms; }
-.app-shell.intro-full .site-nav a:nth-child(5) { animation-delay: 1300ms; }
-.app-shell.intro-full .site-nav a:nth-child(6) { animation-delay: 1350ms; }
-.app-shell.intro-full .site-nav a:nth-child(7) { animation-delay: 1400ms; }
+.app-shell.intro-full .site-nav > a:nth-child(1) { animation-delay: 1100ms; }
+.app-shell.intro-full .site-nav > a:nth-child(2) { animation-delay: 1150ms; }
+.app-shell.intro-full .site-nav > a:nth-child(3) { animation-delay: 1200ms; }
+.app-shell.intro-full .site-nav > a:nth-child(4) { animation-delay: 1250ms; }
+.app-shell.intro-full .site-nav > a:nth-child(5) { animation-delay: 1300ms; }
+.app-shell.intro-full .site-nav .site-nav-featured-years > a:nth-child(1) { animation-delay: 1350ms; }
+.app-shell.intro-full .site-nav .site-nav-featured-years > a:nth-child(2) { animation-delay: 1400ms; }
 
 .app-shell.intro-full .player-bar-main { animation-delay: 1050ms; }
 .app-shell.intro-full .player-bar-center { animation-delay: 1120ms; }
