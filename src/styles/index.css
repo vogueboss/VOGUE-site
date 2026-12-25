@@ -6527,6 +6527,92 @@ input.mplayer-seek-range::-moz-range-thumb {
   }
 }
 
+/* Desktop temporary player UI: hover tooltips and the cover overlay controls
+   follow the same linear width scale as the player (2560 reference). */
+@media (min-width: 1200px) {
+  .player-bar button[data-tooltip]::after {
+    bottom: calc(100% + var(--u1) * 0.00390625);
+    padding: calc(var(--u1) * 0.0015625) calc(var(--u1) * 0.003125);
+    font-size: calc(var(--u1) * 0.0046875);
+  }
+
+  .player-bar-seek-tooltip {
+    bottom: calc(100% + var(--u1) * 0.002734375);
+    padding: calc(var(--u1) * 0.0015625) calc(var(--u1) * 0.002734375);
+    border-radius: calc(var(--u1) * 0.0015625);
+    font-size: calc(var(--u1) * 0.004296875);
+  }
+
+  .player-fullscreen-artwork-overlay,
+  .player-fullscreen-artwork-row {
+    gap: calc(var(--u1) * 0.0053125);
+  }
+
+  .player-fullscreen-artwork-control {
+    width: calc(var(--u1) * 0.021875);
+    height: calc(var(--u1) * 0.021875);
+  }
+
+  .player-fullscreen-artwork-control.is-primary {
+    width: calc(var(--u1) * 0.025);
+    height: calc(var(--u1) * 0.025);
+  }
+
+  .player-fullscreen-artwork-control svg {
+    width: calc(var(--u1) * 0.010546875);
+    height: calc(var(--u1) * 0.010546875);
+  }
+
+  .player-fullscreen-artwork-control.is-primary svg {
+    width: calc(var(--u1) * 0.01171875);
+    height: calc(var(--u1) * 0.01171875);
+  }
+
+  .player-fullscreen-artwork-control.is-primary .icon-play {
+    border-top-width: calc(var(--u1) * 0.00390625);
+    border-bottom-width: calc(var(--u1) * 0.00390625);
+    border-left-width: calc(var(--u1) * 0.00625);
+    margin-left: calc(var(--u1) * 0.0015625);
+  }
+
+  .player-fullscreen-artwork-control.is-primary .icon-pause {
+    width: calc(var(--u1) * 0.005859375);
+    height: calc(var(--u1) * 0.006640625);
+    border-left-width: calc(var(--u1) * 0.0013671875);
+    border-right-width: calc(var(--u1) * 0.0013671875);
+  }
+
+  .player-fullscreen-artwork-row--secondary {
+    left: calc(var(--u1) * 0.00625);
+    right: calc(var(--u1) * 0.00625);
+    bottom: calc(var(--u1) * 0.00625);
+  }
+
+  .player-fullscreen-artwork-row--secondary .player-mode-button,
+  .player-fullscreen-artwork-row--secondary .player-repeat-button,
+  .player-fullscreen-artwork-row--secondary .player-speed,
+  .player-fullscreen-artwork-row--secondary .player-speed-button {
+    width: calc(var(--u1) * 0.021875) !important;
+    height: calc(var(--u1) * 0.021875) !important;
+  }
+
+  .player-fullscreen-artwork-row--secondary .player-mode-button svg,
+  .player-fullscreen-artwork-row--secondary .player-speed-button svg {
+    width: calc(var(--u1) * 0.010546875);
+    height: calc(var(--u1) * 0.010546875);
+  }
+
+  .player-fullscreen-artwork-row--secondary .player-speed-button svg {
+    width: calc(var(--u1) * 0.011328125);
+    height: calc(var(--u1) * 0.011328125);
+  }
+
+  .player-fullscreen-artwork-row--secondary .player-mode-button.player-repeat-button svg {
+    width: calc(var(--u1) * 0.01136953125);
+    height: calc(var(--u1) * 0.01136953125);
+  }
+}
+
 /* Desktop minimums (last override inside min-width: 1200px). */
 @media (min-width: 1200px) {
   .player-bar-title {
