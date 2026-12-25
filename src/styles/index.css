@@ -5659,6 +5659,7 @@ input.mplayer-seek-range::-moz-range-thumb {
 }
 
 .app-shell.intro-full .site-brand,
+.app-shell.intro-full .site-nav-cross,
 .app-shell.intro-full .site-nav a,
 .app-shell.intro-full .player-bar-main,
 .app-shell.intro-full .player-bar-center,
@@ -5668,7 +5669,8 @@ input.mplayer-seek-range::-moz-range-thumb {
   animation: intro-fade 600ms ease-out forwards;
 }
 
-.app-shell.intro-full .site-brand {
+.app-shell.intro-full .site-brand,
+.app-shell.intro-full .site-nav-cross {
   animation-delay: 1050ms;
 }
 
@@ -5698,6 +5700,7 @@ input.mplayer-seek-range::-moz-range-thumb {
     transform: none;
   }
   .app-shell.intro-full .site-brand,
+  .app-shell.intro-full .site-nav-cross,
   .app-shell.intro-full .site-nav a,
   .app-shell.intro-full .player-bar-main,
   .app-shell.intro-full .player-bar-center,
