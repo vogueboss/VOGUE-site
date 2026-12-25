@@ -755,6 +755,18 @@
   transform: translateX(-50%);
 }
 
+/* Desktop: the toast follows the same linear width scale as the rest of the
+   interface (2560 reference). */
+@media (min-width: 1200px) {
+  .dcd-toast {
+    bottom: calc(var(--player-h, 72px) + 100vw * 48 / 2560 + env(safe-area-inset-bottom, 0px));
+    max-width: calc(100vw - 100vw * 24 / 2560);
+    padding: calc(100vw * 11 / 2560) calc(100vw * 18 / 2560);
+    font-size: calc(100vw * 12 / 2560);
+    box-shadow: 0 calc(100vw * 10 / 2560) calc(100vw * 30 / 2560) rgba(0, 0, 0, 0.6);
+  }
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .dcd-toast {
     animation: dcd-toast-in 0.2s ease both;
