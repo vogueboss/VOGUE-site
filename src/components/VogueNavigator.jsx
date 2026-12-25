@@ -335,14 +335,18 @@ export default function VogueNavigator({ open, onOpenChange, crossRef }) {
     const rect = cross.getBoundingClientRect();
     if (rect.width <= 0) return;
     const width = rect.width;
+    // Desktop (>= 1200): the fixed-px geometry offsets follow the same linear
+    // scale as the CSS (1 at the 2560 reference, 1 below 1200). The measured
+    // cross/header/player rects are already proportional.
+    const k = window.innerWidth >= 1200 ? window.innerWidth / 2560 : 1;
     const header = document.querySelector(".site-header");
-    let right = 28;
+    let right = 28 * k;
     let headerBottom = 0;
     if (header) {
       const headerRect = header.getBoundingClientRect();
       headerBottom = headerRect.bottom;
       const paddingRight = parseFloat(getComputedStyle(header).paddingRight) || 0;
-      right = Math.max(12, window.innerWidth - (headerRect.right - paddingRight));
+      right = Math.max(12 * k, window.innerWidth - (headerRect.right - paddingRight));
     }
     const players = [".player-bar", ".mplayer-bar"]
       .map((selector) => document.querySelector(selector))
@@ -351,12 +355,14 @@ export default function VogueNavigator({ open, onOpenChange, crossRef }) {
       ? Math.min(...players.map((el) => el.getBoundingClientRect().top))
       : window.innerHeight;
     const crossBottom = rect.top + width * 1.2865;
-    const top = Math.max(headerBottom + 8, crossBottom + 10);
+    const top = Math.max(headerBottom + 8 * k, crossBottom + 10 * k);
     setGeometry({
       top,
       right,
       lineLeft: rect.left + width * 0.4952,
-      maxHeight: Math.max(180, playerTop - top - 12),
+      // On mobile the panel must stop above the bottom player bar; desktop
+      // keeps the original 12px gap.
+      maxHeight: Math.max(window.innerWidth < 1200 ? 120 : 180 * k, playerTop - top - (window.innerWidth < 1200 ? 40 : 12) * k),
       overlayTop: headerBottom,
       overlayHeight: Math.max(0, playerTop - headerBottom),
     });

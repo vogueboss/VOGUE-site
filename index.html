@@ -13,24 +13,40 @@
         var isHome = hash === "" || hash === "#" || hash === "#/";
         if (!isHome) return;
         var sizes = "calc(100vw - 30px)";
-        var landscape = document.createElement("link");
-        landscape.rel = "preload";
-        landscape.as = "image";
-        landscape.type = "image/avif";
-        landscape.fetchPriority = "high";
-        landscape.media = "(orientation: landscape)";
-        landscape.setAttribute("imagesrcset", "/covers/av2-1280.avif 1280w, /covers/av2-1920.avif 1920w, /covers/av2-2560.avif 2560w, /covers/av2-3840.avif 3840w");
-        landscape.setAttribute("imagesizes", sizes);
-        document.head.appendChild(landscape);
-        var portrait = document.createElement("link");
-        portrait.rel = "preload";
-        portrait.as = "image";
-        portrait.type = "image/avif";
-        portrait.fetchPriority = "high";
-        portrait.media = "(orientation: portrait)";
-        portrait.setAttribute("imagesrcset", "/covers/av3_mobile-640.avif 640w, /covers/av3_mobile-900.avif 900w, /covers/av3_mobile-1200.avif 1200w");
-        portrait.setAttribute("imagesizes", sizes);
-        document.head.appendChild(portrait);
+        var cases = [
+          {
+            media: "(orientation: landscape) and (max-height: 500px) and (max-width: 1199px)",
+            href: "/covers/mobile_4_1.webp"
+          },
+          {
+            media: "(orientation: portrait) and (max-width: 1199px) and (max-aspect-ratio: 5/8)",
+            href: "/covers/mobile_9_16.webp"
+          },
+          {
+            media: "(orientation: portrait) and (max-width: 1199px)",
+            href: "/covers/mobile_4_5.webp"
+          },
+          {
+            media: "(min-width: 1200px), (orientation: landscape) and (min-height: 501px)",
+            imagesrcset: "/covers/av2-1280.avif 1280w, /covers/av2-1920.avif 1920w, /covers/av2-2560.avif 2560w, /covers/av2-3840.avif 3840w"
+          }
+        ];
+        cases.forEach(function (item) {
+          var link = document.createElement("link");
+          link.rel = "preload";
+          link.as = "image";
+          link.fetchPriority = "high";
+          link.media = item.media;
+          if (item.href) {
+            link.href = item.href;
+            link.type = "image/webp";
+          } else {
+            link.type = "image/avif";
+            link.setAttribute("imagesrcset", item.imagesrcset);
+            link.setAttribute("imagesizes", sizes);
+          }
+          document.head.appendChild(link);
+        });
       })();
     </script>
     <link rel="icon" href="data:," />

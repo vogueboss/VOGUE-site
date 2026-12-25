@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { PLAYBACK_SPEEDS, formatSpeed, formatTime } from "../utils/media.js";
 import { parseLyricsLines } from "../utils/lyricsSearch.js";
 
@@ -155,6 +155,39 @@ export default function MobilePlayer({
   const displayTitle = currentTrack?.title || "VOGUE";
   const displayArtist = currentTrack?.artist || (currentTrack ? null : "Выберите трек");
   const progress = duration > 0 ? Math.min(Math.max(currentTime / duration, 0), 1) : 0;
+  const parsedLyrics = useMemo(
+    () => (lyrics.status === "loaded" ? parseLyricsLines(lyrics.text) : []),
+    [lyrics.status, lyrics.text],
+  );
+  const hasSyncedLyrics = useMemo(
+    () => parsedLyrics.some((line) => Number.isFinite(line.time)),
+    [parsedLyrics],
+  );
+  const activeLyricsIndex = useMemo(() => {
+    if (!hasSyncedLyrics) return -1;
+    let active = -1;
+    for (let index = 0; index < parsedLyrics.length; index += 1) {
+      const time = parsedLyrics[index].time;
+      if (!Number.isFinite(time)) continue;
+      if (time <= currentTime) active = index;
+      else break;
+    }
+    return active;
+  }, [parsedLyrics, hasSyncedLyrics, currentTime]);
+
+  useEffect(() => {
+    if (!isLyricsOpen || !hasSyncedLyrics || activeLyricsIndex < 0) return;
+    const container = lyricsScrollRef.current;
+    const line = container?.querySelector(`[data-lyrics-index="${activeLyricsIndex}"]`);
+    if (!container || !line) return;
+    const target = line.offsetTop - container.clientHeight / 2 + line.clientHeight / 2;
+    container.scrollTo({ top: Math.max(0, target), behavior: "smooth" });
+  }, [activeLyricsIndex, isLyricsOpen, hasSyncedLyrics]);
+
+  useEffect(() => {
+    if (isLyricsOpen && lyricsScrollRef.current) lyricsScrollRef.current.scrollTop = 0;
+  }, [isLyricsOpen, currentTrack?.id]);
+
   const repeatLabel = repeatMode === "one"
     ? "Повторять трек"
     : repeatMode === "all"
@@ -525,7 +558,44 @@ export default function MobilePlayer({
                     >
                       К текущему моменту
                     </button>
-                    <div className="mplayer-lyrics-text">{lyricsDisplayText(lyrics.text)}</div>
+                    <div className="mplayer-lyrics-text">
+                      {parsedLyrics.length > 0 ? (
+                        parsedLyrics.map((line, index) => {
+                          const timed = Number.isFinite(line.time);
+                          const active = index === activeLyricsIndex;
+                          const stateClass = hasSyncedLyrics
+                            ? active
+                              ? " is-active"
+                              : index < activeLyricsIndex
+                                ? " is-past"
+                                : " is-future"
+                            : " is-unsynced";
+                          const className = `mplayer-lyrics-line${stateClass}${hasSyncedLyrics && timed ? " is-clickable" : ""}`;
+                          if (!timed) {
+                            return (
+                              <p key={index} className={className} data-lyrics-index={index}>
+                                {line.text}
+                              </p>
+                            );
+                          }
+                          return (
+                            <button
+                              key={index}
+                              type="button"
+                              className={className}
+                              data-lyrics-index={index}
+                              onClick={() => {
+                                if (Number.isFinite(line.time)) onSeek(line.time);
+                              }}
+                            >
+                              {line.text}
+                            </button>
+                          );
+                        })
+                      ) : (
+                        <p className="mplayer-lyrics-line is-unsynced">{lyrics.text}</p>
+                      )}
+                    </div>
                   </>
                 ) : (
                   <p>Текст песни пока отсутствует</p>
@@ -540,7 +610,10 @@ export default function MobilePlayer({
           </div>
 
           <div className="mplayer-seek">
-            <div className="mplayer-seek-wrap">
+            <div className="mplayer-seek-wrap" style={{ "--seek-progress": `${progress * 100}%` }}>
+              <div className="mplayer-seek-track" aria-hidden="true">
+                <div className="mplayer-seek-fill" />
+              </div>
               <input
                 className="mplayer-seek-range"
                 type="range"
@@ -551,7 +624,6 @@ export default function MobilePlayer({
                 onChange={onSeek}
                 disabled={!currentTrack || !duration}
                 aria-label="Перемотка"
-                style={{ "--seek-progress": `${progress * 100}%` }}
               />
             </div>
             <div className="mplayer-times">

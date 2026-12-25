@@ -1708,6 +1708,21 @@ main {
   transition: opacity 0.35s ease;
 }
 
+/* Mobile home covers fill the whole scene (cover); desktop AV2 keeps contain. */
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 1199px),
+       (orientation: portrait) and (max-width: 1199px) and (max-aspect-ratio: 5/8),
+       (orientation: portrait) and (max-width: 1199px) {
+  .home-picture {
+    width: 100%;
+    height: 100%;
+    aspect-ratio: auto;
+  }
+
+  .home-picture .home-full-photo {
+    object-fit: cover;
+  }
+}
+
 .home-full-photo--loaded {
   opacity: 1;
 }
@@ -2751,13 +2766,6 @@ main {
   transform: translateZ(64px) scale(1.025);
 }
 
-/* 2K: reduce cover size */
-@media (min-width: 2559px) and (max-width: 2561px) {
-  .player-fullscreen-artwork {
-    max-height: 40vh;
-  }
-}
-
 .player-fullscreen-artwork {
   touch-action: none;
   user-select: none;
@@ -3667,7 +3675,7 @@ input.player-bar-seek::-moz-range-thumb {
 
   .site-nav a {
     padding: 0 0.2rem;
-    font-size: clamp(0.6rem, 2.6vw, 0.95rem);
+    font-size: clamp(11px, 2.6vw, 0.95rem);
   }
 }
 
@@ -3678,7 +3686,7 @@ input.player-bar-seek::-moz-range-thumb {
 
   .site-nav a {
     padding: 0 0.15rem;
-    font-size: clamp(0.6rem, 2.55vw, 0.9rem);
+    font-size: clamp(11px, 2.55vw, 0.9rem);
   }
 }
 
@@ -3730,10 +3738,187 @@ input.player-bar-seek::-moz-range-thumb {
   }
 }
 
+/* Mobile header: two rows on phones (logo + cross on top, years below). */
+@media (max-width: 843px) {
+  :root {
+    --header-h: auto;
+  }
+
+  .site-header {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    height: auto;
+    min-height: 0;
+    gap: 0.35rem 0.5rem;
+    padding: 8px 12px;
+    margin: 8px 8px 0;
+  }
+
+  .site-brand {
+    order: 0;
+    margin-left: 0;
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+  }
+
+  .site-brand a {
+    font-size: clamp(1.1rem, 4.5vw, 1.5rem);
+  }
+
+  .site-nav-cross {
+    order: 1;
+    position: relative;
+    top: auto;
+    right: auto;
+    transform: none;
+    align-self: center;
+    --site-cross-h: clamp(1.82rem, 7.43vw, 2.48rem);
+    margin: 0;
+  }
+
+  .site-nav-cross::before {
+    inset: -14px -16px;
+  }
+
+  .site-nav {
+    order: 2;
+    width: 100%;
+    justify-content: center;
+    gap: clamp(2px, 1vw, 8px);
+    padding: 0;
+    flex-wrap: nowrap;
+  }
+
+  .site-nav-featured-years {
+    display: contents;
+  }
+
+  .site-header--has-cross .site-nav {
+    padding-right: 0;
+  }
+
+  .site-nav a {
+    padding: 0.2rem 0.1rem;
+    font-size: clamp(11px, 2.9vw, 0.9rem);
+    min-height: 0;
+  }
+}
+
+/* Single-row tablet/mid-width header (W0 = 621px .. 1199px).
+   Target: the 2K desktop order (VOGUE left, years right, cross last) on one
+   line, with every gap equal and one shared vertical centre. W0 = 621px is
+   the first measured width where all items fit inside the 20px side padding
+   with year text >= 16px, equal gaps >= 0.6em and the logo unsqueezed.
+   Below 621px the phone two-row header stays unchanged. */
+@media (min-width: 621px) and (max-width: 1199px) {
+  :root {
+    --header-h: auto;
+    --single-gap: clamp(0.625rem, 1.2vw, 0.8rem);
+    --single-header-h: clamp(48px, 6.5vw, 64px);
+    --single-header-pad: clamp(20px, 3vw, 36px);
+    --single-brand-fs: clamp(1.5rem, 2.9vw, 2rem);
+    --single-year-fs: clamp(1rem, 2vw, 1.25rem);
+    --single-cross-h: clamp(2.64rem, 4.95vw, 3.96rem);
+  }
+
+  .site-header {
+    flex-direction: row;
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-content: flex-start;
+    height: var(--single-header-h);
+    min-height: 0;
+    padding: 0 var(--single-header-pad);
+    gap: var(--single-gap);
+    margin: 8px 8px 0;
+  }
+
+  .site-brand {
+    order: 0;
+    flex: 0 0 auto;
+    margin-left: 0;
+    justify-content: flex-start;
+  }
+
+  .site-brand a {
+    font-size: var(--single-brand-fs);
+    margin-left: 0;
+  }
+
+  .site-nav {
+    order: 1;
+    flex: 0 0 auto;
+    width: auto;
+    min-width: 0;
+    margin-left: auto;
+    justify-content: flex-end;
+    flex-wrap: nowrap;
+    gap: var(--single-gap);
+    padding: 0;
+  }
+
+  .site-nav-featured-years {
+    display: contents;
+  }
+
+  .site-nav a {
+    padding: 0;
+    font-size: var(--single-year-fs);
+    min-height: 44px;
+  }
+
+  .site-header--has-cross {
+    --site-cross-h: var(--single-cross-h);
+  }
+
+  .site-header--has-cross .site-nav {
+    padding-right: 0;
+  }
+
+  .site-nav-cross {
+    order: 2;
+    flex: 0 0 auto;
+    position: relative;
+    top: auto;
+    right: auto;
+    transform: none;
+    align-self: center;
+    --site-cross-h: var(--single-cross-h);
+    margin: 0;
+  }
+}
+
+/* Mobile navigator panel: keep it above the bottom player bar. */
+@media (max-width: 1199px) {
+  .navigator-curtain {
+    --nav-maxh: calc(100dvh - 160px - var(--player-h) - env(safe-area-inset-bottom, 0px));
+  }
+}
+/* Mobile navigator: hide internal close button (close via outside tap / header cross). */
+@media (max-width: 1199px) {
+  .navigator-close {
+    display: none;
+  }
+
+  .navigator-greeting {
+    padding: 12px 18px;
+  }
+}
+
+
 /* Mobile player (<= 1199px) */
 @media (max-width: 1199px) {
   :root {
     --player-h: 68px;
+  }
+
+  .app-shell:not(.page-home) .site-header {
+    flex: 0 0 auto;
   }
 
   .player-bar {
@@ -4253,6 +4438,20 @@ input.mplayer-seek-range::-moz-range-thumb {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+.mplayer-lyrics-line {
+  margin: 0;
+  padding: 6px 0;
+  color: var(--text-secondary);
+  text-align: center;
+}
+.mplayer-lyrics-line.is-active {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+.mplayer-lyrics-line.is-clickable {
+  cursor: pointer;
+}
+
 
 @media (max-width: 1199px) and (max-height: 640px) {
   .mplayer-artwork-stage {
@@ -4260,7 +4459,7 @@ input.mplayer-seek-range::-moz-range-thumb {
   }
 
   .mplayer-stage-frame {
-    width: min(100%, 42dvh);
+    width: min(100%, 30dvh);
   }
 
   .mplayer-control {
@@ -4355,11 +4554,11 @@ input.mplayer-seek-range::-moz-range-thumb {
   }
 
   .player-bar-title {
-    font-size: var(--fs-track-title);
+    font-size: max(12px, var(--fs-track-title));
   }
 
   .player-bar-artist {
-    font-size: var(--fs-artist);
+    font-size: max(12px, var(--fs-artist));
   }
 
   .player-bar-center {
@@ -4373,7 +4572,7 @@ input.mplayer-seek-range::-moz-range-thumb {
 
   .player-time {
     min-width: calc(var(--player-autoh) * 1.2705);
-    font-size: calc(var(--fs-label-sm) * 1.2705);
+    font-size: max(11px, calc(var(--fs-label-sm) * 1.2705));
   }
 
   .coming-soon-marquee__track span {
@@ -4385,12 +4584,13 @@ input.mplayer-seek-range::-moz-range-thumb {
     min-height: var(--header-h);
   }
   .home {
-    min-height: calc(100vh - var(--header-h) - var(--player-h) - 30px);
+    min-height: calc(100vh - var(--header-h) - var(--player-h) - calc(var(--u1) * 0.01171875));
   }
 
   .app-shell.page-home main {
-    height: calc(100vh - var(--header-h) - var(--player-h) - 60px);
-    height: calc(100dvh - var(--header-h) - var(--player-h) - env(safe-area-inset-bottom, 0px) - 60px);
+    height: calc(100vh - var(--header-h) - var(--player-h) - calc(var(--u1) * 0.0234375));
+    height: calc(100dvh - var(--header-h) - var(--player-h) - env(safe-area-inset-bottom, 0px) - calc(var(--u1) * 0.0234375));
+    margin: calc(var(--u1) * 0.005859375);
   }
 
 
@@ -4446,34 +4646,25 @@ input.mplayer-seek-range::-moz-range-thumb {
   }
 
   .vc-duration {
-    font-size: calc((var(--fs-duration) + 3px) * 1.1);
+    font-size: max(11px, calc((var(--fs-duration) + 3px) * 1.1));
     min-width: calc(var(--u1) * 0.01875);
   }
 
+  /* Desktop: symmetric outer gutter of the ALBUMS and SINGLES sections.
+     Fully proportional to the window width: 262.4px at 2560 (10.25vw), so
+     the left part (covers, ALBUMS heading, first singles column) and the
+     right part (album info, track lists, second singles column) keep their
+     2K positions at every desktop width. The album grid (1.2fr / gap / 1fr)
+     and the singles grid (1fr / gap / 1fr) keep their proportions. */
   .year-page {
-    --vc-page-pad-x: var(--pad-x);
+    --vc-page-pad-x: 10.25vw;
     --vc-page-pad-top: var(--pad-top);
-    padding: var(--pad-top) var(--pad-x) var(--pad-bottom);
+    padding: var(--pad-top) 10.25vw var(--pad-bottom);
   }
 
   .year-page:has(.vc-root--islands) {
     --vc-page-pad-top: max(8px, calc(var(--pad-top) - 16px));
     padding-top: var(--vc-page-pad-top);
-  }
-
-  /* 2K: symmetric outer gutter of the ALBUMS and SINGLES sections. The base 2K
-     gutter (--pad-x-2k, 102.4px) is widened by the same amount on both sides
-     so the left part (covers, ALBUMS heading, first singles column) moves right
-     and the right part (album info, track lists, second singles column) moves
-     left. The sections share this one page gutter, so their geometry stays
-     aligned; inside, the album grid (1.2fr / gap / 1fr) and the singles grid
-     (1fr / gap / 1fr) keep their proportions and the 64px column gap. */
-  @media (min-width: 2559px) and (max-width: 2561px) {
-    .year-page {
-      --vc-page-pad-x: calc(var(--pad-x-2k) + 160px);
-      padding-left: calc(var(--pad-x-2k) + 160px);
-      padding-right: calc(var(--pad-x-2k) + 160px);
-    }
   }
 
   .vc-section-heading {
@@ -5014,13 +5205,6 @@ input.mplayer-seek-range::-moz-range-thumb {
   transform: translateZ(64px) scale(1.025);
 }
 
-/* 2K: reduce cover size */
-@media (min-width: 2559px) and (max-width: 2561px) {
-  .player-fullscreen-artwork {
-    max-height: 40vh;
-  }
-}
-
 .player-fullscreen-artwork {
   touch-action: none;
   user-select: none;
@@ -5033,6 +5217,14 @@ input.mplayer-seek-range::-moz-range-thumb {
   max-height: 45vh;
   object-fit: contain;
   box-shadow: 0 25px 70px rgba(0, 0, 0, 0.55);
+}
+
+/* Desktop: the 720px width cap scales with the 2560 reference (28.125vw =
+   720px at 2560, 1080px at 3840), so every desktop keeps the 2K proportions. */
+@media (min-width: 1200px) {
+  .player-fullscreen-artwork {
+    max-width: min(86vw, 28.125vw);
+  }
 }
 
 .player-fullscreen-title {
@@ -5302,12 +5494,27 @@ input.mplayer-seek-range::-moz-range-thumb {
 .year-roll__track {
   display: flex;
   flex-direction: column;
-  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .site-nav a:hover .year-roll__track,
 .site-nav a:focus-visible .year-roll__track {
   transform: translateY(-50%);
+  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Navigation-triggered roll: only the year that just became active rolls. */
+.site-nav a.is-rolling .year-roll__track {
+  transform: translateY(-50%);
+  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* On touch devices focus does not drive the roll (avoids the previous year
+   animating on blur). */
+@media (hover: none) {
+  .site-nav a:focus-visible .year-roll__track {
+    transform: none;
+    transition: none;
+  }
 }
 
 .year-roll__text {
@@ -5720,5 +5927,816 @@ input.mplayer-seek-range::-moz-range-thumb {
     animation: none !important;
     opacity: 1;
     transform: none;
+  }
+}
+
+/* Desktop proportional rem base: one rem = 16px at the 2560 reference and
+   scales linearly with the viewport width (10.9375px at 1750 -> exactly the
+   2K ratio). Every rem/clamp(rem) desktop size therefore keeps its 2560
+   proportion. Applies only at 1200px and wider; below 1200 the root font
+   size stays the browser default. */
+@media (min-width: 1200px) {
+  html {
+    font-size: calc(var(--u1) * 0.00625);
+  }
+}
+
+/* Desktop bottom player: every fixed-px control size, icon, label and inner
+   offset scales linearly with the window width. Values are the 2560
+   reference divided by 2560, so the 2K layout stays pixel-identical. */
+@media (min-width: 1200px) {
+  .player-thumb {
+    border-width: calc(var(--u1) * 0.000390625);
+    border-radius: calc(var(--u1) * 0.00078125);
+  }
+
+  .player-bar-title,
+  .player-bar-artist {
+    font-size: max(12px, calc(var(--u1) * 0.005859375));
+  }
+
+  .player-bar-controls {
+    --player-controls-gap: calc(var(--u1) * 0.00234375);
+  }
+
+  .player-speed-button {
+    font-size: calc(var(--u1) * 0.0046875);
+  }
+
+  .player-speed-button svg {
+    width: calc(var(--u1) * 0.0123169921875);
+    height: calc(var(--u1) * 0.0123169921875);
+  }
+
+  .icon-prev,
+  .icon-next {
+    width: calc(var(--u1) * 0.01136953125);
+    height: calc(var(--u1) * 0.01136953125);
+  }
+
+  .player-mode-button svg {
+    width: calc(var(--u1) * 0.0104220703125);
+    height: calc(var(--u1) * 0.0104220703125);
+  }
+
+  .player-mode-button.player-repeat-button svg {
+    width: calc(var(--u1) * 0.01136953125);
+    height: calc(var(--u1) * 0.01136953125);
+  }
+
+  .player-mode-button text {
+    font-size: calc(var(--u1) * 0.003515625);
+  }
+
+  .player-bar .player-bar-play .icon-play {
+    border-top-width: calc(var(--u1) * 0.003453515625);
+    border-bottom-width: calc(var(--u1) * 0.003453515625);
+    border-left-width: calc(var(--u1) * 0.006139453125);
+    margin-left: calc(var(--u1) * 0.001265625);
+  }
+
+  .player-bar .player-bar-play .icon-pause {
+    width: calc(var(--u1) * 0.0046875);
+    height: calc(var(--u1) * 0.0075796875);
+    border-left-width: calc(var(--u1) * 0.001894921875);
+    border-right-width: calc(var(--u1) * 0.001894921875);
+  }
+
+  .player-bar-seek-inline {
+    margin-right: calc(var(--u1) * -0.06640625);
+  }
+
+  .player-bar .player-time-current {
+    transform: translateX(calc(var(--u1) * 0.005859375));
+  }
+
+  .player-bar .player-time-total {
+    transform: translateX(calc(var(--u1) * -0.005859375));
+  }
+
+  input.player-bar-seek {
+    height: calc(var(--u1) * 0.0015625);
+    margin: calc(var(--u1) * 0.00078125);
+  }
+
+  .player-bar-seek-wrap:hover input.player-bar-seek {
+    height: calc(var(--u1) * 0.001953125);
+  }
+
+  .player-bar-seek-wrap {
+    height: calc(var(--u1) * 0.0046875);
+  }
+
+  input.player-bar-volume-range {
+    height: calc(var(--u1) * 0.0015625);
+  }
+
+  .player-bar-volume:hover input.player-bar-volume-range {
+    height: calc(var(--u1) * 0.001953125);
+  }
+
+  .player-bar .player-bar-seek {
+    transform: translateY(calc(var(--u1) * 0.00078125));
+  }
+
+  .player-bar-volume input {
+    width: calc(var(--u1) * 0.04921875);
+    flex: 0 0 calc(var(--u1) * 0.04921875);
+    margin: calc(var(--u1) * 0.00078125);
+  }
+
+  .player-volume-toggle {
+    transform: translateX(calc(var(--u1) * 0.006640625));
+  }
+
+  .player-bar-volume svg {
+    width: calc(var(--u1) * 0.012506484375);
+    height: calc(var(--u1) * 0.012506484375);
+    flex: 0 0 calc(var(--u1) * 0.012506484375);
+  }
+
+  .player-lyrics-toggle {
+    transform: translateX(calc(var(--u1) * 0.0109375));
+  }
+
+  .player-lyrics-toggle svg {
+    width: calc(var(--u1) * 0.01134375);
+    height: calc(var(--u1) * 0.01134375);
+  }
+
+  .player-fullscreen-toggle svg {
+    width: calc(var(--u1) * 0.009375);
+    height: calc(var(--u1) * 0.009375);
+  }
+
+  .player-error {
+    font-size: calc(var(--u1) * 0.0046875);
+  }
+}
+
+/* Desktop year pages (type and rhythm): fixed-px font sizes, margins and
+   row icons become linear in the viewport width, keeping the 2560 values. */
+@media (min-width: 1200px) {
+  .vc-album-index {
+    margin: 0 0 calc(var(--u1) * 0.015625);
+    transform: translateY(calc(var(--u1) * 0.001171875));
+    font-size: calc(var(--u1) * 0.005078125 + var(--u1) * 0.00078125 + var(--u1) * 0.001171875);
+  }
+
+  .vc-kicker {
+    font-size: calc(var(--u1) * 0.005078125 + var(--u1) * 0.001953125);
+  }
+
+  .dcd-decoding {
+    font-size: calc(var(--u1) * 0.005078125 + var(--u1) * 0.00078125 + var(--u1) * 0.001171875);
+  }
+
+  .vc-title {
+    font-size: calc((var(--u1) * 0.005078125 + var(--u1) * 0.00078125 + var(--u1) * 0.001171875) * 1.1);
+  }
+
+  .vc-artist,
+  .dcd-sub {
+    font-size: calc((var(--u1) * 0.005078125 + var(--u1) * 0.00078125 + var(--u1) * 0.001171875) * 1.1);
+  }
+
+  .vc-idx {
+    font-size: calc((var(--u1) * 0.00546875 + var(--u1) * 0.001171875) * 1.1);
+  }
+
+  .vc-duration {
+    font-size: max(11px, calc((var(--u1) * 0.005078125 + var(--u1) * 0.001171875) * 1.1));
+    padding-right: calc(var(--u1) * 0.003125);
+  }
+
+  .vc-section-heading {
+    margin: 0 0 calc(var(--u1) * 0.00375 + var(--u1) * 0.00234375);
+  }
+
+  .vc-list {
+    margin-top: calc(var(--u1) * 0.00375 + var(--u1) * 0.00234375);
+  }
+
+  .vc-album > div:nth-child(2) {
+    padding-top: calc((var(--u1) * 0.005078125 + var(--u1) * 0.00078125) * 1.15 + var(--u1) * 0.015625);
+  }
+
+  .vc-row {
+    border-bottom-width: calc(var(--u1) * 0.000390625);
+  }
+
+  .vc-icon-play {
+    border-top-width: calc(var(--u1) * 0.00234375);
+    border-bottom-width: calc(var(--u1) * 0.00234375);
+    border-left-width: calc(var(--u1) * 0.00390625);
+    margin-left: calc(var(--u1) * 0.00078125);
+  }
+
+  .vc-icon-pause {
+    width: calc(var(--u1) * 0.0046875);
+    height: calc(var(--u1) * 0.00546875);
+    border-left-width: calc(var(--u1) * 0.001171875);
+    border-right-width: calc(var(--u1) * 0.001171875);
+  }
+
+  .vc-eq {
+    height: calc(var(--u1) * 0.0046875);
+    gap: calc(var(--u1) * 0.00078125);
+  }
+
+  .vc-eq span {
+    width: calc(var(--u1) * 0.00078125);
+  }
+
+  .vc-singles-list .vc-thumb-wrap .vc-icon-play {
+    border-top-width: calc(var(--u1) * 0.003125);
+    border-bottom-width: calc(var(--u1) * 0.003125);
+    border-left-width: calc(var(--u1) * 0.005078125);
+    margin-left: calc(var(--u1) * 0.001171875);
+  }
+
+  .vc-singles-list .vc-thumb-wrap .vc-icon-pause {
+    width: calc(var(--u1) * 0.005859375);
+    height: calc(var(--u1) * 0.006640625);
+    border-left-width: calc(var(--u1) * 0.0015625);
+    border-right-width: calc(var(--u1) * 0.0015625);
+  }
+}
+
+/* Desktop frame and year-page islands: outer 15px frame, header, player
+   insets, islands, separators and fade follow the same linear width scale.
+   These are the values that set the cover <-> track-list gap and column
+   widths, so the gap stays exactly 122.61px * (width / 2560). */
+@media (min-width: 1200px) {
+  .app-shell:not(.page-home) {
+    padding-bottom: calc(var(--player-h) + env(safe-area-inset-bottom, 0px) + var(--u1) * 0.005859375);
+  }
+
+  .app-shell:not(.page-home) main {
+    margin: calc(var(--u1) * 0.005859375);
+    border-radius: calc(var(--u1) * 0.00625);
+  }
+
+  .site-header {
+    margin: calc(var(--u1) * 0.005859375) calc(var(--u1) * 0.005859375) 0;
+    border-width: calc(var(--u1) * 0.000390625);
+    border-radius: calc(var(--u1) * 0.00625);
+  }
+
+  .site-brand {
+    margin-left: calc(var(--u1) * 0.0078125);
+  }
+
+  .site-header--has-cross .site-nav {
+    padding-right: calc(var(--site-cross-h, 56px) * 2 / 3 + var(--u1) * 0.00546875);
+  }
+
+  .app-shell .player-bar {
+    left: calc(var(--u1) * 0.005859375);
+    right: calc(var(--u1) * 0.005859375);
+    bottom: calc(var(--u1) * 0.005859375);
+    border-width: calc(var(--u1) * 0.000390625);
+    border-radius: calc(var(--u1) * 0.00625);
+  }
+
+  .vc-root {
+    --vc-root-gap: calc(var(--u1) * 0.005859375);
+  }
+
+  .vc-root--islands > .vc-album {
+    padding: calc(var(--u1) * 0.0125) calc(var(--vc-page-pad-x) + var(--u1) * 0.0125) calc(var(--u1) * 0.01953125);
+  }
+
+  .vc-root--islands > .vc-album:has(+ .vc-separator)::after {
+    height: calc(var(--u1) * 0.025390625);
+  }
+
+  .vc-root--islands > .vc-singles-wrap {
+    padding: calc(var(--u1) * 0.0078125) calc(var(--vc-page-pad-x) + var(--u1) * 0.0125) calc(var(--u1) * 0.01953125);
+    margin-bottom: calc(var(--u1) * -0.015625);
+  }
+
+  .vc-root--islands > .vc-singles-wrap:not(:first-child) .vc-section-heading--singles {
+    margin-top: calc(var(--u1) * 0.009375);
+  }
+
+  .vc-separator {
+    flex: 0 0 calc(var(--u1) * 0.005859375);
+    height: calc(var(--u1) * 0.005859375);
+  }
+
+  .year-page:has(.vc-root--islands) {
+    --vc-page-pad-top: calc(var(--u1) * 0.009375);
+    padding-top: var(--vc-page-pad-top);
+  }
+}
+
+/* Desktop lyrics modal: panel box, close button and cover cap follow the
+   linear width scale (rem sizes already follow it through the root font
+   size). At 2560 every value stays exactly the same. */
+@media (min-width: 1200px) {
+  .player-lyrics-modal-panel {
+    width: min(calc(var(--u1) * 0.4375), 100%);
+    height: min(calc(var(--u1) * 0.25), 100%);
+    border-radius: calc(var(--u1) * 0.0125);
+  }
+
+  .player-lyrics-modal-panel::after {
+    border-radius: calc(var(--u1) * 0.012109375);
+  }
+
+  .player-lyrics-modal-close {
+    width: calc(var(--u1) * 0.015625);
+    height: calc(var(--u1) * 0.015625);
+  }
+
+  .player-lyrics-modal-close span,
+  .player-lyrics-modal-close span::after {
+    width: calc(var(--u1) * 0.00625);
+    height: calc(var(--u1) * 0.0005859375);
+  }
+
+  .player-lyrics-modal-left .player-fullscreen-artwork-frame {
+    border-radius: calc(var(--u1) * 0.00234375);
+  }
+
+  .player-lyrics-modal-left .player-fullscreen-artwork {
+    max-height: calc(var(--u1) * 0.1328125);
+  }
+
+  .player-lyrics-seek-times {
+    margin-top: calc(var(--u1) * 0.00234375);
+  }
+}
+
+/* Desktop VOGUE Navigator: panel box, buttons, rows and search controls keep
+   the 2K proportions (rem sizes follow the desktop root font size). The JS
+   geometry only supplies position/limits measured from the scaled DOM, so it
+   does not conflict with this CSS scale. */
+@media (min-width: 1200px) {
+  .navigator-greeting {
+    gap: calc(var(--u1) * 0.0015625) calc(var(--u1) * 0.003125);
+    padding: calc(var(--u1) * 0.00703125) calc(var(--u1) * 0.01796875) calc(var(--u1) * 0.0046875) calc(var(--u1) * 0.00703125);
+  }
+
+  .navigator-divider {
+    margin: 0 calc(var(--u1) * 0.00703125) calc(var(--u1) * 0.0046875);
+  }
+
+  .navigator-sections {
+    padding: 0 calc(var(--u1) * 0.00703125) calc(var(--u1) * 0.00546875);
+  }
+
+  .section-toggle {
+    min-height: calc(var(--u1) * 0.0171875);
+    padding: calc(var(--u1) * 0.00390625) calc(var(--u1) * 0.00625);
+    border-radius: calc(var(--u1) * 0.00546875);
+  }
+
+  .section-head {
+    min-height: calc(var(--u1) * 0.0171875);
+    gap: calc(var(--u1) * 0.00234375);
+    padding-right: calc(var(--u1) * 0.003125);
+    border-radius: calc(var(--u1) * 0.00546875);
+  }
+
+  .section-head-title {
+    padding: calc(var(--u1) * 0.00390625) 0 calc(var(--u1) * 0.00390625) calc(var(--u1) * 0.00625);
+  }
+
+  .section-inner {
+    padding: calc(var(--u1) * 0.0015625) calc(var(--u1) * 0.00078125) calc(var(--u1) * 0.0046875);
+  }
+
+  .section-play-all {
+    gap: calc(var(--u1) * 0.00234375);
+    padding: 0 calc(var(--u1) * 0.00390625) 0 calc(var(--u1) * 0.003125);
+  }
+
+  .navigator-telegram {
+    gap: calc(var(--u1) * 0.001953125);
+    padding: calc(var(--u1) * 0.001953125) calc(var(--u1) * 0.004296875) calc(var(--u1) * 0.001953125) calc(var(--u1) * 0.003515625);
+  }
+
+  .navigator-panel,
+  .navigator-close,
+  .section-toggle,
+  .section-head,
+  .section-play-all,
+  .navigator-telegram,
+  .best-row,
+  .lyrics-form input,
+  .lyrics-card,
+  .lyrics-time-chip,
+  .lyrics-empty {
+    border-width: calc(var(--u1) * 0.000390625);
+  }
+
+  .navigator-panel {
+    width: calc(var(--u1) * 0.15625);
+    max-width: calc(100vw - var(--u1) * 0.009375);
+    border-radius: calc(var(--u1) * 0.00546875);
+  }
+
+  .navigator-panel--fade::after {
+    height: calc(var(--u1) * 0.028125);
+  }
+
+  .navigator-close {
+    top: calc(var(--u1) * 0.0046875);
+    right: calc(var(--u1) * 0.0046875);
+    width: calc(var(--u1) * 0.0109375);
+    height: calc(var(--u1) * 0.0109375);
+  }
+
+  .navigator-divider {
+    height: calc(var(--u1) * 0.000390625);
+  }
+
+  .section-chevron {
+    width: calc(var(--u1) * 0.0046875);
+    height: calc(var(--u1) * 0.0046875);
+  }
+
+  .section-head-chevron {
+    width: calc(var(--u1) * 0.0109375);
+    height: calc(var(--u1) * 0.01328125);
+  }
+
+  .section-play-all {
+    height: calc(var(--u1) * 0.01015625);
+    min-height: calc(var(--u1) * 0.01015625);
+  }
+
+  .section-play-all-icon {
+    border-top-width: calc(var(--u1) * 0.0015625);
+    border-bottom-width: calc(var(--u1) * 0.0015625);
+    border-left-width: calc(var(--u1) * 0.00234375);
+    margin-left: calc(var(--u1) * 0.000390625);
+  }
+
+  .navigator-telegram {
+    min-height: calc(var(--u1) * 0.01015625);
+  }
+
+  .navigator-telegram-icon {
+    width: calc(var(--u1) * 0.005078125);
+    height: calc(var(--u1) * 0.005078125);
+  }
+
+  .section-inner--bio {
+    padding-bottom: calc(var(--u1) * 0.0078125);
+    padding-left: calc(var(--u1) * 0.0015625);
+  }
+
+  .section-inner .bio-timeline {
+    padding-left: calc(var(--u1) * 0.0078125);
+  }
+
+  .section-inner .bio-item::before {
+    left: calc(var(--u1) * -0.0091796875);
+    width: calc(var(--u1) * 0.002734375);
+    height: calc(var(--u1) * 0.002734375);
+  }
+
+  .section-inner .bio-slogan {
+    font-size: calc(min(1.5rem, calc((100cqw - var(--u1) * 0.009375) / 17)) * 1.15);
+  }
+
+  .section-status {
+    padding: calc(var(--u1) * 0.0015625) 0;
+  }
+
+  .best-list {
+    gap: calc(var(--u1) * 0.00234375);
+    margin-top: calc(var(--u1) * 0.0015625);
+  }
+
+  .best-row {
+    gap: calc(var(--u1) * 0.00390625);
+    min-height: calc(var(--u1) * 0.01875);
+    padding: calc(var(--u1) * 0.00234375) calc(var(--u1) * 0.00390625) calc(var(--u1) * 0.00234375) calc(var(--u1) * 0.003125);
+    border-radius: calc(var(--u1) * 0.0046875);
+  }
+
+  .best-row-index {
+    width: calc(var(--u1) * 0.00859375);
+    height: calc(var(--u1) * 0.00859375);
+  }
+
+  .best-icon-play {
+    border-top-width: calc(var(--u1) * 0.0015625);
+    border-bottom-width: calc(var(--u1) * 0.0015625);
+    border-left-width: calc(var(--u1) * 0.0025390625);
+    margin-left: calc(var(--u1) * 0.00078125);
+  }
+
+  .best-eq {
+    gap: calc(var(--u1) * 0.00078125);
+    height: calc(var(--u1) * 0.0046875);
+  }
+
+  .best-eq span {
+    width: calc(var(--u1) * 0.00078125);
+    height: calc(var(--u1) * 0.0046875);
+  }
+
+  .best-row-cover {
+    width: calc(var(--u1) * 0.0140625);
+    height: calc(var(--u1) * 0.0140625);
+    border-radius: calc(var(--u1) * 0.002734375);
+  }
+
+  .best-row-meta {
+    gap: calc(var(--u1) * 0.00078125);
+  }
+
+  .lyrics-form {
+    margin-bottom: calc(var(--u1) * 0.00390625);
+  }
+
+  .lyrics-search-icon {
+    left: calc(var(--u1) * 0.005078125);
+    width: calc(var(--u1) * 0.00625);
+    height: calc(var(--u1) * 0.00625);
+  }
+
+  .lyrics-form input {
+    height: calc(var(--u1) * 0.0171875);
+    border-radius: calc(var(--u1) * 0.0046875);
+    padding: 0 calc(var(--u1) * 0.01484375);
+  }
+
+  .lyrics-clear {
+    right: calc(var(--u1) * 0.003125);
+    width: calc(var(--u1) * 0.01015625);
+    height: calc(var(--u1) * 0.01015625);
+    font-size: calc(var(--u1) * 0.00673828125);
+  }
+
+  .lyrics-results-bar {
+    margin: calc(var(--u1) * 0.00078125) calc(var(--u1) * 0.00078125) calc(var(--u1) * 0.003125);
+  }
+
+  .lyrics-results {
+    gap: calc(var(--u1) * 0.003125);
+  }
+
+  .lyrics-card {
+    gap: calc(var(--u1) * 0.0015625);
+    padding: calc(var(--u1) * 0.004296875) calc(var(--u1) * 0.0046875) calc(var(--u1) * 0.0046875);
+    border-radius: calc(var(--u1) * 0.0046875);
+  }
+
+  .lyrics-card-head {
+    gap: calc(var(--u1) * 0.003125);
+  }
+
+  .lyrics-time-chip {
+    gap: calc(var(--u1) * 0.001953125);
+    height: calc(var(--u1) * 0.00859375);
+    padding: 0 calc(var(--u1) * 0.003125);
+  }
+
+  .lyrics-time-icon {
+    border-top-width: calc(var(--u1) * 0.0013671875);
+    border-bottom-width: calc(var(--u1) * 0.0013671875);
+    border-left-width: calc(var(--u1) * 0.001953125);
+    margin-left: calc(var(--u1) * 0.000390625);
+  }
+
+  .lyrics-card-snippet {
+    gap: calc(var(--u1) * 0.00078125);
+    margin-top: calc(var(--u1) * 0.0015625);
+  }
+
+  .lyrics-mark {
+    border-radius: calc(var(--u1) * 0.001171875);
+    padding: 0 calc(var(--u1) * 0.00078125);
+  }
+
+  .lyrics-empty {
+    gap: calc(var(--u1) * 0.003125);
+    padding: calc(var(--u1) * 0.0078125) calc(var(--u1) * 0.00546875);
+    border-radius: calc(var(--u1) * 0.0046875);
+  }
+
+  .lyrics-empty svg {
+    width: calc(var(--u1) * 0.0078125);
+    height: calc(var(--u1) * 0.0078125);
+  }
+}
+
+/* Desktop minimums (last override inside min-width: 1200px). */
+@media (min-width: 1200px) {
+  .player-bar-title {
+    font-size: max(calc(var(--u1) * 0.005859375), 12px);
+  }
+
+  .player-bar-artist {
+    font-size: max(calc(var(--u1) * 0.005859375), 12px);
+  }
+
+  .player-time {
+    font-size: max(calc(var(--fs-label-sm) * 1.2705), 11px);
+  }
+
+  .player-speed-button {
+    font-size: max(calc(var(--u1) * 0.0046875), 11px);
+  }
+
+  .vc-title {
+    font-size: max(calc((var(--fs-track-title) + 3px) * 1.1), 12px);
+  }
+
+  .vc-artist {
+    font-size: max(calc((var(--fs-artist) + 3px) * 1.1), 12px);
+  }
+
+  .vc-idx {
+    font-size: max(calc((var(--fs-idx) + 3px) * 1.1), 11px);
+  }
+
+  .vc-duration {
+    font-size: max(calc((var(--fs-duration) + 3px) * 1.1), 11px);
+  }
+
+  .vc-album-index {
+    font-size: max(calc(var(--fs-kicker) + 3px), 11px);
+  }
+
+  .vc-album-meta {
+    font-size: max(calc(var(--u1) * 0.005078125 + 5px), 11px);
+  }
+
+  .player-fullscreen-artist {
+    font-size: max(1rem, 12px);
+  }
+
+
+  .player-speed-button,
+  .section-toggle,
+  .section-play-all,
+  .navigator-telegram,
+  .player-bar-play {
+    position: relative;
+  }
+
+  .player-speed-button::after,
+  .section-toggle::after,
+  .section-play-all::after,
+  .navigator-telegram::after,
+  .player-bar-play::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: max(28px, 100%);
+    height: max(28px, 100%);
+    transform: translate(-50%, -50%);
+    pointer-events: auto;
+  }
+}
+
+/* Touch targets: enlarge hit areas without changing visuals. */
+@media (pointer: coarse) {
+  .site-brand a,
+  .site-nav a,
+  .navigator-close,
+  .section-head-chevron,
+  .section-play-all,
+  .navigator-telegram,
+  .player-bar-main,
+  .player-bar-controls button,
+  .player-bar-play,
+  .player-lyrics-toggle,
+  .player-volume-toggle {
+    position: relative;
+  }
+
+  .site-brand a::before,
+  .site-nav a::before,
+  .site-nav-cross::before,
+  .navigator-close::before,
+  .section-head-chevron::before,
+  .section-play-all::before,
+  .navigator-telegram::before,
+  .player-bar-main::before,
+  .player-bar-controls button::before,
+  .player-bar-play::before,
+  .player-lyrics-toggle::before,
+  .player-volume-toggle::before {
+    content: "";
+    position: absolute;
+    inset: -9px -10px;
+    z-index: -1;
+  }
+
+  .mplayer-seek-wrap {
+    position: relative;
+    height: 44px;
+  }
+
+  .mplayer-seek-track {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    height: 4px;
+    background: var(--track-empty);
+    border-radius: 2px;
+    pointer-events: none;
+    overflow: hidden;
+  }
+
+  .mplayer-seek-fill {
+    height: 100%;
+    width: var(--seek-progress, 0%);
+    background: var(--accent);
+    border-radius: 2px;
+  }
+
+  input.mplayer-seek-range {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 44px;
+    margin: 0;
+    background: transparent;
+    -webkit-appearance: none;
+    appearance: none;
+    cursor: pointer;
+    z-index: 1;
+  }
+
+  input.mplayer-seek-range::-webkit-slider-runnable-track {
+    height: 44px;
+    background: transparent;
+    border: 0;
+  }
+
+  input.mplayer-seek-range::-moz-range-track {
+    height: 44px;
+    background: transparent;
+    border: 0;
+  }
+
+  input.mplayer-seek-range::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 14px;
+    height: 14px;
+    margin-top: 15px;
+    border-radius: 50%;
+    background: var(--text-primary);
+    border: 0;
+  }
+
+  input.mplayer-seek-range::-moz-range-thumb {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--text-primary);
+    border: 0;
+  }
+
+  input.mplayer-seek-range:active::-webkit-slider-thumb {
+    width: 16px;
+    height: 16px;
+    margin-top: 14px;
+  }
+
+  input.mplayer-seek-range:active::-moz-range-thumb {
+    width: 16px;
+    height: 16px;
+  }
+
+  .player-bar-volume-range {
+    height: 44px;
+    padding: 20px 0;
+    box-sizing: border-box;
+  }
+}
+
+@media (pointer: coarse) and (min-width: 1200px) {
+  .site-nav {
+    gap: 0.75rem;
+  }
+}
+
+@media (pointer: coarse) and (max-width: 843px) {
+  .site-nav-cross::before {
+    inset: -14px -16px;
+  }
+
+  .site-nav a::before {
+    inset: -9px -3px;
+  }
+}
+
+@media (hover: none) {
+  .mplayer-extra-button:hover:not(.is-active) {
+    color: var(--text-secondary);
+    background: transparent;
   }
 }

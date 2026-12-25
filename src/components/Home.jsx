@@ -149,10 +149,32 @@ export default function Home({ onPhotoReady, scrambleStartToken = 0, scrambleDel
           photo
         ) : (
           <picture>
-            <source media="(orientation: landscape)" type="image/avif" srcSet={AV2_AVIF_SRCSET} sizes={HERO_SIZES} />
-            <source media="(orientation: landscape)" type="image/webp" srcSet={AV2_WEBP_SRCSET} sizes={HERO_SIZES} />
-            <source media="(orientation: portrait)" type="image/avif" srcSet={AV3_AVIF_SRCSET} sizes={HERO_SIZES} />
-            <source media="(orientation: portrait)" type="image/webp" srcSet={AV3_WEBP_SRCSET} sizes={HERO_SIZES} />
+            <source
+              media="(orientation: landscape) and (max-height: 500px) and (max-width: 1199px)"
+              type="image/webp"
+              srcSet="/covers/mobile_4_1.webp"
+              sizes={HERO_SIZES}
+              width={3198}
+              height={798}
+            />
+            <source
+              media="(orientation: portrait) and (max-width: 1199px) and (max-aspect-ratio: 5/8)"
+              type="image/webp"
+              srcSet="/covers/mobile_9_16.webp"
+              sizes={HERO_SIZES}
+              width={1440}
+              height={2556}
+            />
+            <source
+              media="(orientation: portrait) and (max-width: 1199px)"
+              type="image/webp"
+              srcSet="/covers/mobile_4_5.webp"
+              sizes={HERO_SIZES}
+              width={2046}
+              height={2558}
+            />
+            <source type="image/avif" srcSet={AV2_AVIF_SRCSET} sizes={HERO_SIZES} />
+            <source type="image/webp" srcSet={AV2_WEBP_SRCSET} sizes={HERO_SIZES} />
             {photo}
           </picture>
         )}

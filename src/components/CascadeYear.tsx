@@ -161,10 +161,24 @@ function CascadeCover({
     });
 
     measure();
+    imgs.forEach((img) => {
+      if (img.complete) {
+        requestAnimationFrame(measure);
+        if (typeof img.decode === "function") {
+          img.decode().then(() => requestAnimationFrame(measure)).catch(() => {});
+        }
+      }
+    });
+    const safetyTimer = window.setTimeout(() => {
+      if (!cascade.classList.contains("vc-cascade--measured")) {
+        cascade.classList.add("vc-cascade--measured");
+      }
+    }, 500);
     const ro = new ResizeObserver(measure);
     ro.observe(cascade);
     window.addEventListener("resize", measure);
     return () => {
+      window.clearTimeout(safetyTimer);
       imgs.forEach((img) => {
         img.removeEventListener("load", onImgLoad);
         img.removeEventListener("error", onImgLoad);
@@ -252,6 +266,9 @@ export function CascadeYear({
     if (!root) return;
 
     const update = () => {
+      // On desktop the fixed-px bottom gap constants follow the same linear
+      // scale as the rest of the 2K layout (1 at 2560, 1 below 1200).
+      const k = window.innerWidth >= 1200 ? window.innerWidth / 2560 : 1;
       root.querySelectorAll<HTMLElement>(".vc-album, .vc-singles-wrap").forEach((island) => {
         const isSingles = island.classList.contains("vc-singles-wrap");
         // Measure everything relative to the island top.
@@ -265,15 +282,6 @@ export function CascadeYear({
         if (!isSingles) {
           island.querySelectorAll<HTMLElement>(".vc-cascade-img").forEach((img) => {
             let bottom = img.getBoundingClientRect().bottom - islandTop;
-            if (cascade && cascadeRect) {
-              let offset = 0;
-              let node: HTMLElement | null = img;
-              while (node && node !== cascade) {
-                offset += node.offsetTop;
-                node = node.offsetParent as HTMLElement | null;
-              }
-              if (node === cascade) bottom = cascadeRect.top - islandTop + offset + img.offsetHeight;
-            }
             let ancestor: HTMLElement | null = img.parentElement;
             while (ancestor && ancestor !== island) {
               if (getComputedStyle(ancestor).overflowY !== "visible") {
@@ -307,6 +315,26 @@ export function CascadeYear({
         }
         if (!Number.isFinite(flowBottom)) flowBottom = 0;
 
+        // Tablet/phone one-column layouts: a cascade whose covers overflow its
+        // own box (e.g. the 2026 TRAUMATIZED frame) must not paint over the
+        // album meta line. Measure the real gap and push the meta down so it
+        // matches the other albums (systemic, not album-specific).
+        if (!isSingles && window.innerWidth < 901) {
+          const metaEl = island.querySelector<HTMLElement>(".vc-album-meta");
+          if (metaEl) {
+            const targetGap = 32 * k;
+            for (let pass = 0; pass < 4; pass++) {
+              const metaTop = metaEl.getBoundingClientRect().top - islandTop;
+              const currentGap = metaTop - coverBottom;
+              const delta = targetGap - currentGap;
+              if (Math.abs(delta) <= 0.5) break;
+              const currentMargin = parseFloat(getComputedStyle(metaEl).marginTop) || 0;
+              metaEl.style.marginTop = `${Math.max(0, currentMargin + delta)}px`;
+              void metaEl.offsetHeight;
+            }
+          }
+        }
+
         const lowest = Math.max(flowBottom, coverBottom);
         const currentPadding = parseFloat(getComputedStyle(island).paddingBottom) || 0;
         const contentBoxBottom = island.getBoundingClientRect().bottom - islandTop - currentPadding;
@@ -314,14 +342,14 @@ export function CascadeYear({
         // Per-album visual corrections (cover extending below the track list).
         let bottomTrim = 0;
         if (!isSingles) {
-          if (island.classList.contains("vc-album--business-class")) bottomTrim = 30;
-          if (island.classList.contains("vc-album--season-1-already-goat")) bottomTrim = -20;
-          if (island.classList.contains("vc-album--worst-day")) bottomTrim = -20;
-          if (island.classList.contains("vc-album--zlo")) bottomTrim = -20;
+          if (island.classList.contains("vc-album--business-class")) bottomTrim = 30 * k;
+          if (island.classList.contains("vc-album--season-1-already-goat")) bottomTrim = -20 * k;
+          if (island.classList.contains("vc-album--worst-day")) bottomTrim = -20 * k;
+          if (island.classList.contains("vc-album--zlo")) bottomTrim = -20 * k;
         }
 
         // Current intended gap (before the 50px minimum) for this island type.
-        const baseGap = isSingles ? 23.58 : (32 - bottomTrim);
+        const baseGap = isSingles ? 23.58 * k : (32 * k - bottomTrim);
 
         let firstOffset = 0;
         if (island.parentElement?.firstElementChild === island) {
@@ -330,7 +358,7 @@ export function CascadeYear({
         }
 
         // Apply the 50px minimum to the final gap, preserving any larger value.
-        const minBaseGap = 50 - firstOffset;
+        const minBaseGap = 50 * k - firstOffset;
         const effectiveGap = Math.max(baseGap, minBaseGap);
 
         const nextPadding0 = Math.max(0, lowest + effectiveGap - contentBoxBottom);
@@ -349,14 +377,32 @@ export function CascadeYear({
       });
     };
     update();
+    const imgs = Array.from(root.querySelectorAll<HTMLImageElement>("img"));
+    const onImg = () => throttledUpdate();
+    imgs.forEach((img) => {
+      img.addEventListener("load", onImg);
+      img.addEventListener("error", onImg);
+    });
+    const safety = window.setTimeout(() => throttledUpdate(), 3000);
     const observer = new ResizeObserver(throttledUpdate);
     observer.observe(root);
     root.querySelectorAll(".vc-cascade-img, .vc-row").forEach((el) => observer.observe(el));
     window.addEventListener("resize", throttledUpdate);
+    const mainEl = root.closest("main");
+    const onScroll = () => throttledUpdate();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    if (mainEl) mainEl.addEventListener("scroll", onScroll, { passive: true });
     return () => {
       if (rafId) cancelAnimationFrame(rafId);
+      window.clearTimeout(safety);
+      imgs.forEach((img) => {
+        img.removeEventListener("load", onImg);
+        img.removeEventListener("error", onImg);
+      });
       observer.disconnect();
       window.removeEventListener("resize", throttledUpdate);
+      window.removeEventListener("scroll", onScroll);
+      if (mainEl) mainEl.removeEventListener("scroll", onScroll);
     };
   }, [entry]);
 
@@ -373,13 +419,16 @@ export function CascadeYear({
     // the Traumatized album. In that case its reveal is tied to the album's
     // reveal (see below) instead of running on its own accelerated schedule.
     const singlesBlock = is2026 ? root.querySelector<HTMLElement>(".vc-singles-wrap") : null;
+    const desktopReveal =
+      typeof window.matchMedia === "function" &&
+      window.matchMedia("(min-width: 1200px)").matches;
     const singlesInitiallyVisible =
       !!singlesBlock &&
       (() => {
         const r = singlesBlock.getBoundingClientRect();
         const visible = Math.max(0, Math.min(r.bottom, window.innerHeight) - Math.max(r.top, 0));
         const ratio = r.height > 0 ? visible / r.height : 0;
-        return ratio >= 0.28;
+        return ratio > 0 && (!desktopReveal || ratio >= 0.28);
       })();
 
     blocks.forEach((block) => {
@@ -588,6 +637,7 @@ export function CascadeYear({
     };
 
     let singlesCoRevealed = false;
+    const scrollRoot = window.innerWidth < 1200 ? (rootRef.current?.closest("main") || null) : null;
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
@@ -612,13 +662,44 @@ export function CascadeYear({
           }
         });
       },
-      { threshold: 0.28 }
+      { root: scrollRoot, threshold: desktopReveal ? 0.28 : 0 }
     );
 
     blocks.forEach((block) => {
       if (is2026 && singlesInitiallyVisible && block === singlesBlock) return;
       observer.observe(block);
     });
+
+    // On mobile the page scrolls inside `main`, which IntersectionObserver does
+    // not reliably report; reveal blocks from a scroll listener instead.
+    if (window.innerWidth < 1200) {
+      const mainEl = rootRef.current?.closest("main");
+      const tryRevealOnScroll = () => {
+        if (cancelled) return;
+        blocks.forEach((block) => {
+          if (block.classList.contains("is-revealed")) return;
+          const r = block.getBoundingClientRect();
+          const container = mainEl ? mainEl.getBoundingClientRect() : { top: 0, bottom: window.innerHeight };
+          const visible = Math.max(0, Math.min(r.bottom, container.bottom) - Math.max(r.top, container.top));
+          // Reveal when the block has entered or been scrolled past (not only when
+          // currently visible), so instant jumps do not skip intermediate blocks.
+          // Reveal when the block is not entirely below the visible area: this
+          // covers blocks currently visible and blocks already scrolled past.
+          if (r.top >= container.bottom) return;
+          observer.unobserve(block);
+          revealWhenReady(block);
+        });
+      };
+      if (mainEl) mainEl.addEventListener("scroll", tryRevealOnScroll, { passive: true });
+      window.addEventListener("scroll", tryRevealOnScroll, { passive: true });
+      // Initial check.
+      requestAnimationFrame(tryRevealOnScroll);
+      cleanups.push(() => {
+        if (mainEl) mainEl.removeEventListener("scroll", tryRevealOnScroll);
+        window.removeEventListener("scroll", tryRevealOnScroll);
+      });
+    }
+
     return () => {
       cancelled = true;
       observer.disconnect();

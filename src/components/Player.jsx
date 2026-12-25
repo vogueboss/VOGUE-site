@@ -741,6 +741,12 @@ export default function Player() {
   };
 
   const toggleLyrics = () => {
+    if (isMobilePlayer) {
+      // On the mobile player the lyrics replace the artwork inside the open
+      // fullscreen sheet; do not close the sheet itself.
+      setIsLyricsOpen((open) => !open);
+      return;
+    }
     if (isLyricsOpen) {
       closePlayerView();
       return;
@@ -758,8 +764,11 @@ export default function Player() {
     return () => window.clearTimeout(timer);
   }, [isLyricsClosing]);
 
-  const onSeek = (event) => {
-    const value = Number(event.target.value);
+  const onSeek = (eventOrValue) => {
+    const value =
+      typeof eventOrValue === "number"
+        ? eventOrValue
+        : Number(eventOrValue?.target?.value);
     seek(value);
   };
 
