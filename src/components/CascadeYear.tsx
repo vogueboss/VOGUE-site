@@ -282,6 +282,21 @@ export function CascadeYear({
         if (!isSingles) {
           island.querySelectorAll<HTMLElement>(".vc-cascade-img").forEach((img) => {
             let bottom = img.getBoundingClientRect().bottom - islandTop;
+            // Desktop: measure the layout bottom of the cover without CSS
+            // transforms. getBoundingClientRect() during the reveal/curtain
+            // reflects the stacked/partly-spread state, so the album island was
+            // under-padded and the covers slid below it during the animation.
+            // offsetTop/offsetHeight give the stable layout geometry before
+            // transform, independent of the measurement moment.
+            if (window.innerWidth >= 1200 && cascade && cascadeRect) {
+              let offset = 0;
+              let node: HTMLElement | null = img;
+              while (node && node !== cascade) {
+                offset += node.offsetTop;
+                node = node.offsetParent as HTMLElement | null;
+              }
+              if (node === cascade) bottom = cascadeRect.top - islandTop + offset + img.offsetHeight;
+            }
             let ancestor: HTMLElement | null = img.parentElement;
             while (ancestor && ancestor !== island) {
               if (getComputedStyle(ancestor).overflowY !== "visible") {
