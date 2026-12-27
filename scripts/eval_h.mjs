@@ -1,0 +1,1 @@
+(() => { const h=document.querySelector('.site-header'); return {clientHeight:h.clientHeight, scrollHeight:h.scrollHeight, offsetHeight:h.offsetHeight, getBCR:h.getBoundingClientRect().height}; })()

@@ -178,10 +178,22 @@ export default function Home({ onPhotoReady, scrambleStartToken = 0, scrambleDel
             {photo}
           </picture>
         )}
-        <TraumatizedScramble
-          startToken={scrambleStartToken}
-          startDelay={scrambleDelay}
-        />
+        <div className="trauma-shade" aria-hidden="true" />
+        <div className="trauma-block">
+          <TraumatizedScramble
+            startToken={scrambleStartToken}
+            startDelay={scrambleDelay}
+          />
+          <span className="trauma-subtitle">ALBUM · 2026 · 6 TRACKS</span>
+          <a
+            className="trauma-cta"
+            href="#/2026"
+            aria-label="LISTEN TO THE DARKNESS — альбом TRAUMATIZED 2026"
+          >
+            <span className="trauma-cta__text">LISTEN TO THE DARKNESS</span>{"  "}
+            <span className="trauma-cta__arrow" aria-hidden="true">→</span>
+          </a>
+        </div>
       </div>
     </section>
   );

@@ -1,0 +1,1 @@
+(() => { const h=document.querySelector('.site-header'); const cs=getComputedStyle(h); return {flex:cs.flex, flexGrow:cs.flexGrow, flexShrink:cs.flexShrink, flexBasis:cs.flexBasis, alignSelf:cs.alignSelf}; })()

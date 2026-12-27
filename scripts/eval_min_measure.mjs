@@ -1,0 +1,1 @@
+(() => { const h=document.body.firstElementChild; return {height: h.getBoundingClientRect().height, scrollHeight: h.scrollHeight, clientHeight: h.clientHeight}; })()

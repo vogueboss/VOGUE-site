@@ -1,0 +1,1 @@
+(() => { const h=document.querySelector('.site-header'); const p=h.parentElement; const cs=getComputedStyle(p); return {parentTag:p.tagName, parentHeight:p.getBoundingClientRect().height, parentComputedHeight:cs.height, parentDisplay:cs.display, parentOverflow:cs.overflow}; })()

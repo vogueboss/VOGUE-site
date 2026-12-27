@@ -1,0 +1,1 @@
+(() => { const n=document.querySelector('.site-nav'); const cs=getComputedStyle(n); return {paddingRight: cs.paddingRight, marginRight: cs.marginRight, width: cs.width}; })()

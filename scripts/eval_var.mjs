@@ -1,0 +1,1 @@
+(() => getComputedStyle(document.documentElement).getPropertyValue('--header-pad').trim())()

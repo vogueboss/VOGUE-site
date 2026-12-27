@@ -1,0 +1,1 @@
+(() => { const h=document.querySelector('.site-header'); const cs=getComputedStyle(h); return {headerSiteCrossH: cs.getPropertyValue('--site-cross-h').trim(), headerH: cs.getPropertyValue('--header-h').trim()}; })()

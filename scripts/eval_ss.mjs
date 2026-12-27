@@ -1,0 +1,1 @@
+(() => ({ count: document.styleSheets.length, first: document.styleSheets[0]?.href, rules0: document.styleSheets[0]?.cssRules?.length }))()

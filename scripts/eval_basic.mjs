@@ -1,0 +1,1 @@
+(() => ({ title: document.title, width: window.innerWidth, height: window.innerHeight, touch: navigator.maxTouchPoints, ua: navigator.userAgent }))()
