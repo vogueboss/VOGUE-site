@@ -4765,8 +4765,7 @@ input.mplayer-seek-range::-moz-range-thumb {
     font-size: calc(var(--fs-kicker) + 3px);
   }
 
-  .vc-kicker,
-  .dcd-decoding {
+  .vc-kicker {
     font-size: calc(var(--fs-kicker) + 3px);
   }
 
@@ -4779,8 +4778,7 @@ input.mplayer-seek-range::-moz-range-thumb {
     width: calc(var(--u1) * 0.0125);
   }
 
-  .vc-artist,
-  .dcd-sub {
+  .vc-artist {
     font-size: calc((var(--fs-artist) + 3px) * 1.1);
   }
 
@@ -6229,16 +6227,11 @@ input.mplayer-seek-range::-moz-range-thumb {
     font-size: calc(var(--u1) * 0.005078125 + var(--u1) * 0.001953125);
   }
 
-  .dcd-decoding {
-    font-size: calc(var(--u1) * 0.005078125 + var(--u1) * 0.00078125 + var(--u1) * 0.001171875);
-  }
-
   .vc-title {
     font-size: calc((var(--u1) * 0.005078125 + var(--u1) * 0.00078125 + var(--u1) * 0.001171875) * 1.1);
   }
 
-  .vc-artist,
-  .dcd-sub {
+  .vc-artist {
     font-size: calc((var(--u1) * 0.005078125 + var(--u1) * 0.00078125 + var(--u1) * 0.001171875) * 1.1);
   }
 
