@@ -63,7 +63,7 @@ export default function App() {
             navigatorCrossRef={navigatorCrossRef}
           />
         ) : (
-          <SiteNav active={route.type} />
+          <SiteNav />
         )}
         <main ref={mainRef} className={navigatorOpen ? "is-navigator-open" : undefined}>
           {isHome ? (

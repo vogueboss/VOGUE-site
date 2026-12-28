@@ -2,8 +2,6 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { navigate } from "../hooks/useHashRoute.js";
 import "./home.css";
 
-const HOVER_HOLD_MS = 3000;
-
 const TILES = [
   {
     id: "music",
@@ -34,42 +32,19 @@ const TILES = [
 function CinemaTile({ tile }) {
   const [active, setActive] = useState(false);
   const [blocked, setBlocked] = useState(false);
-  const hideTimerRef = useRef(null);
   const videoRef = useRef(null);
 
-  const clearHideTimer = useCallback(() => {
-    if (hideTimerRef.current !== null) {
-      window.clearTimeout(hideTimerRef.current);
-      hideTimerRef.current = null;
-    }
+  // The overlay follows the current mouse position only: it shows while the
+  // mouse pointer is inside the tile and hides as soon as the pointer leaves.
+  const handlePointerEnter = useCallback((event) => {
+    if (event.pointerType !== "mouse") return;
+    setActive(true);
   }, []);
 
-  // The overlay follows mouse movement: each move restarts the 3 s timer and
-  // only the last timer can hide the overlay again.
-  const handlePointerMove = useCallback(
-    (event) => {
-      if (event.pointerType !== "mouse") return;
-      setActive(true);
-      clearHideTimer();
-      hideTimerRef.current = window.setTimeout(() => {
-        hideTimerRef.current = null;
-        setActive(false);
-      }, HOVER_HOLD_MS);
-    },
-    [clearHideTimer],
-  );
-
-  const handleFocus = useCallback(() => {
-    clearHideTimer();
-    setActive(true);
-  }, [clearHideTimer]);
-
-  const handleBlur = useCallback(() => {
-    clearHideTimer();
+  const handlePointerLeave = useCallback((event) => {
+    if (event.pointerType !== "mouse") return;
     setActive(false);
-  }, [clearHideTimer]);
-
-  useEffect(() => clearHideTimer, [clearHideTimer]);
+  }, []);
 
   const tryPlay = useCallback(() => {
     const video = videoRef.current;
@@ -136,9 +111,8 @@ function CinemaTile({ tile }) {
       href={`#${tile.href}`}
       aria-label={`Открыть раздел ${tile.label}`}
       onClick={handleClick}
-      onPointerMove={handlePointerMove}
-      onFocus={handleFocus}
-      onBlur={handleBlur}
+      onPointerEnter={handlePointerEnter}
+      onPointerLeave={handlePointerLeave}
     >
       <video
         ref={videoRef}
