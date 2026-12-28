@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import Header from "./components/Header.jsx";
 import Home from "./components/Home.jsx";
+import MusicPage from "./components/MusicPage.jsx";
 import Player from "./components/Player.jsx";
 import SectionPlaceholder from "./components/SectionPlaceholder.jsx";
 import SiteNav from "./components/SiteNav.jsx";
@@ -68,6 +69,8 @@ export default function App() {
         <main ref={mainRef} className={navigatorOpen ? "is-navigator-open" : undefined}>
           {isHome ? (
             <Home />
+          ) : route.type === "music" ? (
+            <MusicPage />
           ) : isYear ? (
             <YearPage year={route.year} key={route.year} />
           ) : (

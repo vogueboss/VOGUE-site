@@ -1,0 +1,125 @@
+/* MUSIC page: vertical gallery of releases. Two 9:16 cards per row, no gap,
+   black background. Hover shows an editorial text overlay for mouse pointers. */
+
+.music-page {
+  --music-pad: clamp(20px, 2.1vw, 56px);
+  width: 100%;
+  background: #000;
+  color: #fff;
+}
+
+.music-year {
+  display: block;
+}
+
+.music-year__title {
+  margin: 0;
+  padding: clamp(28px, 2.6vw, 64px) var(--music-pad) clamp(14px, 1.2vw, 28px);
+  color: #fff;
+  font-family: var(--display);
+  font-size: clamp(1.1rem, 1.5vw, 2rem);
+  font-weight: 400;
+  letter-spacing: 0.16em;
+  line-height: 1;
+}
+
+.music-year__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0;
+  width: 100%;
+}
+
+.music-card {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 9 / 16;
+  overflow: hidden;
+  background: #000;
+  color: #fff;
+  cursor: default;
+}
+
+.music-card__cover {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background: #000;
+  pointer-events: none;
+  user-select: none;
+}
+
+.music-card__shade {
+  position: absolute;
+  inset: 0;
+  background: #000;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.35s ease;
+}
+
+.music-card.is-active .music-card__shade {
+  opacity: 0.6;
+}
+
+.music-card__info {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  padding: var(--music-pad);
+  color: #fff;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.35s ease;
+}
+
+.music-card.is-active .music-card__info {
+  opacity: 1;
+}
+
+.music-card__title {
+  margin: 0;
+  padding-bottom: clamp(10px, 0.8vw, 20px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.45);
+  color: #fff;
+  font-family: var(--display);
+  font-size: clamp(1rem, 1.15vw, 1.65rem);
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  line-height: 1.18;
+  overflow-wrap: anywhere;
+}
+
+.music-card__tracks {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.music-card__track {
+  margin: 0;
+  padding: clamp(8px, 0.55vw, 14px) 0;
+  color: #fff;
+  font-family: var(--text-font);
+  font-size: clamp(0.72rem, 0.72vw, 1rem);
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.music-card__track + .music-card__track {
+  border-top: 1px solid rgba(255, 255, 255, 0.28);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .music-card__shade,
+  .music-card__info {
+    transition: none;
+  }
+}
