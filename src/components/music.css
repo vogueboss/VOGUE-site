@@ -1,32 +1,71 @@
-/* MUSIC page: vertical gallery of releases. Two 9:16 cards per row, no gap,
-   black background. Hover shows an editorial text overlay for mouse pointers. */
+/* MUSIC: editorial release navigation. Black background, square cards,
+   five per row, title-only hover, album and single pages. Styles are isolated
+   to the MUSIC root and do not touch HOME or the player. */
 
-.music-page {
-  --music-pad: clamp(20px, 2.1vw, 56px);
+.music-root {
+  --music-pad: clamp(24px, 4vw, 110px);
+  --music-gap: clamp(10px, 0.9vw, 22px);
+  position: relative;
   width: 100%;
+  min-height: 100%;
   background: #000;
   color: #fff;
 }
 
-.music-year {
-  display: block;
+/* MUSIC main page: Albums and Singles sections. */
+.music-home {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(42px, 4.2vw, 110px);
+  padding: clamp(96px, 7vw, 170px) var(--music-pad) clamp(48px, 4vw, 96px);
 }
 
-.music-year__title {
+.music-section__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: clamp(16px, 1.4vw, 30px);
+}
+
+.music-section__title,
+.music-listing__title {
   margin: 0;
-  padding: clamp(28px, 2.6vw, 64px) var(--music-pad) clamp(14px, 1.2vw, 28px);
   color: #fff;
   font-family: var(--display);
-  font-size: clamp(1.1rem, 1.5vw, 2rem);
+  font-size: clamp(1.2rem, 1.5vw, 2.2rem);
   font-weight: 400;
-  letter-spacing: 0.16em;
+  letter-spacing: 0.06em;
   line-height: 1;
 }
 
-.music-year__grid {
+.music-section__show-all {
+  color: rgba(255, 255, 255, 0.72);
+  font-family: var(--text-font);
+  font-size: clamp(0.66rem, 0.55vw, 0.82rem);
+  font-weight: 400;
+  letter-spacing: 0.22em;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color 0.25s ease;
+}
+
+.music-section__show-all:hover {
+  color: #fff;
+}
+
+.music-section__show-all:focus-visible,
+.music-listing__title:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 4px;
+}
+
+/* Square card grid: five equal square covers in one row. */
+.music-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--music-gap);
   width: 100%;
 }
 
@@ -34,11 +73,18 @@
   position: relative;
   display: block;
   width: 100%;
-  aspect-ratio: 9 / 16;
+  aspect-ratio: 1 / 1;
   overflow: hidden;
-  background: #000;
+  background: #050505;
   color: #fff;
-  cursor: default;
+  text-decoration: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.music-card:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
 }
 
 .music-card__cover {
@@ -48,7 +94,7 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  background: #000;
+  background: #050505;
   pointer-events: none;
   user-select: none;
 }
@@ -59,67 +105,155 @@
   background: #000;
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.35s ease;
+  transition: opacity 0.3s ease;
 }
 
 .music-card.is-active .music-card__shade {
-  opacity: 0.6;
-}
-
-.music-card__info {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  padding: var(--music-pad);
-  color: #fff;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.35s ease;
-}
-
-.music-card.is-active .music-card__info {
-  opacity: 1;
+  opacity: 0.5;
 }
 
 .music-card__title {
-  margin: 0;
-  padding-bottom: clamp(10px, 0.8vw, 20px);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.45);
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(12px, 1.4vw, 28px);
   color: #fff;
   font-family: var(--display);
-  font-size: clamp(1rem, 1.15vw, 1.65rem);
+  font-size: clamp(0.78rem, 0.95vw, 1.25rem);
   font-weight: 400;
   letter-spacing: 0.04em;
-  line-height: 1.18;
+  line-height: 1.25;
+  text-align: center;
+  overflow-wrap: anywhere;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+
+.music-card.is-active .music-card__title {
+  opacity: 1;
+}
+
+/* BACK: text link in the top-left corner, in place of a header bar. */
+.music-back {
+  position: fixed;
+  top: clamp(22px, 2.2vw, 44px);
+  left: var(--music-pad);
+  z-index: 41;
+  display: inline-block;
+  color: #fff;
+  font-family: var(--text-font);
+  font-size: clamp(0.66rem, 0.55vw, 0.82rem);
+  font-weight: 400;
+  letter-spacing: 0.22em;
+  line-height: 1;
+  text-decoration: none;
+  transition: opacity 0.25s ease;
+}
+
+.music-back:hover {
+  opacity: 0.65;
+}
+
+.music-back:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 4px;
+}
+
+/* SHOW ALL pages: compact grid of every release. */
+.music-listing {
+  padding: clamp(92px, 6.4vw, 156px) var(--music-pad) clamp(48px, 4vw, 96px);
+}
+
+.music-listing__title {
+  margin-bottom: clamp(20px, 1.8vw, 40px);
+}
+
+/* Album and single pages: centered cover, title, track list. */
+.music-release {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: clamp(96px, 6.4vw, 156px) var(--music-pad) clamp(48px, 4vw, 96px);
+  text-align: center;
+}
+
+.music-release__cover {
+  display: block;
+  width: clamp(220px, 23vw, 500px);
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  background: #050505;
+  user-select: none;
+}
+
+.music-release__title {
+  max-width: min(100%, 900px);
+  margin: clamp(26px, 2.2vw, 48px) 0 0;
+  color: #fff;
+  font-family: var(--display);
+  font-size: clamp(1.15rem, 1.5vw, 2.3rem);
+  font-weight: 400;
+  letter-spacing: 0.05em;
+  line-height: 1.2;
   overflow-wrap: anywhere;
 }
 
-.music-card__tracks {
-  margin: 0;
+.music-release__tracks {
+  width: min(100%, 720px);
+  margin: clamp(28px, 2.4vw, 56px) 0 0;
   padding: 0;
   list-style: none;
 }
 
-.music-card__track {
-  margin: 0;
-  padding: clamp(8px, 0.55vw, 14px) 0;
-  color: #fff;
+.music-release__item + .music-release__item {
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.music-release__track {
+  display: block;
+  width: 100%;
+  padding: clamp(12px, 0.9vw, 20px) 0;
+  border: 0;
+  background: none;
+  color: rgba(255, 255, 255, 0.62);
   font-family: var(--text-font);
-  font-size: clamp(0.72rem, 0.72vw, 1rem);
+  font-size: clamp(0.8rem, 0.75vw, 1.05rem);
   font-weight: 400;
   letter-spacing: 0.01em;
   line-height: 1.4;
+  text-align: center;
+  cursor: pointer;
   overflow-wrap: anywhere;
+  transition: color 0.25s ease;
 }
 
-.music-card__track + .music-card__track {
-  border-top: 1px solid rgba(255, 255, 255, 0.28);
+.music-release__track:hover,
+.music-release__track.is-current {
+  color: #fff;
+}
+
+.music-release__track:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+.music-release__empty {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.62);
+  font-family: var(--text-font);
+  font-size: 0.9rem;
+  letter-spacing: 0.08em;
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .music-section__show-all,
   .music-card__shade,
-  .music-card__info {
+  .music-card__title,
+  .music-back,
+  .music-release__track {
     transition: none;
   }
 }

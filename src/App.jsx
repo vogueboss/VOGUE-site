@@ -22,7 +22,7 @@ export default function App() {
   // The navigator panel closes whenever the route changes.
   useEffect(() => {
     setNavigatorOpen(false);
-  }, [route.type, route.year]);
+  }, [route.type, route.year, route.title, route.id]);
 
   useSmoothWheelScroll(mainRef, route.type === "year", route.year);
 
@@ -51,7 +51,15 @@ export default function App() {
 
   const isYear = route.type === "year";
   const isHome = route.type === "home";
+  const isMusic = route.type.startsWith("music");
   const shellClass = isYear ? "app-shell" : "app-shell page-home home-cinema";
+
+  // MUSIC sub-pages share the same scrollable <main>; start each one at the top.
+  useLayoutEffect(() => {
+    if (!isMusic) return;
+    const main = mainRef.current;
+    if (main) main.scrollTop = 0;
+  }, [isMusic, route.type, route.year, route.title, route.id]);
 
   return (
     <PlayerProvider>
@@ -69,8 +77,8 @@ export default function App() {
         <main ref={mainRef} className={navigatorOpen ? "is-navigator-open" : undefined}>
           {isHome ? (
             <Home />
-          ) : route.type === "music" ? (
-            <MusicPage />
+          ) : isMusic ? (
+            <MusicPage route={route} />
           ) : isYear ? (
             <YearPage year={route.year} key={route.year} />
           ) : (
