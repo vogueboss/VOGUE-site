@@ -3,7 +3,6 @@ import { getCovers, getYearEntry } from "../data/catalog.js";
 import { usePlayer } from "../context/PlayerContext.jsx";
 import { encodeMediaPath } from "../utils/media.js";
 import { CascadeYear } from "./CascadeYear.tsx";
-import DecodingTeaser from "./DecodingTeaser.jsx";
 import "./cascade.css";
 
 function buildYearEntry(sourceYearEntry) {
@@ -53,14 +52,6 @@ export default function YearPage({ year }) {
     }
     if (track.id) playTrack(track.id);
   };
-
-  if (year === 2027) {
-    return (
-      <section className="year-page year-page--decoding">
-        <DecodingTeaser />
-      </section>
-    );
-  }
 
   if (!actualEntry || (actualEntry.albums.length === 0 && actualEntry.singles.length === 0)) {
     return (
