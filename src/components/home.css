@@ -63,6 +63,16 @@
   object-fit: cover;
   background: #000;
   pointer-events: none;
+  filter: blur(0);
+  transform: scale(1);
+  transition: filter 0.35s ease, transform 0.35s ease;
+}
+
+/* Slight overscan on hover hides the soft edges that blur creates, so no
+   light or dark strips appear along the tile border. Tile size is unchanged. */
+.cinema-tile.is-active .cinema-tile__video {
+  filter: blur(2px);
+  transform: scale(1.03);
 }
 
 .cinema-tile__shade {
@@ -75,7 +85,7 @@
 }
 
 .cinema-tile.is-active .cinema-tile__shade {
-  opacity: 0.4;
+  opacity: 0.5;
 }
 
 .cinema-tile__label {
@@ -85,8 +95,8 @@
   transform: translate(-50%, -50%);
   padding-left: 0.32em;
   color: #fff;
-  font-family: var(--text-font);
-  font-size: clamp(0.75rem, 0.92vw, 1.15rem);
+  font-family: "Unbounded", "Arial Black", Arial, sans-serif;
+  font-size: clamp(0.64rem, 0.78vw, 0.98rem);
   font-weight: 500;
   line-height: 1;
   letter-spacing: 0.32em;
@@ -121,6 +131,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .cinema-tile__video,
   .cinema-tile__shade,
   .cinema-tile__label {
     transition: none;
