@@ -85,7 +85,7 @@
 }
 
 .cinema-tile.is-active .cinema-tile__shade {
-  opacity: 0.5;
+  opacity: 0.6;
 }
 
 .cinema-tile__label {
@@ -96,7 +96,7 @@
   padding-left: 0.32em;
   color: #fff;
   font-family: "Unbounded", "Arial Black", Arial, sans-serif;
-  font-size: clamp(0.64rem, 0.78vw, 0.98rem);
+  font-size: clamp(0.51rem, 0.62vw, 0.78rem);
   font-weight: 500;
   line-height: 1;
   letter-spacing: 0.32em;
