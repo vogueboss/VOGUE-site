@@ -95,7 +95,7 @@
   transform: translate(-50%, -50%);
   padding-left: 0.32em;
   color: #fff;
-  font-family: "Unbounded", "Arial Black", Arial, sans-serif;
+  font-family: var(--display);
   font-size: clamp(0.51rem, 0.62vw, 0.78rem);
   font-weight: 500;
   line-height: 1;

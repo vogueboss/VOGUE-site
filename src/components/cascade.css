@@ -1,4 +1,4 @@
-/* VOGUE — «Каскад» (наслоение обложек). Шрифты: Unbounded, Manrope, IBM Plex Mono */
+/* VOGUE — «Каскад» (наслоение обложек). Шрифт: Bebas Neue Book */
 @property --shadow-a {
   syntax: "<number>";
   inherits: false;
@@ -113,7 +113,7 @@
 
 .vc-heading {
   margin: 0;
-  font-family: Unbounded, sans-serif;
+  font-family: var(--display);
   font-weight: 700;
   text-transform: uppercase;
     font-size: clamp(1.5rem, 3vw, 3rem);
@@ -140,7 +140,7 @@
 .vc-album-index {
   margin: 0 0 40px;
   transform: translateY(3px);
-  font-family: "IBM Plex Mono", monospace;
+  font-family: var(--mono);
   font-weight: 400;
   font-size: 17px;
   line-height: 1.15;
@@ -277,7 +277,7 @@
 .vc-artist,
 .vc-idx,
 .vc-duration {
-  font-family: "IBM Plex Mono", monospace;
+  font-family: var(--mono);
   color: var(--vc-muted);
 }
 
@@ -298,7 +298,7 @@
 
 .vc-h {
   margin: 0.6rem 0 0;
-  font-family: Unbounded, sans-serif;
+  font-family: var(--display);
   font-weight: 600;
   text-transform: uppercase;
   font-size: clamp(1.5rem, 3vw, 3rem);
@@ -346,7 +346,7 @@
   color: inherit;
   text-align: left;
   cursor: pointer;
-  font-family: Manrope, sans-serif;
+  font-family: var(--text-font);
   transition: background 0.2s ease, color 0.2s ease;
 }
 
@@ -560,7 +560,7 @@
 }
 
 .vc-title {
-  font-family: Unbounded, sans-serif;
+  font-family: var(--display);
   font-weight: 400;
   font-size: calc(17px * 1.1);
 }
