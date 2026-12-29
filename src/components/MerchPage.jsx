@@ -5,6 +5,7 @@ import "./merch.css";
 
 const CARD_MOVE_MS = 1350;
 const SCRAMBLE_MS = 1320;
+const FADE_MS = 500;
 const GLYPHS = Array.from("ABCDEFGHKMNRSTWXZ0123456789");
 
 function prefersReducedMotion() {
@@ -258,6 +259,7 @@ function MerchCard({
       aria-label={`${product.title} — Купить`}
       aria-current={isActive ? "true" : undefined}
       tabIndex={isActive ? 0 : -1}
+      data-product-id={product.id}
     >
       <div className="merch-card__media">
         {image ? (
@@ -277,17 +279,21 @@ function MerchCard({
   );
 }
 
-function MerchCarousel() {
+function MerchCarousel({ initialProductId, onOpenProduct }) {
   const count = MERCH_PRODUCTS.length;
+  const initialIndex = Math.max(
+    0,
+    MERCH_PRODUCTS.findIndex((item) => item.id === initialProductId),
+  );
   const viewportRef = useRef(null);
   const [metrics, setMetrics] = useState({ card: 320, step: 400 });
-  const [position, setPosition] = useState(0);
+  const [position, setPosition] = useState(initialIndex);
   const [dragDx, setDragDx] = useState(0);
   const [dragging, setDragging] = useState(false);
-  const [titleIndex, setTitleIndex] = useState(0);
+  const [titleIndex, setTitleIndex] = useState(initialIndex);
   const [titleToken, setTitleToken] = useState(0);
 
-  const positionRef = useRef(0);
+  const positionRef = useRef(initialIndex);
   const metricsRef = useRef(metrics);
   const dragRef = useRef(null);
   const suppressClickRef = useRef(false);
@@ -368,6 +374,7 @@ function MerchCarousel() {
   const handlePointerDown = (event) => {
     if (event.pointerType === "mouse" && event.button !== 0) return;
     if (lockRef.current) return;
+    const cardElement = event.target?.closest?.(".merch-card");
     dragRef.current = {
       id: event.pointerId,
       x: event.clientX,
@@ -375,6 +382,7 @@ function MerchCarousel() {
       pointerType: event.pointerType,
       axis: null,
       startPos: positionRef.current,
+      productId: cardElement?.getAttribute("data-product-id") || null,
       dx: 0,
       moved: false,
     };
@@ -397,6 +405,10 @@ function MerchCarousel() {
     if (drag.pointerType === "touch" && !drag.axis) {
       if (Math.abs(dy) > Math.abs(dx) && Math.abs(dy) > 6) {
         dragRef.current = null;
+        suppressClickRef.current = true;
+        window.setTimeout(() => {
+          suppressClickRef.current = false;
+        }, 250);
         setDragging(false);
         event.currentTarget.classList.remove("is-dragging");
         return;
@@ -419,6 +431,7 @@ function MerchCarousel() {
     } catch {
       // Ignore release errors.
     }
+    const cancelled = event.type === "pointercancel";
     if (drag.moved) {
       suppressClickRef.current = true;
       window.setTimeout(() => {
@@ -431,6 +444,20 @@ function MerchCarousel() {
     setDragging(false);
     setPosition(Math.round(raw));
     lockInteractions(prefersReducedMotion() ? 0 : CARD_MOVE_MS + 60);
+
+    // The pointer is captured by the carousel, so a native click can target
+    // the carousel instead of the card. Open the pressed card on pointerup
+    // when the gesture was a clean click.
+    if (!cancelled && !drag.moved && drag.productId) {
+      const product = MERCH_PRODUCTS.find((item) => item.id === drag.productId);
+      if (product) {
+        suppressClickRef.current = true;
+        window.setTimeout(() => {
+          suppressClickRef.current = false;
+        }, 250);
+        onOpenProduct(product);
+      }
+    }
   };
 
   const handleCardSelect = (event, product) => {
@@ -438,7 +465,8 @@ function MerchCarousel() {
       event.preventDefault();
       return;
     }
-    navigate(`/merch/${product.slug}`);
+    event.preventDefault();
+    onOpenProduct(product);
   };
 
   const visualPosition = position - dragDx / metricsRef.current.step;
@@ -472,10 +500,11 @@ function MerchCarousel() {
   );
 }
 
-function BackLink({ fallback = "/merch", href = "#/merch" }) {
+function BackLink({ fallback = "/merch", href = "#/merch", onClick }) {
   const handleClick = (event) => {
     event.preventDefault();
-    goBack(fallback);
+    if (onClick) onClick();
+    else goBack(fallback);
   };
   return (
     <a className="merch-back" href={href} onClick={handleClick}>
@@ -484,7 +513,7 @@ function BackLink({ fallback = "/merch", href = "#/merch" }) {
   );
 }
 
-function MerchProductView({ product }) {
+function MerchProductView({ product, onBack }) {
   const [activeImage, setActiveImage] = useState(0);
   const [selectedSize, setSelectedSize] = useState(null);
 
@@ -501,7 +530,7 @@ function MerchProductView({ product }) {
 
   return (
     <div className="merch-product-root">
-      <BackLink />
+      <BackLink onClick={onBack} />
       <section className="merch-product" aria-labelledby="merch-product-title">
         <div className="merch-product__gallery">
           <div className="merch-product__main">
@@ -568,16 +597,93 @@ function MerchProductView({ product }) {
 export default function MerchPage({ route }) {
   const isProduct = route?.type === "merch-product";
   const product = isProduct ? findMerchProduct(route.slug) : null;
+  const selectedIdRef = useRef(product?.id || null);
+  const [phase, setPhase] = useState("idle");
+  const actionRef = useRef(null);
+  const transitionTimerRef = useRef(0);
+  const reducedMotion = prefersReducedMotion();
+  const fadeDuration = reducedMotion ? 0 : FADE_MS;
 
-  if (isProduct) {
-    return <MerchProductView product={product} />;
-  }
+  useEffect(() => {
+    if (isProduct && product) selectedIdRef.current = product.id;
+  }, [isProduct, product]);
+
+  useEffect(() => {
+    return () => {
+      window.clearTimeout(transitionTimerRef.current);
+    };
+  }, []);
+
+  const startTransition = useCallback((action) => {
+    if (phase !== "idle") return;
+    if (fadeDuration === 0) {
+      action.run();
+      return;
+    }
+    actionRef.current = action;
+    setPhase("out");
+    window.clearTimeout(transitionTimerRef.current);
+    transitionTimerRef.current = window.setTimeout(() => {
+      setPhase("wait");
+      action.run();
+    }, fadeDuration);
+  }, [fadeDuration, phase]);
+
+  useEffect(() => {
+    if (phase !== "wait") return undefined;
+    const action = actionRef.current;
+    if (!action) return undefined;
+    const ready = action.kind === "open"
+      ? isProduct && product?.id === action.productId
+      : !isProduct;
+    if (!ready) return undefined;
+    setPhase("in");
+    return undefined;
+  }, [phase, isProduct, product, route?.type, route?.slug]);
+
+  useEffect(() => {
+    if (phase !== "in") return undefined;
+    const timer = window.setTimeout(() => {
+      actionRef.current = null;
+      setPhase("idle");
+    }, fadeDuration);
+    return () => window.clearTimeout(timer);
+  }, [phase, fadeDuration]);
+
+  const openProduct = useCallback((nextProduct) => {
+    selectedIdRef.current = nextProduct.id;
+    startTransition({
+      kind: "open",
+      productId: nextProduct.id,
+      run: () => navigate(`/merch/${nextProduct.slug}`),
+    });
+  }, [startTransition]);
+
+  const backToMerch = useCallback(() => {
+    startTransition({
+      kind: "back",
+      run: () => goBack("/merch"),
+    });
+  }, [startTransition]);
 
   return (
-    <div className="merch-page">
-      <BackLink fallback="/" href="#/" />
-      <MerchBackground />
-      <MerchCarousel />
-    </div>
+    <>
+      {isProduct ? (
+        <MerchProductView product={product} onBack={backToMerch} />
+      ) : (
+        <div className="merch-page">
+          <BackLink fallback="/" href="#/" />
+          <MerchBackground />
+          <MerchCarousel
+            initialProductId={selectedIdRef.current}
+            onOpenProduct={openProduct}
+          />
+        </div>
+      )}
+      <div
+        className={`merch-transition is-${phase}`}
+        aria-hidden="true"
+      />
+    </>
   );
 }

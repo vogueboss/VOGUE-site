@@ -23,6 +23,29 @@
   color: #fff;
 }
 
+/* Full-screen fade used between the carousel and a product page. It sits above
+   the fixed navigation and player so the whole current screen fades to black. */
+.merch-transition {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: #000;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.5s ease;
+}
+
+.merch-transition.is-out,
+.merch-transition.is-wait {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.merch-transition.is-in {
+  opacity: 0;
+  pointer-events: auto;
+}
+
 /* ---------- Background video ---------- */
 
 .merch-background {
@@ -416,7 +439,8 @@
   }
 
   .merch-card__overlay,
-  .merch-back {
+  .merch-back,
+  .merch-transition {
     transition: none;
   }
 }
