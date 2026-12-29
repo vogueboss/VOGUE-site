@@ -321,29 +321,43 @@ function MerchCarousel({ items, initialIndex, onOpenProduct }) {
 
     const dx = drag.moved ? drag.dx : 0;
     const raw = drag.p - dx / (window.innerWidth * 0.4675);
+    const isClick = !drag.moved || Math.abs(dx) < 4;
+
     let target = Math.round(raw);
     if (drag.moved && Math.abs(raw - drag.p) > 0.12 && target === Math.round(drag.p)) {
       target += Math.sign(raw - drag.p);
     }
-    if (!drag.moved || Math.abs(dx) < 4) {
+    if (isClick) {
       target = Math.round(drag.p);
+    }
+
+    // A click on a side card moves it to the center instead of opening it.
+    let wasCenter = false;
+    if (isClick && drag.productId) {
+      const product = items.find((item) => item.id === drag.productId);
+      if (product) {
+        const clickedIndex = items.findIndex((item) => item.id === product.id);
+        if (clickedIndex !== -1) {
+          wasCenter = clickedIndex === activeRef.current;
+          if (!wasCenter) {
+            const delta = wrapIndex(clickedIndex - activeRef.current, count);
+            target = Math.round(drag.p) + delta;
+          }
+        }
+      }
     }
 
     posRef.current = raw;
     render();
-    suppressClickRef.current = drag.moved;
+    suppressClickRef.current = true;
     window.setTimeout(() => {
       suppressClickRef.current = false;
-    }, 160);
+    }, isClick ? 250 : 160);
     goTo(target);
 
-    if (!drag.moved && drag.productId && onOpenProduct) {
+    if (isClick && drag.productId && onOpenProduct && wasCenter) {
       const product = items.find((item) => item.id === drag.productId);
       if (product) {
-        suppressClickRef.current = true;
-        window.setTimeout(() => {
-          suppressClickRef.current = false;
-        }, 250);
         onOpenProduct(product);
       }
     }
@@ -355,7 +369,16 @@ function MerchCarousel({ items, initialIndex, onOpenProduct }) {
       return;
     }
     event.preventDefault();
-    if (onOpenProduct) onOpenProduct(product);
+    const clickedIndex = items.findIndex((item) => item.id === product.id);
+    if (clickedIndex === -1) return;
+    if (clickedIndex === activeRef.current) {
+      // Do not open products while the carousel is moving.
+      if (animRef.current) return;
+      if (onOpenProduct) onOpenProduct(product);
+    } else {
+      const delta = wrapIndex(clickedIndex - activeRef.current, count);
+      goTo(Math.round(posRef.current) + delta);
+    }
   };
 
   return (
