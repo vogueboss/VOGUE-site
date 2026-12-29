@@ -1,9 +1,10 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { goBack, navigate } from "../hooks/useHashRoute.js";
 import { MERCH_PRODUCTS, findMerchProduct } from "../data/merch.js";
 import "./merch.css";
 
-const SETTLE_MS = 600;
+const CARD_MOVE_MS = 1350;
+const SCRAMBLE_MS = 1320;
 const GLYPHS = Array.from("ABCDEFGHKMNRSTWXZ0123456789");
 
 function prefersReducedMotion() {
@@ -68,67 +69,145 @@ function MerchBackground() {
 }
 
 function ScrambleTitle({ text, token }) {
-  const [display, setDisplay] = useState(text);
-  const previousTextRef = useRef(text);
+  const titleRef = useRef(null);
+  const letterRefs = useRef([]);
+  const glyphRefs = useRef([]);
   const rafRef = useRef(0);
+  const chars = Array.from(text);
 
-  useEffect(() => {
-    const previousText = previousTextRef.current;
-    previousTextRef.current = text;
+  useLayoutEffect(() => {
+    const letters = [];
+    chars.forEach((char, index) => {
+      if (char === " ") return;
+      const el = letterRefs.current[index];
+      const gl = glyphRefs.current[index];
+      if (el && gl) letters.push({ index, char, el, gl });
+    });
 
-    if (!token || prefersReducedMotion()) {
-      setDisplay(text);
-      return undefined;
-    }
-
-    const length = text.length;
-    const start = performance.now();
-    const duration = 520;
-    let finishTimer = 0;
-
-    const tick = (now) => {
-      const progress = Math.min(1, (now - start) / duration);
-      let next = "";
-      for (let index = 0; index < length; index += 1) {
-        const char = text[index];
-        if (char === " ") {
-          next += " ";
-          continue;
-        }
-        const fixAt = 0.28 + (index / Math.max(1, length - 1)) * 0.58;
-        if (progress >= fixAt) {
-          next += char;
-        } else if (progress < 0.18 && previousText[index] && previousText[index] !== " ") {
-          next += previousText[index];
-        } else {
-          next += GLYPHS[Math.floor(Math.random() * GLYPHS.length)];
-        }
-      }
-      setDisplay(next);
-      if (progress < 1) {
-        rafRef.current = requestAnimationFrame(tick);
-      } else {
-        window.clearTimeout(finishTimer);
-        setDisplay(text);
-      }
+    const reset = () => {
+      letters.forEach(({ char, el, gl }) => {
+        el.style.opacity = "1";
+        el.style.transform = "none";
+        gl.textContent = char;
+      });
     };
 
     cancelAnimationFrame(rafRef.current);
+    if (!token || prefersReducedMotion()) {
+      reset();
+      return undefined;
+    }
+
+    const title = titleRef.current;
+    if (!title || letters.length === 0) return undefined;
+
+    letters.forEach(({ el }) => {
+      el.style.opacity = "0";
+      el.style.transform = "none";
+    });
+
+    const titleRect = title.getBoundingClientRect();
+    const centerX = titleRect.left + titleRect.width / 2;
+    const visibleCount = letters.length;
+    const distances = letters.map((_, k) => (
+      Math.abs(k + 0.5 - visibleCount / 2) - 0.5
+    ));
+    const maxDistance = Math.max(0, ...distances);
+    const fixDuration = SCRAMBLE_MS * 0.42;
+    const step = maxDistance > 0 ? (SCRAMBLE_MS - fixDuration) / maxDistance : 0;
+
+    letters.forEach((item, k) => {
+      const rect = item.el.getBoundingClientRect();
+      const letterCenter = rect.left + rect.width / 2;
+      item.shift = centerX - letterCenter;
+      item.startAt = distances[k] * step;
+      item.fixAt = item.startAt + fixDuration;
+    });
+
+    const start = performance.now();
+    let lastRandom = 0;
+    let done = false;
+    let fallback = 0;
+
+    const finish = () => {
+      if (done) return;
+      done = true;
+      reset();
+    };
+
+    const tick = (now) => {
+      const elapsed = now - start;
+      const randomTick = now - lastRandom >= 45;
+      if (randomTick) lastRandom = now;
+      let allFixed = true;
+
+      for (const item of letters) {
+        if (elapsed >= item.fixAt) {
+          item.el.style.opacity = "1";
+          item.el.style.transform = "none";
+          item.gl.textContent = item.char;
+          continue;
+        }
+        allFixed = false;
+        if (elapsed < item.startAt) {
+          item.el.style.opacity = "0";
+          item.el.style.transform = `translateX(${item.shift.toFixed(2)}px)`;
+          continue;
+        }
+        const local = Math.min(1, Math.max(0, (elapsed - item.startAt) / fixDuration));
+        const eased = 1 - Math.pow(1 - local, 3);
+        item.el.style.opacity = String(Math.min(1, local * 3.5));
+        item.el.style.transform = `translateX(${(item.shift * (1 - eased)).toFixed(2)}px)`;
+        if (randomTick) {
+          item.gl.textContent = GLYPHS[Math.floor(Math.random() * GLYPHS.length)];
+        }
+      }
+
+      if (elapsed >= SCRAMBLE_MS || allFixed) {
+        finish();
+        rafRef.current = 0;
+        return;
+      }
+      rafRef.current = requestAnimationFrame(tick);
+    };
+
     rafRef.current = requestAnimationFrame(tick);
     // Guarantees the final title even when animation frames are throttled.
-    finishTimer = window.setTimeout(() => {
+    fallback = window.setTimeout(() => {
       cancelAnimationFrame(rafRef.current);
-      setDisplay(text);
-    }, duration + 120);
+      finish();
+    }, SCRAMBLE_MS + 180);
+
     return () => {
       cancelAnimationFrame(rafRef.current);
-      window.clearTimeout(finishTimer);
+      window.clearTimeout(fallback);
     };
   }, [text, token]);
 
   return (
-    <h2 className="merch-title" aria-live="polite">
-      {display}
+    <h2 ref={titleRef} className="merch-title" aria-label={text} aria-live="polite">
+      {chars.map((char, index) => (
+        <span
+          key={`${char}:${index}`}
+          className={`merch-title__char${char === " " ? " is-space" : ""}`}
+          ref={(element) => {
+            letterRefs.current[index] = element;
+          }}
+          aria-hidden="true"
+        >
+          <span className="merch-title__sizer">{char === " " ? "\u00A0" : char}</span>
+          {char !== " " ? (
+            <span
+              className="merch-title__glyph"
+              ref={(element) => {
+                glyphRefs.current[index] = element;
+              }}
+            >
+              {char}
+            </span>
+          ) : null}
+        </span>
+      ))}
     </h2>
   );
 }
@@ -174,7 +253,7 @@ function MerchCard({
         zIndex: Math.round(20 - distance * 5),
         transition: dragging
           ? "none"
-          : "transform 0.58s cubic-bezier(0.22, 0.8, 0.24, 1), opacity 0.5s ease",
+          : "transform 1.35s cubic-bezier(0.33, 0.02, 0.2, 1), opacity 1s ease",
       }}
       aria-label={`${product.title} — Купить`}
       aria-current={isActive ? "true" : undefined}
@@ -214,7 +293,6 @@ function MerchCarousel() {
   const suppressClickRef = useRef(false);
   const lockRef = useRef(false);
   const lockTimerRef = useRef(0);
-  const titleTimerRef = useRef(0);
 
   const activeIndex = ((Math.round(position) % count) + count) % count;
   const lastActiveRef = useRef(activeIndex);
@@ -249,20 +327,14 @@ function MerchCarousel() {
   useEffect(() => {
     return () => {
       window.clearTimeout(lockTimerRef.current);
-      window.clearTimeout(titleTimerRef.current);
     };
   }, []);
 
   useEffect(() => {
-    if (lastActiveRef.current === activeIndex) return undefined;
+    if (lastActiveRef.current === activeIndex) return;
     lastActiveRef.current = activeIndex;
-    window.clearTimeout(titleTimerRef.current);
-    const delay = prefersReducedMotion() ? 0 : SETTLE_MS;
-    titleTimerRef.current = window.setTimeout(() => {
-      setTitleIndex(activeIndex);
-      setTitleToken((value) => value + 1);
-    }, delay);
-    return () => window.clearTimeout(titleTimerRef.current);
+    setTitleIndex(activeIndex);
+    setTitleToken((value) => value + 1);
   }, [activeIndex]);
 
   const lockInteractions = useCallback((duration) => {
@@ -276,7 +348,7 @@ function MerchCarousel() {
   const stepBy = useCallback((direction) => {
     if (lockRef.current) return;
     setPosition((value) => Math.round(value) + direction);
-    lockInteractions(prefersReducedMotion() ? 0 : SETTLE_MS + 40);
+    lockInteractions(prefersReducedMotion() ? 0 : CARD_MOVE_MS + 60);
   }, [lockInteractions]);
 
   useEffect(() => {
@@ -358,7 +430,7 @@ function MerchCarousel() {
     setDragDx(0);
     setDragging(false);
     setPosition(Math.round(raw));
-    lockInteractions(prefersReducedMotion() ? 0 : SETTLE_MS + 40);
+    lockInteractions(prefersReducedMotion() ? 0 : CARD_MOVE_MS + 60);
   };
 
   const handleCardSelect = (event, product) => {
@@ -400,13 +472,13 @@ function MerchCarousel() {
   );
 }
 
-function BackLink() {
+function BackLink({ fallback = "/merch", href = "#/merch" }) {
   const handleClick = (event) => {
     event.preventDefault();
-    goBack("/merch");
+    goBack(fallback);
   };
   return (
-    <a className="merch-back" href="#/merch" onClick={handleClick}>
+    <a className="merch-back" href={href} onClick={handleClick}>
       BACK
     </a>
   );
@@ -503,6 +575,7 @@ export default function MerchPage({ route }) {
 
   return (
     <div className="merch-page">
+      <BackLink fallback="/" href="#/" />
       <MerchBackground />
       <MerchCarousel />
     </div>

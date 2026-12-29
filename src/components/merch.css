@@ -88,18 +88,43 @@
   left: 50%;
   bottom: calc(50% + var(--merch-card-size, 320px) / 2 + clamp(16px, 2.4vh, 34px));
   z-index: 3;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.18em;
   transform: translateX(-50%);
   margin: 0;
   color: #fff;
   font-family: var(--display);
   font-size: clamp(0.95rem, 1.6vw, 1.75rem);
   font-weight: 400;
-  letter-spacing: 0.18em;
+  letter-spacing: 0;
   line-height: 1;
   text-transform: uppercase;
   white-space: nowrap;
   pointer-events: none;
   text-shadow: 0 2px 18px rgba(0, 0, 0, 0.55);
+}
+
+.merch-title__char {
+  position: relative;
+  display: inline-block;
+  line-height: 1;
+  transform-origin: center center;
+  will-change: transform, opacity;
+}
+
+.merch-title__sizer {
+  display: inline-block;
+  visibility: hidden;
+  white-space: pre;
+}
+
+.merch-title__glyph {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: pre;
 }
 
 .merch-card {
@@ -205,6 +230,7 @@
   letter-spacing: 0.22em;
   line-height: 1;
   text-decoration: none;
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.55);
   transition: opacity 0.25s ease;
 }
 
@@ -380,7 +406,7 @@
 @media (max-width: 600px) {
   .merch-title {
     font-size: clamp(0.85rem, 4vw, 1.15rem);
-    letter-spacing: 0.16em;
+    gap: 0.16em;
   }
 }
 
