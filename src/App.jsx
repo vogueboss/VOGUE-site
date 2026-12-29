@@ -76,7 +76,12 @@ export default function App() {
   return (
     <CartProvider>
       <PlayerProvider>
-        <GlobalHeader />
+        <GlobalHeader
+          navigatorOpen={navigatorOpen}
+          onToggleNavigator={toggleNavigator}
+          navigatorCrossRef={navigatorCrossRef}
+          showCross={!isYear}
+        />
         <div className={shellClass}>
           {isYear ? (
             <Header

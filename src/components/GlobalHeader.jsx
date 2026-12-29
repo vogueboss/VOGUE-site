@@ -1,8 +1,14 @@
+import NeonCross from "./NeonCross.jsx";
 import { useCart } from "../context/CartContext.jsx";
 import { navigate, useHashRoute } from "../hooks/useHashRoute.js";
 import "./global-header.css";
 
-export default function GlobalHeader() {
+export default function GlobalHeader({
+  navigatorOpen = false,
+  onToggleNavigator,
+  navigatorCrossRef,
+  showCross = true,
+}) {
   const route = useHashRoute();
   const { count } = useCart();
 
@@ -17,7 +23,10 @@ export default function GlobalHeader() {
   };
 
   return (
-    <header className="global-header" aria-label="Site navigation">
+    <header
+      className={`global-header${showCross ? " global-header--has-cross" : ""}`}
+      aria-label="Site navigation"
+    >
       <a
         className={`global-header__link${isMusic ? " is-active" : ""}`}
         href="#/music"
@@ -45,11 +54,15 @@ export default function GlobalHeader() {
           href="#/cart"
           onClick={(event) => go(event, "/cart")}
         >
-          BAG
-          {count > 0 ? (
-            <span className="global-header__count">[{count}]</span>
-          ) : null}
+          BAG [{count}]
         </a>
+        {showCross ? (
+          <NeonCross
+            open={navigatorOpen}
+            onToggle={onToggleNavigator}
+            buttonRef={navigatorCrossRef}
+          />
+        ) : null}
       </nav>
     </header>
   );
