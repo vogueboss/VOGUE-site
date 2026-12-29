@@ -266,6 +266,7 @@ export default function MerchProductPage({ product, onBack }) {
       id: event.pointerId,
       x: event.clientX,
       moved: false,
+      hasRotated: false,
     };
     setDragging(true);
     try {
@@ -280,10 +281,11 @@ export default function MerchProductPage({ product, onBack }) {
     (event) => {
       const drag = dragRef.current;
       if (!drag || drag.id !== event.pointerId) return;
+      if (drag.hasRotated) return;
       const dx = event.clientX - drag.x;
       if (Math.abs(dx) < 50) return;
       rotate(dx < 0 ? 1 : -1);
-      drag.x = event.clientX;
+      drag.hasRotated = true;
       drag.moved = true;
       event.preventDefault();
     },
