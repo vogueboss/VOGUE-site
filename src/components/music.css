@@ -145,7 +145,7 @@
   display: inline-block;
   color: #fff;
   font-family: var(--text-font);
-  font-size: clamp(0.66rem, 0.55vw, 0.82rem);
+  font-size: calc(clamp(0.66rem, 0.55vw, 0.82rem) + 1px);
   font-weight: 400;
   letter-spacing: 0.22em;
   line-height: 1;
@@ -201,9 +201,10 @@
   overflow-wrap: anywhere;
 }
 
-/* Album pages only: title and track names are 1px larger than on singles. */
+/* Album pages only: title and track names are 2px larger than on singles
+   (1px from the previous album step plus 1px from the typography pass). */
 .music-release--album .music-release__title {
-  font-size: calc(clamp(1.15rem, 1.5vw, 2.3rem) + 1px);
+  font-size: calc(clamp(1.15rem, 1.5vw, 2.3rem) + 2px);
 }
 
 .music-release__tracks {
@@ -236,7 +237,7 @@
 }
 
 .music-release--album .music-release__track {
-  font-size: calc(clamp(0.8rem, 0.75vw, 1.05rem) + 1px);
+  font-size: calc(clamp(0.8rem, 0.75vw, 1.05rem) + 2px);
 }
 
 .music-release__track:hover,

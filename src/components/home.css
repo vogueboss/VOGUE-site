@@ -96,7 +96,7 @@
   padding-left: 0.32em;
   color: #fff;
   font-family: var(--display);
-  font-size: calc(clamp(0.51rem, 0.62vw, 0.78rem) + 2px);
+  font-size: calc(clamp(0.51rem, 0.62vw, 0.78rem) + 3px);
   font-weight: 500;
   line-height: 1;
   letter-spacing: 0.32em;
