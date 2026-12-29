@@ -5,26 +5,26 @@ import { markUnresolved, primeDurations } from "../hooks/useDurations.js";
 
 const PlayerContext = createContext(null);
 
-const VOLUME_STORAGE_KEY = "vogue-player-volume";
-const DEFAULT_VOLUME = 0.5;
+const VOLUME_STORAGE_KEY = "vogue-stem-volume-level";
+const DEFAULT_VOLUME_LEVEL = 3;
+const MAX_VOLUME_LEVEL = 5;
 
-// Returns the saved volume, or null when nothing is saved yet.
-// A saved 0 (full mute) is a valid value and is returned as 0, not null.
-function readStoredVolume() {
+// STEM volume has six levels (0-5). The saved value is an integer level.
+function readStoredVolumeLevel() {
   try {
     const raw = window.localStorage.getItem(VOLUME_STORAGE_KEY);
     if (raw === null) return null;
     const value = Number(raw);
-    if (!Number.isFinite(value) || value < 0 || value > 1) return null;
+    if (!Number.isInteger(value) || value < 0 || value > MAX_VOLUME_LEVEL) return null;
     return value;
   } catch {
     return null;
   }
 }
 
-function getInitialVolume() {
-  const stored = typeof window === "undefined" ? null : readStoredVolume();
-  return stored === null ? DEFAULT_VOLUME : stored;
+function getInitialVolumeLevel() {
+  const stored = typeof window === "undefined" ? null : readStoredVolumeLevel();
+  return stored === null ? DEFAULT_VOLUME_LEVEL : stored;
 }
 
 function shuffleIndexes(indexes, firstIndex = null, avoidFirstIndex = null) {
@@ -106,7 +106,7 @@ export function PlayerProvider({ children }) {
   const [isPlaying, setIsPlaying] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
-  const [volume, setVolumeState] = useState(getInitialVolume);
+  const [volumeLevel, setVolumeLevelState] = useState(getInitialVolumeLevel);
   const [playbackRate, setPlaybackRateState] = useState(1);
   const [expanded, setExpanded] = useState(false);
   const [error, setError] = useState(null);
@@ -117,8 +117,8 @@ export function PlayerProvider({ children }) {
     // без этого при первом клике play() может бросить NotAllowedError/AbortError,
     // а в панели плеера показывается 0:00 до начала загрузки.
     audio.preload = "auto";
-    // Restore the saved volume without writing it back: only a user change saves.
-    audio.volume = getInitialVolume();
+    // Restore the saved STEM volume level without writing it back.
+    audio.volume = getInitialVolumeLevel() / MAX_VOLUME_LEVEL;
     audio.playbackRate = 1;
     audio.preservesPitch = false;
     audio.webkitPreservesPitch = false;
@@ -204,7 +204,7 @@ export function PlayerProvider({ children }) {
   }, []);
 
   const playAt = useCallback(
-    (index, targetQueue = queue, targetQueueId = activeQueueId) => {
+    (index, targetQueue = queue, targetQueueId = activeQueueId, autoplay = true) => {
       const audio = audioRef.current;
       const track = targetQueue[index];
       if (!audio || !track) return;
@@ -216,7 +216,7 @@ export function PlayerProvider({ children }) {
       setError(null);
       setCurrentTime(0);
       pendingResumeRef.current = false;
-      playIntentRef.current = true;
+      playIntentRef.current = autoplay;
       if (cancelPendingPlayRef.current) {
         cancelPendingPlayRef.current();
         cancelPendingPlayRef.current = null;
@@ -284,7 +284,11 @@ export function PlayerProvider({ children }) {
         startPlayback();
       }
 
-      if (audio.readyState >= 2) {
+      if (!autoplay) {
+        // Track switching while paused loads the new track without starting it,
+        // and switches the light logic back to the paused display.
+        audio.pause();
+      } else if (audio.readyState >= 2) {
         startPlayback();
       } else {
         audio.addEventListener("loadeddata", onReady);
@@ -464,7 +468,7 @@ export function PlayerProvider({ children }) {
     }
   }, [playAt, queueById]);
 
-  const next = useCallback(() => {
+  const next = useCallback((autoplay = true) => {
     const current = indexRef.current;
     const queueId = activeQueueIdRef.current;
     const activeQueue = queueById(queueId);
@@ -472,11 +476,11 @@ export function PlayerProvider({ children }) {
     if (!shuffleEnabledRef.current || queueId === "best") {
       const upcoming = current + 1;
       if (upcoming < activeQueue.length) {
-        playAt(upcoming, activeQueue, queueId);
+        playAt(upcoming, activeQueue, queueId, autoplay);
         return true;
       }
-      if (repeatAllRef.current && activeQueue.length > 0) {
-        playAt(0, activeQueue, queueId);
+      if (activeQueue.length > 0) {
+        playAt(0, activeQueue, queueId, autoplay);
         return true;
       }
       return false;
@@ -485,7 +489,7 @@ export function PlayerProvider({ children }) {
     const group = activeGroupByIndex[current];
     if (!group) {
       if (current < 0 && activeQueue[0]) {
-        playAt(0, activeQueue, queueId);
+        playAt(0, activeQueue, queueId, autoplay);
         return true;
       }
       return false;
@@ -499,18 +503,18 @@ export function PlayerProvider({ children }) {
     }
     const cursor = order.indexOf(current);
     if (cursor >= 0 && cursor < order.length - 1) {
-      playAt(order[cursor + 1], activeQueue, queueId);
+      playAt(order[cursor + 1], activeQueue, queueId, autoplay);
       return true;
     }
 
     order = shuffleIndexes(group, null, current);
     shuffleGroupRef.current = group;
     shuffleOrderRef.current = order;
-    playAt(order[0], activeQueue, queueId);
+    playAt(order[0], activeQueue, queueId, autoplay);
     return true;
   }, [groupByQueueId, playAt, queueById]);
 
-  const prev = useCallback(() => {
+  const prev = useCallback((autoplay = true) => {
     const audio = audioRef.current;
     const queueId = activeQueueIdRef.current;
     const activeQueue = queueById(queueId);
@@ -518,6 +522,7 @@ export function PlayerProvider({ children }) {
     const shuffleOn = shuffleEnabledRef.current && queueId !== "best";
     if (!shuffleOn && audio && audio.currentTime > 3) {
       audio.currentTime = 0;
+      setCurrentTime(0);
       return;
     }
     if (shuffleOn) {
@@ -532,16 +537,21 @@ export function PlayerProvider({ children }) {
       }
       const cursor = order.indexOf(current);
       if (cursor > 0) {
-        playAt(order[cursor - 1], activeQueue, queueId);
+        playAt(order[cursor - 1], activeQueue, queueId, autoplay);
       }
       return;
     }
     const previous = indexRef.current - 1;
-    if (previous >= 0) playAt(previous, activeQueue, queueId);
+    if (previous >= 0) {
+      playAt(previous, activeQueue, queueId, autoplay);
+    } else if (indexRef.current >= 0 && activeQueue.length > 0) {
+      playAt(activeQueue.length - 1, activeQueue, queueId, autoplay);
+    }
   }, [groupByQueueId, playAt, queueById]);
 
   useEffect(() => {
-    advancePlaybackRef.current = next;
+    // A finished track always starts the next one.
+    advancePlaybackRef.current = () => next(true);
   }, [next]);
 
   const seek = useCallback((time) => {
@@ -551,12 +561,12 @@ export function PlayerProvider({ children }) {
     setCurrentTime(audio.currentTime);
   }, []);
 
-  const setVolume = useCallback((value) => {
-    const nextVolume = Math.min(Math.max(value, 0), 1);
-    setVolumeState(nextVolume);
-    if (audioRef.current) audioRef.current.volume = nextVolume;
+  const setVolumeLevel = useCallback((value) => {
+    const nextLevel = Math.min(Math.max(Math.round(Number(value) || 0), 0), MAX_VOLUME_LEVEL);
+    setVolumeLevelState(nextLevel);
+    if (audioRef.current) audioRef.current.volume = nextLevel / MAX_VOLUME_LEVEL;
     try {
-      window.localStorage.setItem(VOLUME_STORAGE_KEY, String(nextVolume));
+      window.localStorage.setItem(VOLUME_STORAGE_KEY, String(nextLevel));
     } catch {
       // localStorage can be unavailable (private mode, quota); keep working without it.
     }
@@ -606,7 +616,7 @@ export function PlayerProvider({ children }) {
     isPlaying,
     currentTime,
     duration,
-    volume,
+    volumeLevel,
     playbackRate,
     expanded,
     error,
@@ -625,7 +635,7 @@ export function PlayerProvider({ children }) {
     toggleRepeatOne,
     cycleRepeat,
     seek,
-    setVolume,
+    setVolumeLevel,
     setPlaybackRate,
     openExpanded,
     closeExpanded,

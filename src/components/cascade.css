@@ -367,13 +367,33 @@
 
 .vc-row.is-selected,
 .vc-row.is-selected:hover {
-  background: var(--vc-row-selected);
+  background: none;
 }
 
 .vc-row.is-selected .vc-title,
 .vc-row.is-playing .vc-title,
 .vc-row.is-selected.is-playing .vc-title {
-  color: var(--vc-white);
+  color: #f2efe9;
+}
+
+.vc-row.is-selected .vc-title::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -7px;
+  height: 2px;
+  background: #8d8a85;
+}
+
+.vc-row.is-playing .vc-title::after {
+  animation: vc-title-pulse 1.8s ease-in-out infinite;
+}
+
+@keyframes vc-title-pulse {
+  50% {
+    opacity: 0.25;
+  }
 }
 
 .vc-row.is-on {
@@ -560,6 +580,10 @@
 }
 
 .vc-title {
+  position: relative;
+  display: inline-block;
+  align-self: flex-start;
+  max-width: 100%;
   font-family: var(--display);
   font-weight: 400;
   font-size: calc(17px * 1.1);

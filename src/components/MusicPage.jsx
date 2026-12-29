@@ -147,7 +147,7 @@ function MusicListing({ title, releases }) {
 }
 
 function MusicReleaseView({ release }) {
-  const { currentTrack, isPlaying, playTrack } = usePlayer();
+  const { currentTrack, isPlaying, playTrack, toggle } = usePlayer();
 
   if (!release) {
     return (
@@ -169,16 +169,20 @@ function MusicReleaseView({ release }) {
       <ol className="music-release__tracks">
         {release.tracks.map((track, index) => {
           const active = currentTrack?.id === track.id;
-          const label = `${active && isPlaying ? "Pause" : "Play"}: ${track.title}`;
+          const playing = active && isPlaying;
+          const label = `${playing ? "Pause" : "Play"}: ${track.title}`;
           return (
             <li className="music-release__item" key={`${track.id}:${index}`}>
               <button
                 type="button"
-                className={`music-release__track${active ? " is-current" : ""}`}
-                onClick={() => playTrack(track.id)}
+                className={`music-release__track${active ? " is-current" : ""}${playing ? " is-playing" : ""}`}
+                onClick={() => {
+                  if (active) toggle();
+                  else playTrack(track.id);
+                }}
                 aria-label={label}
               >
-                {track.title}
+                <span>{track.title}</span>
               </button>
             </li>
           );
