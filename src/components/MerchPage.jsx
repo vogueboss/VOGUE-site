@@ -3,8 +3,8 @@ import { goBack, navigate } from "../hooks/useHashRoute.js";
 import { MERCH_PRODUCTS, findMerchProduct } from "../data/merch.js";
 import "./merch.css";
 
-const CARD_MOVE_MS = 1350;
-const SCRAMBLE_MS = 1320;
+const CARD_MOVE_MS = 1000;
+const SCRAMBLE_MS = 1000;
 const FADE_MS = 500;
 const GLYPHS = Array.from("ABCDEFGHKMNRSTWXZ0123456789");
 
@@ -213,11 +213,14 @@ function ScrambleTitle({ text, token }) {
   );
 }
 
-function cyclicOffset(index, position, count) {
-  let delta = (index - position) % count;
-  if (delta > count / 2) delta -= count;
-  if (delta <= -count / 2) delta += count;
-  return delta;
+function calculateMetrics(width, height) {
+  if (!width || !height) return { card: 320, step: 400 };
+  const mobile = width < 640;
+  const card = mobile
+    ? width * 0.65
+    : Math.min(height * 0.52, width * 0.8);
+  const step = mobile ? width * 0.58 : width / 2;
+  return { card, step };
 }
 
 function MerchCard({
@@ -228,13 +231,16 @@ function MerchCard({
   isActive,
   onSelect,
 }) {
-  const distance = Math.min(Math.abs(offset), 2);
-  const scale = 1 - Math.min(distance, 1) * 0.22;
-  const opacity = distance >= 1.5 ? 0 : Math.max(0, 1 - distance * 0.18);
-  const rotateY = Math.max(-18, Math.min(18, -offset * 13));
+  const distance = Math.abs(offset);
+  // Matches the reference carousel: the center card is full size, the direct
+  // neighbors sit at half size, and cards two steps away collapse to zero.
+  const scale = distance <= 1
+    ? 1 - distance * 0.5
+    : Math.max(0, 0.5 * (2 - distance));
+  const opacity = Math.max(0, 1 - distance / 3);
   const transform =
     `translate(-50%, -50%) translateX(${(offset * step).toFixed(2)}px) `
-    + `scale(${scale.toFixed(3)}) rotateY(${rotateY.toFixed(2)}deg)`;
+    + `scale(${scale.toFixed(3)})`;
   const image = product.images?.[0];
 
   const handleClick = (event) => {
@@ -251,10 +257,10 @@ function MerchCard({
       style={{
         transform,
         opacity,
-        zIndex: Math.round(20 - distance * 5),
+        zIndex: Math.round(20 - Math.min(distance, 2) * 5),
         transition: dragging
           ? "none"
-          : "transform 1.35s cubic-bezier(0.33, 0.02, 0.2, 1), opacity 1s ease",
+          : `transform ${CARD_MOVE_MS}ms ease, opacity ${CARD_MOVE_MS}ms ease`,
       }}
       aria-label={`${product.title} — Купить`}
       aria-current={isActive ? "true" : undefined}
@@ -286,7 +292,10 @@ function MerchCarousel({ initialProductId, onOpenProduct }) {
     MERCH_PRODUCTS.findIndex((item) => item.id === initialProductId),
   );
   const viewportRef = useRef(null);
-  const [metrics, setMetrics] = useState({ card: 320, step: 400 });
+  const [metrics, setMetrics] = useState(() => calculateMetrics(
+    typeof window !== "undefined" ? window.innerWidth : 0,
+    typeof window !== "undefined" ? window.innerHeight : 0,
+  ));
   const [position, setPosition] = useState(initialIndex);
   const [dragDx, setDragDx] = useState(0);
   const [dragging, setDragging] = useState(false);
@@ -311,18 +320,19 @@ function MerchCarousel({ initialProductId, onOpenProduct }) {
     metricsRef.current = metrics;
   }, [metrics]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const element = viewportRef.current;
     if (!element) return undefined;
     const measure = () => {
       const width = element.clientWidth;
       const height = element.clientHeight;
       if (!width || !height) return;
-      const mobile = width < 720;
-      const card = mobile
-        ? Math.min(width * 0.5, height * 0.42)
-        : Math.min(height * 0.56, width * 0.4, 760);
-      setMetrics({ card, step: width / 2 });
+      const next = calculateMetrics(width, height);
+      setMetrics((current) => (
+        Math.abs(current.card - next.card) < 0.01 && Math.abs(current.step - next.step) < 0.01
+          ? current
+          : next
+      ));
     };
     measure();
     const observer = new ResizeObserver(measure);
@@ -354,7 +364,7 @@ function MerchCarousel({ initialProductId, onOpenProduct }) {
   const stepBy = useCallback((direction) => {
     if (lockRef.current) return;
     setPosition((value) => Math.round(value) + direction);
-    lockInteractions(prefersReducedMotion() ? 0 : CARD_MOVE_MS + 60);
+    lockInteractions(prefersReducedMotion() ? 150 : CARD_MOVE_MS + 60);
   }, [lockInteractions]);
 
   useEffect(() => {
@@ -443,7 +453,7 @@ function MerchCarousel({ initialProductId, onOpenProduct }) {
     setDragDx(0);
     setDragging(false);
     setPosition(Math.round(raw));
-    lockInteractions(prefersReducedMotion() ? 0 : CARD_MOVE_MS + 60);
+    lockInteractions(prefersReducedMotion() ? 150 : CARD_MOVE_MS + 60);
 
     // The pointer is captured by the carousel, so a native click can target
     // the carousel instead of the card. Open the pressed card on pointerup
@@ -471,6 +481,16 @@ function MerchCarousel({ initialProductId, onOpenProduct }) {
 
   const visualPosition = position - dragDx / metricsRef.current.step;
   const currentTitle = MERCH_PRODUCTS[titleIndex]?.title || "";
+  const activeVirtualIndex = Math.round(position);
+  // A linear window of virtual indices around the current position. Cards
+  // move one step left or right only; hidden cards at |offset| > 2 enter and
+  // leave outside the viewport, so no card crosses the whole carousel.
+  const windowCenter = Math.round(visualPosition);
+  const virtualSlots = [];
+  for (let virtualIndex = windowCenter - 3; virtualIndex <= windowCenter + 3; virtualIndex += 1) {
+    const productIndex = ((virtualIndex % count) + count) % count;
+    virtualSlots.push({ virtualIndex, product: MERCH_PRODUCTS[productIndex] });
+  }
 
   return (
     <div
@@ -484,14 +504,14 @@ function MerchCarousel({ initialProductId, onOpenProduct }) {
     >
       <ScrambleTitle text={currentTitle} token={titleToken} />
       <div className="merch-carousel__track">
-        {MERCH_PRODUCTS.map((product, index) => (
+        {virtualSlots.map(({ virtualIndex, product }) => (
           <MerchCard
-            key={product.id}
+            key={virtualIndex}
             product={product}
-            offset={cyclicOffset(index, visualPosition, count)}
+            offset={virtualIndex - visualPosition}
             step={metrics.step}
             dragging={dragging}
-            isActive={index === activeIndex}
+            isActive={virtualIndex === activeVirtualIndex}
             onSelect={handleCardSelect}
           />
         ))}
