@@ -115,33 +115,22 @@ function ScrambleTitle({ text, token }) {
     if (!title || letters.length === 0) return undefined;
 
     letters.forEach(({ el }) => {
-      el.style.opacity = "0";
+      el.style.opacity = "1";
       el.style.transform = "none";
     });
 
-    // Each word is decoded independently, from its centre to its edges.
-    // Words are handled strictly in order: the next one starts only after
-    // the previous one is fully decoded. While a word waits, its glyphs
-    // keep changing on every random tick.
-    const titleRect = title.getBoundingClientRect();
-    const centerX = titleRect.left + titleRect.width / 2;
-    // Split the total scramble time across the words so the whole title is
-    // decoded exactly when the carousel card finishes its move.
+    // Decode the title strictly from left to right. Every letter stays in its
+    // own position from the first frame and keeps scrambling until its own
+    // slot in the sequence is reached.
     const wordDuration = SCRAMBLE_MS / Math.max(1, words.length);
-    const fixDuration = wordDuration * 0.42;
     let wordOffset = 0;
     for (const wordLetters of words) {
-      const visibleCount = wordLetters.length;
-      const distances = wordLetters.map((_, k) => (
-        Math.abs(k + 0.5 - visibleCount / 2) - 0.5
-      ));
-      const maxDistance = Math.max(0, ...distances);
-      const step = maxDistance > 0 ? (wordDuration - fixDuration) / maxDistance : 0;
+      const count = Math.max(1, wordLetters.length);
+      const step = wordDuration / count;
+      const fixDuration = step;
       wordLetters.forEach((item, k) => {
-        const rect = item.el.getBoundingClientRect();
-        const letterCenter = rect.left + rect.width / 2;
-        item.shift = centerX - letterCenter;
-        item.startAt = wordOffset + distances[k] * step;
+        item.shift = 0;
+        item.startAt = wordOffset + k * step;
         item.fixAt = item.startAt + fixDuration;
       });
       wordOffset += wordDuration;
@@ -176,17 +165,8 @@ function ScrambleTitle({ text, token }) {
         if (randomTick) {
           item.gl.textContent = GLYPHS[Math.floor(Math.random() * GLYPHS.length)];
         }
-        if (elapsed < item.startAt) {
-          // Keep not-yet-decoded letters visible and clustered at the centre,
-          // so every word is filled with scrambling glyphs from the start.
-          item.el.style.opacity = "1";
-          item.el.style.transform = `translateX(${item.shift.toFixed(2)}px)`;
-          continue;
-        }
-        const local = Math.min(1, Math.max(0, (elapsed - item.startAt) / fixDuration));
-        const eased = 1 - Math.pow(1 - local, 3);
-        item.el.style.opacity = String(Math.min(1, local * 3.5));
-        item.el.style.transform = `translateX(${(item.shift * (1 - eased)).toFixed(2)}px)`;
+        item.el.style.opacity = "1";
+        item.el.style.transform = "none";
       }
 
       if (elapsed >= totalDuration || allFixed) {
