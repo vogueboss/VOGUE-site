@@ -211,7 +211,7 @@ export default function MusicPage({ route }) {
 
   if (type === "music-albums") {
     return (
-      <div className="music-root">
+      <div className="music-root page-enter" key="music-albums">
         <BackLink onBack={() => navigate("/music")} />
         <MusicListing title="Albums" releases={albums} />
       </div>
@@ -220,7 +220,7 @@ export default function MusicPage({ route }) {
 
   if (type === "music-singles") {
     return (
-      <div className="music-root">
+      <div className="music-root page-enter" key="music-singles">
         <BackLink onBack={() => navigate("/music")} />
         <MusicListing title="Singles" releases={singles} />
       </div>
@@ -230,7 +230,7 @@ export default function MusicPage({ route }) {
   if (type === "music-album" || type === "music-single") {
     const release = findRelease({ albums, singles }, route);
     return (
-      <div className="music-root">
+      <div className="music-root page-enter" key={`music-release-${route?.type || "release"}-${route?.title || route?.id || ""}`}>
         <BackLink onBack={() => goBack("/music")} />
         <MusicReleaseView release={release} />
       </div>
@@ -238,7 +238,7 @@ export default function MusicPage({ route }) {
   }
 
   return (
-    <div className="music-root">
+    <div className="music-root page-enter" key="music-home">
       <div className="music-home">
         <MusicSection title="Albums" releases={albums} href="#/music/albums" />
         <MusicSection title="Singles" releases={singles} href="#/music/singles" />

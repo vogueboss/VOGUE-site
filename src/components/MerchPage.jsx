@@ -514,7 +514,7 @@ export default function MerchPage({ route }) {
       {isProduct ? (
         <MerchProductPage product={product} onBack={backToMerch} />
       ) : (
-        <div className="merch-page">
+        <div className="merch-page page-enter">
           <MerchBackground />
           <MerchCarousel
             items={MERCH_PRODUCTS}

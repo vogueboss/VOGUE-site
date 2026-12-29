@@ -137,7 +137,7 @@ export default function BagPage() {
 
   if (rows.length === 0) {
     return (
-      <section className="bag-page bag-page--empty">
+      <section className="bag-page bag-page--empty page-enter">
         <div className="bag-empty">
           <h1 className="bag-empty__title">Bag is empty</h1>
           <a
@@ -156,7 +156,7 @@ export default function BagPage() {
   }
 
   return (
-    <section className="bag-page">
+    <section className="bag-page page-enter">
       <div className="bag-shell">
         <div className="bag-list-column">
           <header className="bag-heading">

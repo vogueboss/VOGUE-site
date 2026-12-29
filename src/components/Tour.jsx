@@ -182,7 +182,7 @@ export default function Tour() {
   }, [animateTo, getScroller]);
 
   return (
-    <div className="tour-page">
+    <div className="tour-page page-enter">
       <section className="tour-hero" ref={heroRef} aria-labelledby="tour-hero-title">
         <video
           ref={videoRef}

@@ -7,18 +7,30 @@
 }
 
 .merch-product-back {
-  position: absolute;
-  top: 78px;
-  left: 4vw;
-  z-index: 50;
-  font-size: 11px;
-  letter-spacing: 0.25em;
-  text-transform: uppercase;
+  position: fixed;
+  top: calc(56px + clamp(22px, 2.2vw, 44px));
+  left: clamp(24px, 4vw, 110px);
+  z-index: 41;
+  display: inline-block;
   color: #fff;
+  font-family: var(--text-font);
+  font-size: calc(clamp(0.66rem, 0.55vw, 0.82rem) + 1px);
+  font-weight: 400;
+  letter-spacing: 0.22em;
+  line-height: 1;
+  text-decoration: none;
+  text-transform: uppercase;
+  transition: opacity 0.25s ease;
 }
 
 .merch-product-back:hover {
-  color: #c8102e;
+  opacity: 0.65;
+  color: #fff;
+}
+
+.merch-product-back:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 4px;
 }
 
 .merch-product-main {
@@ -87,6 +99,7 @@
   position: absolute;
   left: calc(47.5vw - 21.4vh);
   bottom: 9vh;
+  transform: translate(-100px, -50px);
   font-size: 12px;
   letter-spacing: 0.32em;
   white-space: pre;
