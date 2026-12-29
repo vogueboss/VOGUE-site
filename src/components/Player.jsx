@@ -427,7 +427,10 @@ export default function Player() {
     closeExpanded,
   } = usePlayer();
   const isMobilePlayer = useIsMobilePlayer();
-
+  // Two-state bottom panel: false = only the small bottom tab is visible,
+  // true = the full player slides out. Lives in Player (never unmounted on
+  // route changes) so the state survives navigation.
+  const [playerPanelOpen, setPlayerPanelOpen] = useState(false);
   const controlsTimerRef = useRef(null);
   const playerBarMainRef = useRef(null);
   const artworkRef = useRef(null);
@@ -871,6 +874,8 @@ export default function Player() {
     closePlayerView();
   }, [closePlayerView, isFullscreenOpen]);
 
+  const panelCollapsed = !playerPanelOpen && !isPlayerViewOpen;
+
   if (isMobilePlayer) {
     return (
       <MobilePlayer
@@ -903,18 +908,45 @@ export default function Player() {
         pauseLyricsAutoScroll={pauseLyricsAutoScroll}
         returnLyricsToCurrentTime={returnLyricsToCurrentTime}
         handleLyricsKeyDown={handleLyricsKeyDown}
+        panelOpen={playerPanelOpen}
+        onOpenPanel={() => setPlayerPanelOpen(true)}
+        onClosePanel={() => setPlayerPanelOpen(false)}
       />
     );
   }
 
   return (
     <>
+      {!playerPanelOpen ? (
+        <button
+          type="button"
+          className="player-tab"
+          onClick={() => setPlayerPanelOpen(true)}
+          aria-label="Открыть плеер"
+        >
+          <span className="player-tab__line" aria-hidden="true" />
+        </button>
+      ) : null}
+
       <div
-        className={`player-bar${isFullscreenOpen ? " is-fullscreen is-overlay" : ""}${isPlayerViewOpen && !playerBarVisible ? " is-fullscreen-hidden" : ""}`}
+        className={`player-bar${isFullscreenOpen ? " is-fullscreen is-overlay" : ""}${isPlayerViewOpen && !playerBarVisible ? " is-fullscreen-hidden" : ""}${panelCollapsed ? " is-collapsed" : ""}`}
         role="region"
         aria-label="Плеер"
+        aria-hidden={panelCollapsed}
+        inert={panelCollapsed}
         onFocusCapture={isPlayerViewOpen ? revealPlayerBar : undefined}
       >
+        {playerPanelOpen && !isPlayerViewOpen ? (
+          <button
+            type="button"
+            className="player-sheet-handle"
+            onClick={() => setPlayerPanelOpen(false)}
+            aria-label="Свернуть плеер"
+          >
+            <span className="player-sheet-handle__line" aria-hidden="true" />
+          </button>
+        ) : null}
+
         <button
           ref={playerBarMainRef}
           type="button"

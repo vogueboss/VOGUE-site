@@ -129,6 +129,9 @@ export default function MobilePlayer({
   pauseLyricsAutoScroll,
   returnLyricsToCurrentTime,
   handleLyricsKeyDown,
+  panelOpen = true,
+  onOpenPanel,
+  onClosePanel,
 }) {
   const [speedMenuOpen, setSpeedMenuOpen] = useState(false);
   const [fullscreenVisible, setFullscreenVisible] = useState(isFullscreenOpen);
@@ -439,7 +442,34 @@ export default function MobilePlayer({
 
   return (
     <>
-      <div className="mplayer-bar" role="region" aria-label="Плеер">
+      {!panelOpen ? (
+        <button
+          type="button"
+          className="player-tab"
+          onClick={onOpenPanel}
+          aria-label="Открыть плеер"
+        >
+          <span className="player-tab__line" aria-hidden="true" />
+        </button>
+      ) : null}
+
+      <div
+        className={`mplayer-bar${panelOpen ? "" : " is-collapsed"}`}
+        role="region"
+        aria-label="Плеер"
+        aria-hidden={!panelOpen}
+        inert={!panelOpen}
+      >
+        {panelOpen ? (
+          <button
+            type="button"
+            className="player-sheet-handle"
+            onClick={onClosePanel}
+            aria-label="Свернуть плеер"
+          >
+            <span className="player-sheet-handle__line" aria-hidden="true" />
+          </button>
+        ) : null}
         <button
           type="button"
           className="mplayer-bar-main"
