@@ -3,7 +3,7 @@ import { goBack, navigate } from "../hooks/useHashRoute.js";
 import { MERCH_PRODUCTS, findMerchProduct } from "../data/merch.js";
 import "./merch.css";
 
-const CARD_MOVE_MS = 1000;
+const CARD_MOVE_MS = 1100;
 const SCRAMBLE_MS = 1000;
 const FADE_MS = 500;
 const GLYPHS = Array.from("ABCDEFGHKMNRSTWXZ0123456789");
@@ -77,13 +77,25 @@ function ScrambleTitle({ text, token }) {
   const chars = Array.from(text);
 
   useLayoutEffect(() => {
-    const letters = [];
+    // Split the title into words so they can be decoded one after another,
+    // from left to right. Spaces are kept as layout placeholders only.
+    const words = [];
+    let currentWord = [];
     chars.forEach((char, index) => {
-      if (char === " ") return;
+      if (char === " ") {
+        if (currentWord.length) {
+          words.push(currentWord);
+          currentWord = [];
+        }
+        return;
+      }
       const el = letterRefs.current[index];
       const gl = glyphRefs.current[index];
-      if (el && gl) letters.push({ index, char, el, gl });
+      if (el && gl) currentWord.push({ index, char, el, gl });
     });
+    if (currentWord.length) words.push(currentWord);
+
+    const letters = words.flat();
 
     const reset = () => {
       letters.forEach(({ char, el, gl }) => {
@@ -107,23 +119,31 @@ function ScrambleTitle({ text, token }) {
       el.style.transform = "none";
     });
 
+    // Each word is decoded independently, from its centre to its edges.
+    // Words are handled strictly in order: the next one starts only after
+    // the previous one is fully decoded. While a word waits, its glyphs
+    // keep changing on every random tick.
     const titleRect = title.getBoundingClientRect();
     const centerX = titleRect.left + titleRect.width / 2;
-    const visibleCount = letters.length;
-    const distances = letters.map((_, k) => (
-      Math.abs(k + 0.5 - visibleCount / 2) - 0.5
-    ));
-    const maxDistance = Math.max(0, ...distances);
     const fixDuration = SCRAMBLE_MS * 0.42;
-    const step = maxDistance > 0 ? (SCRAMBLE_MS - fixDuration) / maxDistance : 0;
-
-    letters.forEach((item, k) => {
-      const rect = item.el.getBoundingClientRect();
-      const letterCenter = rect.left + rect.width / 2;
-      item.shift = centerX - letterCenter;
-      item.startAt = distances[k] * step;
-      item.fixAt = item.startAt + fixDuration;
-    });
+    let wordOffset = 0;
+    for (const wordLetters of words) {
+      const visibleCount = wordLetters.length;
+      const distances = wordLetters.map((_, k) => (
+        Math.abs(k + 0.5 - visibleCount / 2) - 0.5
+      ));
+      const maxDistance = Math.max(0, ...distances);
+      const step = maxDistance > 0 ? (SCRAMBLE_MS - fixDuration) / maxDistance : 0;
+      wordLetters.forEach((item, k) => {
+        const rect = item.el.getBoundingClientRect();
+        const letterCenter = rect.left + rect.width / 2;
+        item.shift = centerX - letterCenter;
+        item.startAt = wordOffset + distances[k] * step;
+        item.fixAt = item.startAt + fixDuration;
+      });
+      wordOffset += SCRAMBLE_MS;
+    }
+    const totalDuration = wordOffset;
 
     const start = performance.now();
     let lastRandom = 0;
@@ -138,7 +158,7 @@ function ScrambleTitle({ text, token }) {
 
     const tick = (now) => {
       const elapsed = now - start;
-      const randomTick = now - lastRandom >= 45;
+      const randomTick = now - lastRandom >= 30;
       if (randomTick) lastRandom = now;
       let allFixed = true;
 
@@ -150,6 +170,9 @@ function ScrambleTitle({ text, token }) {
           continue;
         }
         allFixed = false;
+        if (randomTick) {
+          item.gl.textContent = GLYPHS[Math.floor(Math.random() * GLYPHS.length)];
+        }
         if (elapsed < item.startAt) {
           item.el.style.opacity = "0";
           item.el.style.transform = `translateX(${item.shift.toFixed(2)}px)`;
@@ -159,12 +182,9 @@ function ScrambleTitle({ text, token }) {
         const eased = 1 - Math.pow(1 - local, 3);
         item.el.style.opacity = String(Math.min(1, local * 3.5));
         item.el.style.transform = `translateX(${(item.shift * (1 - eased)).toFixed(2)}px)`;
-        if (randomTick) {
-          item.gl.textContent = GLYPHS[Math.floor(Math.random() * GLYPHS.length)];
-        }
       }
 
-      if (elapsed >= SCRAMBLE_MS || allFixed) {
+      if (elapsed >= totalDuration || allFixed) {
         finish();
         rafRef.current = 0;
         return;
@@ -177,7 +197,7 @@ function ScrambleTitle({ text, token }) {
     fallback = window.setTimeout(() => {
       cancelAnimationFrame(rafRef.current);
       finish();
-    }, SCRAMBLE_MS + 180);
+    }, totalDuration + 180);
 
     return () => {
       cancelAnimationFrame(rafRef.current);
