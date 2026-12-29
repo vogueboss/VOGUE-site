@@ -409,7 +409,6 @@ function MerchCarousel({ items, initialIndex, onOpenProduct }) {
         onClick={() => goTo(Math.round(posRef.current) + 1)}
         aria-label="Следующий"
       />
-      <div className="merch-dot" aria-hidden="true" />
     </div>
   );
 }

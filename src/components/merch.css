@@ -213,17 +213,6 @@
   cursor: e-resize;
 }
 
-.merch-dot {
-  position: fixed;
-  right: 2.1vw;
-  bottom: 9.5vh;
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  background: #e8e8e8;
-  z-index: 20;
-}
-
 @media (max-width: 640px) {
   .merch-card {
     width: 65vw;
