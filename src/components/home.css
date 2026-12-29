@@ -7,7 +7,7 @@
   width: 100%;
   max-width: none;
   margin: 0;
-  padding-bottom: calc(var(--player-h) + env(safe-area-inset-bottom, 0px));
+  padding-bottom: 0;
   overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior: contain;
