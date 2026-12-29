@@ -4,7 +4,7 @@ import { MERCH_PRODUCTS, findMerchProduct } from "../data/merch.js";
 import "./merch.css";
 
 const CARD_MOVE_MS = 1100;
-const SCRAMBLE_MS = 1000;
+const SCRAMBLE_MS = CARD_MOVE_MS;
 const FADE_MS = 500;
 const GLYPHS = Array.from("ABCDEFGHKMNRSTWXZ0123456789");
 
@@ -125,7 +125,10 @@ function ScrambleTitle({ text, token }) {
     // keep changing on every random tick.
     const titleRect = title.getBoundingClientRect();
     const centerX = titleRect.left + titleRect.width / 2;
-    const fixDuration = SCRAMBLE_MS * 0.42;
+    // Split the total scramble time across the words so the whole title is
+    // decoded exactly when the carousel card finishes its move.
+    const wordDuration = SCRAMBLE_MS / Math.max(1, words.length);
+    const fixDuration = wordDuration * 0.42;
     let wordOffset = 0;
     for (const wordLetters of words) {
       const visibleCount = wordLetters.length;
@@ -133,7 +136,7 @@ function ScrambleTitle({ text, token }) {
         Math.abs(k + 0.5 - visibleCount / 2) - 0.5
       ));
       const maxDistance = Math.max(0, ...distances);
-      const step = maxDistance > 0 ? (SCRAMBLE_MS - fixDuration) / maxDistance : 0;
+      const step = maxDistance > 0 ? (wordDuration - fixDuration) / maxDistance : 0;
       wordLetters.forEach((item, k) => {
         const rect = item.el.getBoundingClientRect();
         const letterCenter = rect.left + rect.width / 2;
@@ -141,7 +144,7 @@ function ScrambleTitle({ text, token }) {
         item.startAt = wordOffset + distances[k] * step;
         item.fixAt = item.startAt + fixDuration;
       });
-      wordOffset += SCRAMBLE_MS;
+      wordOffset += wordDuration;
     }
     const totalDuration = wordOffset;
 
@@ -158,7 +161,7 @@ function ScrambleTitle({ text, token }) {
 
     const tick = (now) => {
       const elapsed = now - start;
-      const randomTick = now - lastRandom >= 30;
+      const randomTick = now - lastRandom >= 16;
       if (randomTick) lastRandom = now;
       let allFixed = true;
 
