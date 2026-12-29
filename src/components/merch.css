@@ -242,7 +242,7 @@
 
 .merch-back {
   position: fixed;
-  top: clamp(22px, 2.2vw, 44px);
+  top: calc(56px + clamp(22px, 2.2vw, 44px));
   left: clamp(20px, 4vw, 110px);
   z-index: 41;
   display: inline-block;

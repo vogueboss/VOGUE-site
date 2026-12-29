@@ -139,7 +139,7 @@
 /* BACK: text link in the top-left corner, in place of a header bar. */
 .music-back {
   position: fixed;
-  top: clamp(22px, 2.2vw, 44px);
+  top: calc(56px + clamp(22px, 2.2vw, 44px));
   left: var(--music-pad);
   z-index: 41;
   display: inline-block;
@@ -240,9 +240,38 @@
   font-size: calc(clamp(0.8rem, 0.75vw, 1.05rem) + 2px);
 }
 
-.music-release__track:hover,
-.music-release__track.is-current {
+.music-release__track > span {
+  position: relative;
+  display: inline-block;
+  max-width: 100%;
+}
+
+.music-release__track:hover {
   color: #fff;
+}
+
+.music-release__track.is-current {
+  color: #f2efe9;
+}
+
+.music-release__track.is-current > span::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -7px;
+  height: 2px;
+  background: #8d8a85;
+}
+
+.music-release__track.is-current.is-playing > span::after {
+  animation: music-track-pulse 1.8s ease-in-out infinite;
+}
+
+@keyframes music-track-pulse {
+  50% {
+    opacity: 0.25;
+  }
 }
 
 .music-release__track:focus-visible {
@@ -265,5 +294,9 @@
   .music-back,
   .music-release__track {
     transition: none;
+  }
+
+  .music-release__track.is-current.is-playing > span::after {
+    animation: none;
   }
 }

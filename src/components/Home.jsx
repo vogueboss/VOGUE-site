@@ -11,40 +11,11 @@ const TILES = [
     preload: "auto",
     className: "cinema-tile--music",
   },
-  {
-    id: "merch",
-    label: "MERCH",
-    href: "/merch",
-    src: "/covers/main_merch.mp4",
-    preload: "metadata",
-    className: "cinema-tile--merch",
-  },
-  {
-    id: "tour",
-    label: "TOUR",
-    href: "/tour",
-    src: "/covers/main_tour.mp4",
-    preload: "metadata",
-    className: "cinema-tile--tour",
-  },
 ];
 
 function CinemaTile({ tile }) {
-  const [active, setActive] = useState(false);
   const [blocked, setBlocked] = useState(false);
   const videoRef = useRef(null);
-
-  // The overlay follows the current mouse position only: it shows while the
-  // mouse pointer is inside the tile and hides as soon as the pointer leaves.
-  const handlePointerEnter = useCallback((event) => {
-    if (event.pointerType !== "mouse") return;
-    setActive(true);
-  }, []);
-
-  const handlePointerLeave = useCallback((event) => {
-    if (event.pointerType !== "mouse") return;
-    setActive(false);
-  }, []);
 
   const tryPlay = useCallback(() => {
     const video = videoRef.current;
@@ -107,12 +78,10 @@ function CinemaTile({ tile }) {
 
   return (
     <a
-      className={`cinema-tile ${tile.className}${active ? " is-active" : ""}`}
+      className={`cinema-tile ${tile.className}`}
       href={`#${tile.href}`}
       aria-label={`Открыть раздел ${tile.label}`}
       onClick={handleClick}
-      onPointerEnter={handlePointerEnter}
-      onPointerLeave={handlePointerLeave}
     >
       <video
         ref={videoRef}
@@ -129,10 +98,6 @@ function CinemaTile({ tile }) {
         onPlaying={() => setBlocked(false)}
         onError={() => setBlocked(false)}
       />
-      <span className="cinema-tile__shade" aria-hidden="true" />
-      <span className="cinema-tile__label" aria-hidden="true">
-        {tile.label}
-      </span>
     </a>
   );
 }

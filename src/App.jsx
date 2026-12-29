@@ -1,14 +1,15 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import Header from "./components/Header.jsx";
+import GlobalHeader from "./components/GlobalHeader.jsx";
 import Home from "./components/Home.jsx";
 import MerchPage from "./components/MerchPage.jsx";
 import MusicPage from "./components/MusicPage.jsx";
-import Player from "./components/Player.jsx";
+import StemPlayer from "./components/StemPlayer.jsx";
 import SectionPlaceholder from "./components/SectionPlaceholder.jsx";
-import SiteNav from "./components/SiteNav.jsx";
 import Tour from "./components/Tour.jsx";
 import VogueNavigator from "./components/VogueNavigator.jsx";
 import YearPage from "./components/YearPage.jsx";
+import { CartProvider } from "./context/CartContext.jsx";
 import { PlayerProvider } from "./context/PlayerContext.jsx";
 import { useHashRoute } from "./hooks/useHashRoute.js";
 import { useSmoothWheelScroll } from "./hooks/useSmoothWheelScroll.js";
@@ -73,19 +74,19 @@ export default function App() {
   }, [isMusic, isTour, isMerch, route.type, route.year, route.title, route.id, route.slug]);
 
   return (
-    <PlayerProvider>
-      <div className={shellClass}>
-        {isYear ? (
-          <Header
-            route={route}
-            navigatorOpen={navigatorOpen}
-            onToggleNavigator={toggleNavigator}
-            navigatorCrossRef={navigatorCrossRef}
-          />
-        ) : (
-          <SiteNav />
-        )}
-        <main ref={mainRef} className={navigatorOpen ? "is-navigator-open" : undefined}>
+    <CartProvider>
+      <PlayerProvider>
+        <GlobalHeader />
+        <div className={shellClass}>
+          {isYear ? (
+            <Header
+              route={route}
+              navigatorOpen={navigatorOpen}
+              onToggleNavigator={toggleNavigator}
+              navigatorCrossRef={navigatorCrossRef}
+            />
+          ) : null}
+          <main ref={mainRef} className={navigatorOpen ? "is-navigator-open" : undefined}>
           {isHome ? (
             <Home />
           ) : isMusic ? (
@@ -100,13 +101,14 @@ export default function App() {
             <SectionPlaceholder section={route.type} />
           )}
         </main>
-        <Player />
+        <StemPlayer />
         <VogueNavigator
           open={navigatorOpen}
           onOpenChange={setNavigatorOpen}
           crossRef={navigatorCrossRef}
         />
       </div>
-    </PlayerProvider>
+      </PlayerProvider>
+    </CartProvider>
   );
 }

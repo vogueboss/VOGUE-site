@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { YEARS } from "../data/catalog.js";
 
-const SECTIONS = ["music", "merch", "tour"];
+const SECTIONS = ["music", "merch", "tour", "cart"];
 
 function safeDecode(value) {
   try {

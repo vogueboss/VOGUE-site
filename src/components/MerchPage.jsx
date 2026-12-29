@@ -712,7 +712,6 @@ export default function MerchPage({ route }) {
         <MerchProductView product={product} onBack={backToMerch} />
       ) : (
         <div className="merch-page">
-          <BackLink fallback="/" href="#/" />
           <MerchBackground />
           <MerchCarousel
             initialProductId={selectedIdRef.current}
