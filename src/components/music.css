@@ -213,10 +213,13 @@
   overflow-wrap: anywhere;
 }
 
-/* Album pages only: title and track names are 2px larger than on singles
-   (1px from the previous album step plus 1px from the typography pass). */
+/* Album pages only: title, cover and track names are 5% larger than the base size. */
+.music-release--album .music-release__cover {
+  width: clamp(231px, 24.15vw, 525px);
+}
+
 .music-release--album .music-release__title {
-  font-size: calc(clamp(1.15rem, 1.5vw, 2.3rem) + 2px);
+  font-size: calc((clamp(1.15rem, 1.5vw, 2.3rem) + 2px) * 1.05);
 }
 
 .music-release__tracks {
@@ -249,7 +252,7 @@
 }
 
 .music-release--album .music-release__track {
-  font-size: calc(clamp(0.8rem, 0.75vw, 1.05rem) + 2px);
+  font-size: calc((clamp(0.8rem, 0.75vw, 1.05rem) + 2px) * 1.05);
 }
 
 .music-release__track > span {

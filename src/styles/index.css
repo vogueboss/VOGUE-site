@@ -7078,3 +7078,6 @@ input.mplayer-seek-range::-moz-range-thumb {
     transition: none !important;
   }
 }
+
+/* STEM Player expanded track title: 5% larger than base size. */
+.stem-title { font-size: 9.45px; }
