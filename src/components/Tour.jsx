@@ -64,12 +64,42 @@ export default function Tour() {
     }, ms);
   }, []);
 
-  const animateTo = useCallback((top) => {
+  const animateTo = useCallback((top, duration = null) => {
     const scroller = getScroller();
     if (!scroller || lockRef.current) return;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    lockFor(reduced ? 120 : 700);
-    scroller.scrollTo({ top, behavior: reduced ? "auto" : "smooth" });
+
+    // A plain smooth scroll keeps the browser's own easing and timing for
+    // every transition except the hero-to-dates wheel gesture.
+    if (duration === null || reduced) {
+      lockFor(reduced ? 120 : 700);
+      scroller.scrollTo({ top, behavior: reduced ? "auto" : "smooth" });
+      return;
+    }
+
+    // Slightly slower, cinematic ease-out for the hero-to-dates transition.
+    const start = scroller.scrollTop;
+    const distance = top - start;
+    const startTime = performance.now();
+    lockFor(duration + 100);
+    const step = (now) => {
+      if (lockRef.current === false && now - startTime > duration) {
+        // Animation was cancelled by another interaction.
+        return;
+      }
+      const elapsed = now - startTime;
+      const progress = Math.min(1, elapsed / duration);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      scroller.scrollTop = start + distance * eased;
+      if (progress < 1) {
+        requestAnimationFrame(step);
+      } else {
+        scroller.scrollTop = top;
+        lockRef.current = false;
+        window.clearTimeout(lockTimerRef.current);
+      }
+    };
+    requestAnimationFrame(step);
   }, [getScroller, lockFor]);
 
   // Scrolls only the page scroll container (<main>) so the window itself never
@@ -110,7 +140,7 @@ export default function Tour() {
 
       if (dy > 0 && atHero) {
         event.preventDefault();
-        animateTo(heroHeight());
+        animateTo(heroHeight(), 900);
       } else if (dy < 0 && atDates) {
         event.preventDefault();
         animateTo(0);
