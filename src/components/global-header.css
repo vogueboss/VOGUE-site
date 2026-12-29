@@ -1,0 +1,70 @@
+.app-shell .site-header {
+  margin-top: 48px;
+}
+
+.global-header {
+  position: fixed;
+  top: clamp(12px, 1.2vw, 20px);
+  left: 0;
+  right: 0;
+  z-index: 80;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: clamp(38px, 3.4vw, 56px);
+  padding: 0 clamp(20px, 4vw, 48px);
+  background: transparent;
+  color: #FFFFFF;
+  font-family: var(--display);
+  --header-nav-font-size: clamp(0.8rem, 0.9vw, 1.05rem);
+  --header-nav-font-weight: 400;
+  --header-nav-letter-spacing: 0.04em;
+  pointer-events: none;
+}
+
+.global-header > *,
+.global-header nav,
+.global-header a {
+  pointer-events: auto;
+}
+
+.global-header__link {
+  color: #FFFFFF;
+  text-decoration: none;
+  font-family: var(--display);
+  font-size: var(--header-nav-font-size);
+  font-weight: var(--header-nav-font-weight);
+  letter-spacing: var(--header-nav-letter-spacing);
+  line-height: 1;
+  transition: opacity 0.2s ease;
+}
+
+.global-header__link:hover {
+  opacity: 0.7;
+}
+
+.global-header__right {
+  display: flex;
+  align-items: center;
+  gap: clamp(10px, 1.4vw, 24px);
+}
+
+.global-header__cross-link {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 90;
+  display: block;
+  line-height: 0;
+}
+
+.global-header__cross {
+  display: block;
+  height: clamp(38px, 3.4vw, 56px);
+  width: auto;
+  aspect-ratio: 435 / 705;
+  background: #C8303F;
+  -webkit-mask: url("/decorative/cross.png") center / 100% 100% no-repeat;
+  mask: url("/decorative/cross.png") center / 100% 100% no-repeat;
+}

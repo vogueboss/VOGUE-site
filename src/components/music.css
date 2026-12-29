@@ -1,0 +1,317 @@
+/* MUSIC: editorial release navigation. Black background, square cards,
+   five per row, title-only hover, album and single pages. Styles are isolated
+   to the MUSIC root and do not touch HOME or the player. */
+
+.music-root {
+  --music-pad: clamp(24px, 4vw, 110px);
+  --music-gap: clamp(10px, 0.9vw, 22px);
+  position: relative;
+  width: 100%;
+  min-height: 100%;
+  background: #000;
+  color: #fff;
+}
+
+/* MUSIC uses the shared rounded shell, but its content area must stay pure
+   black instead of the default wine island background. The obsolete bottom
+   player reserve is removed, so MUSIC content fills the shell. */
+.app-shell.page-music:not(.page-home) {
+  padding-bottom: 0;
+}
+
+.app-shell.page-music:not(.page-home) main {
+  background: #000;
+  margin-bottom: 0;
+}
+
+/* MUSIC main page: Albums and Singles sections. */
+.music-home {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(42px, 4.2vw, 110px);
+  padding: clamp(96px, 7vw, 170px) var(--music-pad) clamp(48px, 4vw, 96px);
+}
+
+.music-section__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: clamp(16px, 1.4vw, 30px);
+}
+
+.music-section__title,
+.music-listing__title {
+  margin: 0;
+  color: #fff;
+  font-family: var(--display);
+  font-size: clamp(1.2rem, 1.5vw, 2.2rem);
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  line-height: 1;
+}
+
+.music-section__show-all {
+  color: rgba(255, 255, 255, 0.72);
+  font-family: var(--text-font);
+  font-size: clamp(0.66rem, 0.55vw, 0.82rem);
+  font-weight: 400;
+  letter-spacing: 0.22em;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color 0.25s ease;
+}
+
+.music-section__show-all:hover {
+  color: #fff;
+}
+
+.music-section__show-all:focus-visible,
+.music-listing__title:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 4px;
+}
+
+/* Square card grid: five equal square covers in one row. */
+.music-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--music-gap);
+  width: 100%;
+}
+
+.music-card {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  background: #050505;
+  color: #fff;
+  text-decoration: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.music-card:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+
+.music-card__cover {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background: #050505;
+  pointer-events: none;
+  user-select: none;
+}
+
+.music-card__shade {
+  position: absolute;
+  inset: 0;
+  background: #000;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+
+.music-card.is-active .music-card__shade {
+  opacity: 0.5;
+}
+
+.music-card__title {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(12px, 1.4vw, 28px);
+  color: #fff;
+  font-family: var(--display);
+  font-size: clamp(0.78rem, 0.95vw, 1.25rem);
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  line-height: 1.25;
+  text-align: center;
+  overflow-wrap: anywhere;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+
+.music-card.is-active .music-card__title {
+  opacity: 1;
+}
+
+/* BACK: text link in the top-left corner, in place of a header bar. */
+.music-back {
+  position: fixed;
+  top: calc(56px + clamp(22px, 2.2vw, 44px));
+  left: var(--music-pad);
+  z-index: 41;
+  display: inline-block;
+  color: #fff;
+  font-family: var(--text-font);
+  font-size: calc(clamp(0.66rem, 0.55vw, 0.82rem) + 1px);
+  font-weight: 400;
+  letter-spacing: 0.22em;
+  line-height: 1;
+  text-decoration: none;
+  transition: opacity 0.25s ease;
+}
+
+.music-back:hover {
+  opacity: 0.65;
+}
+
+.music-back:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 4px;
+}
+
+/* SHOW ALL pages: compact grid of every release. */
+.music-listing {
+  padding: clamp(92px, 6.4vw, 156px) var(--music-pad) clamp(48px, 4vw, 96px);
+}
+
+.music-listing__title {
+  margin-bottom: clamp(20px, 1.8vw, 40px);
+}
+
+/* Album and single pages: centered cover, title, track list. */
+.music-release {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: clamp(96px, 6.4vw, 156px) var(--music-pad) clamp(48px, 4vw, 96px);
+  text-align: center;
+}
+
+.music-release__cover {
+  display: block;
+  width: clamp(220px, 23vw, 500px);
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  background: #050505;
+  user-select: none;
+}
+
+.music-release__title {
+  max-width: min(100%, 900px);
+  margin: clamp(26px, 2.2vw, 48px) 0 0;
+  color: #fff;
+  font-family: var(--display);
+  font-size: clamp(1.15rem, 1.5vw, 2.3rem);
+  font-weight: 400;
+  letter-spacing: 0.05em;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+/* Album pages only: title, cover and track names are 5% larger than the base size. */
+.music-release--album .music-release__cover {
+  width: clamp(231px, 24.15vw, 525px);
+}
+
+.music-release--album .music-release__title {
+  font-size: calc((clamp(1.15rem, 1.5vw, 2.3rem) + 2px) * 1.05);
+}
+
+.music-release__tracks {
+  width: min(100%, 720px);
+  margin: clamp(28px, 2.4vw, 56px) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.music-release__item + .music-release__item {
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.music-release__track {
+  display: block;
+  width: 100%;
+  padding: clamp(12px, 0.9vw, 20px) 0;
+  border: 0;
+  background: none;
+  color: rgba(255, 255, 255, 0.62);
+  font-family: var(--text-font);
+  font-size: clamp(0.8rem, 0.75vw, 1.05rem);
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  line-height: 1.4;
+  text-align: center;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+  transition: color 0.25s ease;
+}
+
+.music-release--album .music-release__track {
+  font-size: calc((clamp(0.8rem, 0.75vw, 1.05rem) + 2px) * 1.05);
+}
+
+.music-release__track > span {
+  position: relative;
+  display: inline-block;
+  max-width: 100%;
+}
+
+.music-release__track:hover {
+  color: #fff;
+}
+
+.music-release__track.is-current {
+  color: #f2efe9;
+}
+
+.music-release__track.is-current > span::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -7px;
+  height: 2px;
+  background: #8d8a85;
+}
+
+.music-release__track.is-current.is-playing > span::after {
+  animation: music-track-pulse 1.8s ease-in-out infinite;
+}
+
+@keyframes music-track-pulse {
+  50% {
+    opacity: 0.25;
+  }
+}
+
+.music-release__track:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+.music-release__empty {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.62);
+  font-family: var(--text-font);
+  font-size: 0.9rem;
+  letter-spacing: 0.08em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .music-section__show-all,
+  .music-card__shade,
+  .music-card__title,
+  .music-back,
+  .music-release__track {
+    transition: none;
+  }
+
+  .music-release__track.is-current.is-playing > span::after {
+    animation: none;
+  }
+}

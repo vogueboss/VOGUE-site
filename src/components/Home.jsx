@@ -1,200 +1,102 @@
-import { useEffect, useRef, useState } from "react";
-import TraumatizedScramble from "./TraumatizedScramble.jsx";
+import { useCallback, useEffect, useRef, useState } from "react";
+import "./home.css";
 
-const LANDSCAPE_QUERY = "(orientation: landscape)";
+const TILES = [
+  {
+    id: "music",
+    label: "MUSIC",
+    href: "/music",
+    src: "/covers/main_music.mp4",
+    preload: "auto",
+    className: "cinema-tile--music",
+  },
+];
 
-const HERO_SIZES = "calc(100vw - 30px)";
-const AV2_AVIF_SRCSET =
-  "/covers/av2-1280.avif 1280w, /covers/av2-1920.avif 1920w, /covers/av2-2560.avif 2560w, /covers/av2-3840.avif 3840w";
-const AV2_WEBP_SRCSET =
-  "/covers/av2-1280.webp 1280w, /covers/av2-1920.webp 1920w, /covers/av2-2560.webp 2560w, /covers/av2-3840.webp 3840w";
-const AV3_AVIF_SRCSET =
-  "/covers/av3_mobile-640.avif 640w, /covers/av3_mobile-900.avif 900w, /covers/av3_mobile-1200.avif 1200w";
-const AV3_WEBP_SRCSET =
-  "/covers/av3_mobile-640.webp 640w, /covers/av3_mobile-900.webp 900w, /covers/av3_mobile-1200.webp 1200w";
+function CinemaTile({ tile }) {
+  const [blocked, setBlocked] = useState(false);
+  const videoRef = useRef(null);
 
-// A stalled or failed network request must not keep the cover hidden forever.
-const STALL_TIMEOUT_MS = 12000;
-
-export default function Home({ onPhotoReady, scrambleStartToken = 0, scrambleDelay = 300 }) {
-  const [isLandscape, setIsLandscape] = useState(() =>
-    typeof window !== "undefined"
-      ? window.matchMedia(LANDSCAPE_QUERY).matches
-      : false
-  );
-  const [loadState, setLoadState] = useState("loading");
-  const [useFallback, setUseFallback] = useState(false);
-  const imgRef = useRef(null);
-  const reportedRef = useRef(false);
-  const stallTimerRef = useRef(null);
-
-  useEffect(() => {
-    const mql = window.matchMedia(LANDSCAPE_QUERY);
-    const onChange = (event) => setIsLandscape(event.matches);
-    setIsLandscape(mql.matches);
-    mql.addEventListener("change", onChange);
-    return () => mql.removeEventListener("change", onChange);
+  const tryPlay = useCallback(() => {
+    const video = videoRef.current;
+    if (!video) return;
+    try {
+      const result = video.play();
+      if (result && typeof result.catch === "function") {
+        result
+          .then(() => setBlocked(false))
+          .catch((error) => {
+            if (error && error.name === "NotAllowedError") setBlocked(true);
+          });
+      }
+    } catch {
+      setBlocked(true);
+    }
   }, []);
 
-  // The selected orientation changed: the browser loads another source, so
-  // hide the old one until the new one is decoded.
+  // Play only while the tile is on screen so the three decoders do not run at
+  // the same time when they are stacked below the fold.
   useEffect(() => {
-    setLoadState("loading");
-    setUseFallback(false);
-  }, [isLandscape]);
-
-  useEffect(() => {
-    const img = imgRef.current;
-    if (!img) return undefined;
-
-    let cancelled = false;
-
-    const reportReady = () => {
-      if (reportedRef.current) return;
-      reportedRef.current = true;
-      onPhotoReady?.();
-    };
-
-    const showLoaded = () => {
-      if (cancelled) return;
-      window.clearTimeout(stallTimerRef.current);
-      stallTimerRef.current = null;
-      setLoadState("loaded");
-      reportReady();
-    };
-
-    const showError = () => {
-      if (cancelled) return;
-      window.clearTimeout(stallTimerRef.current);
-      stallTimerRef.current = null;
-      setLoadState("error");
-      reportReady();
-    };
-
-    // Wait for the decode step so the cover never appears half-drawn.
-    const revealAfterDecode = () => {
-      if (cancelled) return;
-      if (typeof img.decode === "function") {
-        img.decode().then(showLoaded).catch(() => {
-          if (cancelled) return;
-          if (img.complete && img.naturalWidth > 0) showLoaded();
-          else showError();
-        });
-      } else if (img.complete && img.naturalWidth > 0) {
-        showLoaded();
-      } else {
-        showError();
-      }
-    };
-
-    const onLoad = () => revealAfterDecode();
-    const onError = () => {
-      if (cancelled) return;
-      if (!useFallback) {
-        // AVIF/WebP failed or is unsupported: switch to the plain image.
-        setLoadState("loading");
-        setUseFallback(true);
-        return;
-      }
-      showError();
-    };
-
-    img.addEventListener("load", onLoad);
-    img.addEventListener("error", onError);
-
-    if (img.complete && img.naturalWidth > 0) {
-      revealAfterDecode();
-    } else if (img.complete && img.getAttribute("src")) {
-      onError();
+    const video = videoRef.current;
+    if (!video) return undefined;
+    if (typeof IntersectionObserver !== "function") {
+      tryPlay();
+      return undefined;
     }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) tryPlay();
+          else video.pause();
+        }
+      },
+      { threshold: 0.12 },
+    );
+    observer.observe(video);
+    return () => observer.disconnect();
+  }, [tryPlay]);
 
-    stallTimerRef.current = window.setTimeout(() => {
-      if (cancelled) return;
-      if (!useFallback) {
-        setLoadState("loading");
-        setUseFallback(true);
-      } else {
-        showError();
-      }
-    }, STALL_TIMEOUT_MS);
-
+  // Autoplay can be denied by the browser: retry on the first user gesture.
+  useEffect(() => {
+    if (!blocked) return undefined;
+    const retry = () => tryPlay();
+    window.addEventListener("pointerdown", retry);
+    window.addEventListener("keydown", retry);
     return () => {
-      cancelled = true;
-      window.clearTimeout(stallTimerRef.current);
-      stallTimerRef.current = null;
-      img.removeEventListener("load", onLoad);
-      img.removeEventListener("error", onError);
+      window.removeEventListener("pointerdown", retry);
+      window.removeEventListener("keydown", retry);
     };
-  }, [isLandscape, useFallback, onPhotoReady]);
-
-  const fallbackSrc = isLandscape ? "/covers/av2-fallback.jpg" : "/covers/av3_mobile.jpg";
-  const photo = (
-    <img
-      ref={imgRef}
-      className={`home-full-photo home-full-photo--${loadState}`}
-      src={fallbackSrc}
-      alt=""
-      width={isLandscape ? 5060 : 1200}
-      height={isLandscape ? 2424 : 1600}
-      fetchPriority="high"
-      decoding="async"
-      draggable={false}
-    />
-  );
+  }, [blocked, tryPlay]);
 
   return (
-    <section className="home home--full-photo">
-      <div className="home-picture">
-        {useFallback ? (
-          photo
-        ) : (
-          <picture>
-            <source
-              media="(orientation: landscape) and (max-height: 500px) and (max-width: 1199px)"
-              type="image/webp"
-              srcSet="/covers/mobile_4_1.webp"
-              sizes={HERO_SIZES}
-              width={3198}
-              height={798}
-            />
-            <source
-              media="(orientation: portrait) and (max-width: 1199px) and (max-aspect-ratio: 5/8)"
-              type="image/webp"
-              srcSet="/covers/mobile_9_16.webp"
-              sizes={HERO_SIZES}
-              width={1440}
-              height={2556}
-            />
-            <source
-              media="(orientation: portrait) and (max-width: 1199px)"
-              type="image/webp"
-              srcSet="/covers/mobile_4_5.webp"
-              sizes={HERO_SIZES}
-              width={2046}
-              height={2558}
-            />
-            <source type="image/avif" srcSet={AV2_AVIF_SRCSET} sizes={HERO_SIZES} />
-            <source type="image/webp" srcSet={AV2_WEBP_SRCSET} sizes={HERO_SIZES} />
-            {photo}
-          </picture>
-        )}
-        <div className="trauma-shade" aria-hidden="true" />
-        <div className="trauma-block">
-          <TraumatizedScramble
-            startToken={scrambleStartToken}
-            startDelay={scrambleDelay}
-          />
-          <span className="trauma-subtitle">ALBUM · 2026 · 6 TRACKS</span>
-          <a
-            className="trauma-cta"
-            href="#/2026"
-            aria-label="LISTEN TO THE DARKNESS — альбом TRAUMATIZED 2026"
-          >
-            <span className="trauma-cta__text">LISTEN TO THE DARKNESS</span>{"  "}
-            <span className="trauma-cta__arrow" aria-hidden="true">→</span>
-          </a>
-        </div>
-      </div>
+    <div
+      className={`cinema-tile ${tile.className}`}
+      aria-hidden="true"
+    >
+      <video
+        ref={videoRef}
+        className="cinema-tile__video"
+        src={tile.src}
+        muted
+        loop
+        playsInline
+        autoPlay
+        preload={tile.preload}
+        disablePictureInPicture
+        tabIndex={-1}
+        aria-hidden="true"
+        onPlaying={() => setBlocked(false)}
+        onError={() => setBlocked(false)}
+      />
+    </div>
+  );
+}
+
+export default function Home() {
+  return (
+    <section className="cinema-home" aria-label="VOGUE">
+      {TILES.map((tile) => (
+        <CinemaTile key={tile.id} tile={tile} />
+      ))}
     </section>
   );
 }

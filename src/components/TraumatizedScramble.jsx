@@ -279,7 +279,7 @@ export default function TraumatizedScramble({ startToken = 0, startDelay = 500 }
         const fontSize = first ? window.getComputedStyle(first).fontSize : "16px";
         if (document.fonts && typeof document.fonts.load === "function") {
           try {
-            await document.fonts.load(`${fontSize} "UnifrakturMaguntia"`, WORD);
+            await document.fonts.load(`${fontSize} "Bebas Neue Book"`, WORD);
           } catch {
             // If the font request fails, fall back to the document fonts state.
           }
@@ -385,7 +385,7 @@ export default function TraumatizedScramble({ startToken = 0, startDelay = 500 }
         const fontSize = first ? window.getComputedStyle(first).fontSize : "16px";
         if (document.fonts && typeof document.fonts.load === "function") {
           try {
-            await document.fonts.load(`${fontSize} "UnifrakturMaguntia"`, WORD);
+            await document.fonts.load(`${fontSize} "Bebas Neue Book"`, WORD);
           } catch {
             // If the font request fails, fall back to the document fonts state.
           }

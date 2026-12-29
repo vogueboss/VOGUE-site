@@ -4,51 +4,6 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
     <meta name="description" content="VOGUE — музыкант из Москвы" />
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Unbounded:wght@300;400;500;600;700&family=Manrope:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600;700&family=UnifrakturMaguntia&display=swap" rel="stylesheet">
-    <script>
-      (function () {
-        var hash = window.location.hash || "";
-        var isHome = hash === "" || hash === "#" || hash === "#/";
-        if (!isHome) return;
-        var sizes = "calc(100vw - 30px)";
-        var cases = [
-          {
-            media: "(orientation: landscape) and (max-height: 500px) and (max-width: 1199px)",
-            href: "/covers/mobile_4_1.webp"
-          },
-          {
-            media: "(orientation: portrait) and (max-width: 1199px) and (max-aspect-ratio: 5/8)",
-            href: "/covers/mobile_9_16.webp"
-          },
-          {
-            media: "(orientation: portrait) and (max-width: 1199px)",
-            href: "/covers/mobile_4_5.webp"
-          },
-          {
-            media: "(min-width: 1200px), (orientation: landscape) and (min-height: 501px)",
-            imagesrcset: "/covers/av2-1280.avif 1280w, /covers/av2-1920.avif 1920w, /covers/av2-2560.avif 2560w, /covers/av2-3840.avif 3840w"
-          }
-        ];
-        cases.forEach(function (item) {
-          var link = document.createElement("link");
-          link.rel = "preload";
-          link.as = "image";
-          link.fetchPriority = "high";
-          link.media = item.media;
-          if (item.href) {
-            link.href = item.href;
-            link.type = "image/webp";
-          } else {
-            link.type = "image/avif";
-            link.setAttribute("imagesrcset", item.imagesrcset);
-            link.setAttribute("imagesizes", sizes);
-          }
-          document.head.appendChild(link);
-        });
-      })();
-    </script>
     <link rel="icon" href="data:," />
     <title>VOGUE</title>
   </head>

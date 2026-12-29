@@ -134,7 +134,7 @@ export default function VogueNavigator({ open, onOpenChange, crossRef }) {
   const sectionsRef = useRef(null);
   const lyricsInputRef = useRef(null);
   const contentRefs = useRef({});
-  const { currentTrack, isPlaying, playFromQueue, playTrackAt } = usePlayer();
+  const { currentTrack, isPlaying, playFromQueue, playTrackAt, toggle } = usePlayer();
   const catalogQueue = useMemo(() => flattenQueue(getCatalog()), []);
   const bestTracks = useMemo(() => {
     const catalog = getCatalog();
@@ -185,7 +185,7 @@ export default function VogueNavigator({ open, onOpenChange, crossRef }) {
       if (panelRef.current?.contains(target)) return;
       if (
         target.closest(
-          ".site-header, .player-bar, .mplayer-bar, .player-fullscreen, .player-lyrics-modal, .navigator-curtain"
+          ".site-header, .stem-player, .navigator-curtain"
         )
       ) {
         return;
@@ -259,6 +259,10 @@ export default function VogueNavigator({ open, onOpenChange, crossRef }) {
 
   const playBestAt = (index) => {
     if (bestTracks.length === 0) return;
+    if (currentTrack?.id === bestTracks[index]?.id) {
+      toggle();
+      return;
+    }
     playFromQueue(bestTracks, index);
   };
 
@@ -348,7 +352,7 @@ export default function VogueNavigator({ open, onOpenChange, crossRef }) {
       const paddingRight = parseFloat(getComputedStyle(header).paddingRight) || 0;
       right = Math.max(12 * k, window.innerWidth - (headerRect.right - paddingRight));
     }
-    const players = [".player-bar", ".mplayer-bar"]
+    const players = [".stem-player"]
       .map((selector) => document.querySelector(selector))
       .filter((el) => el && el.getClientRects().length > 0 && getComputedStyle(el).display !== "none");
     const playerTop = players.length

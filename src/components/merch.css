@@ -1,0 +1,495 @@
+/* MERCH: full-screen photo background with a circular product carousel. */
+
+.app-shell.page-merch:not(.page-home) {
+  padding-bottom: 0;
+  background: #000;
+}
+
+.app-shell.page-merch:not(.page-home) main {
+  margin: 0;
+  padding-bottom: 0;
+  border-radius: 0;
+  background: #000;
+  overflow: hidden;
+}
+
+.app-shell.page-merch.page-merch-product main {
+  overflow-y: auto;
+}
+
+.merch-page {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #000 url(/merch/bg.jpg) center / cover no-repeat;
+  color: #fff;
+}
+
+.merch-page::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(10, 10, 20, 0.12);
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Full-screen fade used between the carousel and a product page. */
+.merch-transition {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: #000;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.5s ease;
+}
+
+.merch-transition.is-out,
+.merch-transition.is-wait {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.merch-transition.is-in {
+  opacity: 0;
+  pointer-events: auto;
+}
+
+/* ---------- Carousel ---------- */
+
+.merch-carousel {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  perspective: 1200px;
+  cursor: grab;
+  touch-action: pan-y;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.merch-carousel.is-dragging {
+  cursor: grabbing;
+}
+
+.merch-track {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transition: transform 0.2s linear;
+}
+
+.merch-card {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 52vh;
+  height: 52vh;
+  margin: -26vh 0 0 -26vh;
+  display: block;
+  color: #fff;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+  transform-origin: center center;
+  will-change: transform, opacity;
+  border: 0;
+  background: #050505;
+  transition: none;
+  cursor: grab;
+  pointer-events: auto;
+}
+
+.merch-card:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 6px;
+}
+
+.merch-card__media {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  height: 100%;
+  background: #050505;
+}
+
+.merch-card__image {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background: #050505;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.merch-card__overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.55);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+  z-index: 2;
+}
+
+.merch-card__buy {
+  color: #fff;
+  font-family: var(--display);
+  font-size: clamp(0.72rem, 0.8vw, 0.95rem);
+  font-weight: 400;
+  letter-spacing: 0.28em;
+  padding-left: 0.28em;
+  line-height: 1;
+  text-transform: uppercase;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.45);
+}
+
+@media (hover: hover) {
+  .merch-card:hover .merch-card__overlay,
+  .merch-card:focus-visible .merch-card__overlay {
+    opacity: 1;
+  }
+}
+
+@media (hover: none) {
+  .merch-card:active .merch-card__overlay {
+    opacity: 1;
+    transition: none;
+  }
+}
+
+/* Caption above the center card. */
+.merch-caption {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: calc(50% - 26vh - 4.6vh);
+  text-align: center;
+  z-index: 10;
+  pointer-events: none;
+}
+
+.merch-caption h3 {
+  margin: 0;
+  color: #fff;
+  font-family: var(--display);
+  font-weight: 200;
+  font-size: clamp(14px, 2.1vh, 24px);
+  letter-spacing: 0.2em;
+  line-height: 1;
+  text-transform: uppercase;
+  white-space: pre;
+  text-shadow: 0 0 12px rgba(0, 0, 0, 0.25);
+}
+
+/* Click zones on the left and right edges. */
+.merch-zone {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  width: 24vw;
+  z-index: 1;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.merch-zone--prev {
+  left: 0;
+  cursor: w-resize;
+}
+
+.merch-zone--next {
+  right: 0;
+  cursor: e-resize;
+}
+
+.merch-dot {
+  position: fixed;
+  right: 2.1vw;
+  bottom: 9.5vh;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #e8e8e8;
+  z-index: 20;
+}
+
+@media (max-width: 640px) {
+  .merch-card {
+    width: 65vw;
+    height: 65vw;
+    margin: -32.5vw 0 0 -32.5vw;
+  }
+
+  .merch-caption {
+    top: calc(50% - 32.5vw - 44px);
+  }
+
+  .merch-zone {
+    width: 10vw;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .merch-card {
+    transition: none !important;
+  }
+
+  .merch-track {
+    transition: none !important;
+  }
+}
+/* ---------- Product page ---------- */
+
+.merch-product-root {
+  position: relative;
+  width: 100%;
+  min-height: 100%;
+  background: #000;
+  color: #fff;
+}
+
+.merch-back {
+  position: fixed;
+  top: calc(56px + clamp(22px, 2.2vw, 44px));
+  left: clamp(20px, 4vw, 110px);
+  z-index: 41;
+  display: inline-block;
+  color: #fff;
+  font-family: var(--text-font);
+  font-size: calc(clamp(0.66rem, 0.55vw, 0.82rem) + 1px);
+  font-weight: 400;
+  letter-spacing: 0.22em;
+  line-height: 1;
+  text-decoration: none;
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.55);
+  transition: opacity 0.25s ease;
+}
+
+.merch-back:hover {
+  opacity: 0.65;
+}
+
+.merch-back:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 4px;
+}
+
+.merch-product {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(32px, 4vw, 80px);
+  align-items: start;
+  padding: clamp(96px, 6.4vw, 156px) clamp(20px, 4vw, 110px) calc(var(--player-h) + env(safe-area-inset-bottom, 0px) + clamp(56px, 5vw, 120px));
+  width: min(100%, 1320px);
+  margin: 0 auto;
+}
+
+.merch-product--empty,
+.merch-product__empty {
+  color: rgba(255, 255, 255, 0.62);
+  font-family: var(--text-font);
+  font-size: 0.9rem;
+  letter-spacing: 0.08em;
+}
+
+.merch-product__gallery {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(12px, 1.2vw, 20px);
+}
+
+.merch-product__main {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 3 / 4;
+  background: #050505;
+}
+
+.merch-product__image {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background: #050505;
+  user-select: none;
+}
+
+.merch-product__thumbs {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.merch-product__thumb {
+  width: clamp(64px, 6vw, 96px);
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: #050505;
+  opacity: 0.55;
+  transition: opacity 0.2s ease, border-color 0.2s ease;
+}
+
+.merch-product__thumb.is-active {
+  opacity: 1;
+  border-color: #fff;
+}
+
+.merch-product__thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.merch-product__details {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(16px, 1.6vw, 28px);
+}
+
+.merch-product__category {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.5);
+  font-family: var(--text-font);
+  font-size: clamp(0.62rem, 0.55vw, 0.82rem);
+  letter-spacing: 0.24em;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.merch-product__title {
+  margin: 0;
+  color: #fff;
+  font-family: var(--display);
+  font-size: clamp(1.6rem, 2.6vw, 3.4rem);
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  line-height: 1.05;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+
+.merch-product__description {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.62);
+  font-family: var(--text-font);
+  font-size: clamp(0.8rem, 0.95vw, 1.15rem);
+  letter-spacing: 0.04em;
+  line-height: 1.5;
+  max-width: 40em;
+}
+
+.merch-product__sizes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.merch-product__size {
+  min-width: 44px;
+  height: 44px;
+  padding: 0 14px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: rgba(255, 255, 255, 0.72);
+  font-family: var(--text-font);
+  font-size: clamp(0.72rem, 0.8vw, 0.95rem);
+  letter-spacing: 0.18em;
+  line-height: 1;
+  text-transform: uppercase;
+  transition: border-color 0.2s ease, color 0.2s ease, background 0.2s ease;
+}
+
+.merch-product__size:hover {
+  border-color: rgba(255, 255, 255, 0.5);
+  color: #fff;
+}
+
+.merch-product__size.is-selected {
+  border-color: #fff;
+  color: #000;
+  background: #fff;
+}
+
+.merch-product__purchase {
+  display: inline-flex;
+  align-items: center;
+  padding: clamp(14px, 1.4vw, 20px) clamp(20px, 2vw, 32px);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: rgba(255, 255, 255, 0.72);
+  font-family: var(--text-font);
+  font-size: clamp(0.72rem, 0.8vw, 0.95rem);
+  letter-spacing: 0.24em;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+/* ---------- Responsive ---------- */
+
+@media (max-width: 900px) {
+  .merch-product {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .merch-title {
+    font-size: clamp(0.85rem, 4vw, 1.15rem);
+    gap: 0.16em;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .merch-card {
+    transition: none !important;
+  }
+
+  .merch-card__overlay,
+  .merch-back,
+  .merch-transition {
+    transition: none;
+  }
+}
+
+/* ---------- Background video ---------- */
+
+.merch-background {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  background: #000;
+  pointer-events: none;
+}
+
+.merch-background__video {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  background: #000;
+  pointer-events: none;
+}
+
+.merch-background__shade {
+  position: absolute;
+  inset: 0;
+  background: rgba(10, 10, 20, 0.12);
+  pointer-events: none;
+}
