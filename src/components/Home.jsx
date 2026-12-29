@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { navigate } from "../hooks/useHashRoute.js";
 import "./home.css";
 
 const TILES = [
@@ -68,20 +67,10 @@ function CinemaTile({ tile }) {
     };
   }, [blocked, tryPlay]);
 
-  const handleClick = useCallback(
-    (event) => {
-      event.preventDefault();
-      navigate(tile.href);
-    },
-    [tile.href],
-  );
-
   return (
-    <a
+    <div
       className={`cinema-tile ${tile.className}`}
-      href={`#${tile.href}`}
-      aria-label={`Открыть раздел ${tile.label}`}
-      onClick={handleClick}
+      aria-hidden="true"
     >
       <video
         ref={videoRef}
@@ -98,7 +87,7 @@ function CinemaTile({ tile }) {
         onPlaying={() => setBlocked(false)}
         onError={() => setBlocked(false)}
       />
-    </a>
+    </div>
   );
 }
 
