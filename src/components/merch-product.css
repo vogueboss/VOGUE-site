@@ -13,10 +13,10 @@
   z-index: 41;
   display: inline-block;
   color: #fff;
-  font-family: var(--text-font);
-  font-size: calc((clamp(0.66rem, 0.55vw, 0.82rem) + 1px) * 1.44);
+  font-family: var(--display);
+  font-size: clamp(0.8rem, 0.9vw, 1.05rem);
   font-weight: 400;
-  letter-spacing: 0.22em;
+  letter-spacing: 0.04em;
   line-height: 1;
   text-decoration: none;
   text-transform: uppercase;
@@ -68,7 +68,7 @@
   align-items: center;
   justify-content: center;
   color: #666;
-  font-size: 15.84px;
+  font-size: 17.424px;
   letter-spacing: 0.18em;
   text-transform: uppercase;
   pointer-events: none;
@@ -120,27 +120,27 @@
   left: 52.5vw;
   top: 50%;
   transform: translateY(-50%);
-  width: 380px;
+  width: 418px;
   z-index: 2;
 }
 
 .merch-product-number {
-  font-size: 15.84px;
+  font-size: 17.424px;
   display: flex;
   justify-content: space-between;
   color: #666;
   border-bottom: 1px solid #1d1d1d;
-  padding-bottom: 12px;
-  gap: 12px;
+  padding-bottom: 13.2px;
+  gap: 13.2px;
   font-family: var(--mono);
 }
 
 .merch-product-title {
   font-family: var(--display);
   font-weight: 200;
-  font-size: 51.84px;
+  font-size: 57.024px;
   line-height: 1;
-  margin: 22px 0 0;
+  margin: 24.2px 0 0;
   white-space: nowrap;
   text-transform: uppercase;
   letter-spacing: 0.06em;
@@ -149,13 +149,13 @@
 .merch-product-specs {
   width: 100%;
   border-collapse: collapse;
-  font-size: 15.84px;
-  margin: 26px 0;
+  font-size: 17.424px;
+  margin: 28.6px 0;
   font-family: var(--mono);
 }
 
 .merch-product-specs td {
-  padding: 9px 0;
+  padding: 9.9px 0;
   border-bottom: 1px solid #161616;
 }
 
@@ -166,9 +166,9 @@
 
 .merch-product-sizes {
   display: flex;
-  gap: 22px;
-  font-size: 20.16px;
-  margin-bottom: 26px;
+  gap: 24.2px;
+  font-size: 22.176px;
+  margin-bottom: 28.6px;
   font-family: var(--display);
 }
 
@@ -194,11 +194,11 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 13.2px;
   width: 100%;
   border: 1px solid #333;
-  padding: 16px 22px;
-  font-size: 17.28px;
+  padding: 17.6px 24.2px;
+  font-size: 19.008px;
   letter-spacing: 0.28em;
   text-align: left;
   background: none;
@@ -219,7 +219,7 @@
 .merch-product-button-price {
   margin: 0;
   font-family: var(--mono);
-  font-size: 23.04px;
+  font-size: 25.344px;
   letter-spacing: 0.08em;
   color: inherit;
   white-space: nowrap;
@@ -253,17 +253,17 @@
 }
 
 .merch-product-price {
-  margin: 18px 0 0;
+  margin: 19.8px 0 0;
   font-family: var(--mono);
-  font-size: 23.04px;
+  font-size: 25.344px;
   letter-spacing: 0.08em;
   color: #fff;
 }
 
 .merch-product-hint {
-  margin: 10px 0 0;
+  margin: 11px 0 0;
   font-family: var(--mono);
-  font-size: 15.84px;
+  font-size: 17.424px;
   letter-spacing: 0.18em;
   text-transform: uppercase;
   color: #c8102e;
@@ -275,15 +275,15 @@
 
 @media (max-width: 1200px) {
   .merch-product-info {
-    width: 300px;
+    width: 330px;
   }
 
   .merch-product-title {
-    font-size: 43.2px;
+    font-size: 47.52px;
   }
 
   .merch-product-specs {
-    font-size: 14.4px;
+    font-size: 15.84px;
   }
 }
 
