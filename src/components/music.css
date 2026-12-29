@@ -21,6 +21,7 @@
 
 .app-shell.page-music:not(.page-home) main {
   background: #000;
+  margin-bottom: 0;
 }
 
 /* MUSIC main page: Albums and Singles sections. */
