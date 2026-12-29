@@ -140,10 +140,10 @@ export default function Tour() {
 
       if (dy > 0 && atHero) {
         event.preventDefault();
-        animateTo(heroHeight(), 900);
+        animateTo(heroHeight(), 1000);
       } else if (dy < 0 && atDates) {
         event.preventDefault();
-        animateTo(0);
+        animateTo(0, 1000);
       }
     };
 
@@ -165,8 +165,8 @@ export default function Tour() {
       const atHero = top <= boundary;
       const atDates = Math.abs(top - heroHeight()) <= boundary;
 
-      if (swipe > 0 && atHero) animateTo(heroHeight());
-      else if (swipe < 0 && atDates) animateTo(0);
+      if (swipe > 0 && atHero) animateTo(heroHeight(), 1000);
+      else if (swipe < 0 && atDates) animateTo(0, 1000);
     };
 
     scroller.addEventListener("wheel", onWheel, { passive: false });
