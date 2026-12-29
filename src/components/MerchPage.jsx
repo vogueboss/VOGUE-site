@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { goBack, navigate } from "../hooks/useHashRoute.js";
 import { MERCH_PRODUCTS, findMerchProduct } from "../data/merch.js";
+import MerchProductPage from "./MerchProductPage.jsx";
+import { shuffle } from "../utils/scramble.js";
 import "./merch.css";
 
 function prefersReducedMotion() {
@@ -9,57 +11,6 @@ function prefersReducedMotion() {
     typeof window.matchMedia === "function" &&
     window.matchMedia("(prefers-reduced-motion: reduce)").matches
   );
-}
-
-const clamp01 = (value) => Math.min(1, Math.max(0, value));
-const quartOut = (t) => Math.pow(t - 1, 3) * (1 - t) + 1;
-const quadInOut = (t) => {
-  let x = t / 0.5;
-  if (x < 1) return 0.5 * x * x;
-  x -= 1;
-  return -0.5 * (x * (x - 2) - 1);
-};
-const GLYPHS = Array.from(
-  " !#$&%()*+0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[]^_`abcdefghijklmnopqrstuüvwxyz{|}~",
-);
-
-let shuffleId = 0;
-function shuffle({ text = "", duration = 1, delay = 0, delayResolve = 0.2, fps = 30, onUpdate }) {
-  const my = ++shuffleId;
-  const chars = text.split("");
-  const frame = 1000 / fps;
-  const start = Date.now();
-  let last = Date.now();
-
-  const tick = () => {
-    if (my !== shuffleId) return;
-    if (Date.now() - last < frame) {
-      requestAnimationFrame(tick);
-      return;
-    }
-    last = Date.now();
-    const D = (last - start) * 0.001 / duration;
-    const O = quartOut(clamp01(D - delay));
-    let k = clamp01(D - delay - delayResolve) / (1 - delayResolve);
-    k = quadInOut(k);
-    const shown = Math.round(O * text.length);
-    const resolved = Math.round(k * text.length);
-    let out = "";
-    for (let i = 0; i < text.length; i++) {
-      let c = chars[i];
-      if (i >= shown) c = " ";
-      if (c !== " " && i >= resolved) {
-        c = GLYPHS[Math.floor(Math.random() * GLYPHS.length)];
-      }
-      out += c;
-    }
-    const done = O >= 1;
-    if (done) out = text;
-    if (onUpdate) onUpdate(out);
-    if (!done) requestAnimationFrame(tick);
-  };
-
-  tick();
 }
 
 function bezier(x1, y1, x2, y2) {
@@ -107,88 +58,6 @@ function BackLink({ onClick }) {
     <a className="merch-back" href="#/merch" onClick={handleClick}>
       BACK
     </a>
-  );
-}
-
-function MerchProductView({ product, onBack }) {
-  const [activeImage, setActiveImage] = useState(0);
-  const [selectedSize, setSelectedSize] = useState(null);
-
-  if (!product) {
-    return (
-      <section className="merch-product merch-product--empty">
-        <p className="merch-product__empty">Product not found.</p>
-      </section>
-    );
-  }
-
-  const images = product.images?.length ? product.images : [];
-  const currentImage = images[activeImage] || images[0];
-
-  return (
-    <div className="merch-product-root">
-      <BackLink onClick={onBack} />
-      <section className="merch-product" aria-labelledby="merch-product-title">
-        <div className="merch-product__gallery">
-          <div className="merch-product__main">
-            {currentImage ? (
-              <img
-                className="merch-product__image"
-                src={currentImage}
-                alt={product.title}
-                draggable="false"
-              />
-            ) : null}
-          </div>
-          {images.length > 1 ? (
-            <div className="merch-product__thumbs">
-              {images.map((image, index) => (
-                <button
-                  key={image + index}
-                  type="button"
-                  className={
-                    "merch-product__thumb" + (index === activeImage ? " is-active" : "")
-                  }
-                  onClick={() => setActiveImage(index)}
-                  aria-label={`Показать фото ${index + 1}`}
-                >
-                  <img src={image} alt="" draggable="false" />
-                </button>
-              ))}
-            </div>
-          ) : null}
-        </div>
-        <div className="merch-product__details">
-          <p className="merch-product__category">{product.category}</p>
-          <h1 id="merch-product-title" className="merch-product__title">
-            {product.title}
-          </h1>
-          <p className="merch-product__description">{product.description}</p>
-          {product.sizes?.length ? (
-            <div className="merch-product__sizes" aria-label="Размеры">
-              {product.sizes.map((size) => (
-                <button
-                  key={size}
-                  type="button"
-                  className={
-                    "merch-product__size" + (selectedSize === size ? " is-selected" : "")
-                  }
-                  onClick={() => setSelectedSize(size)}
-                  aria-pressed={selectedSize === size}
-                >
-                  {size}
-                </button>
-              ))}
-            </div>
-          ) : null}
-          <div className="merch-product__purchase">
-            <span className="merch-product__purchase-label">
-              {product.purchase?.label || "COMING SOON"}
-            </span>
-          </div>
-        </div>
-      </section>
-    </div>
   );
 }
 
@@ -556,7 +425,17 @@ export default function MerchPage({ route }) {
   const fadeDuration = reducedMotion ? 0 : 500;
 
   useEffect(() => {
-    if (isProduct && product) selectedIdRef.current = product.id;
+    if (isProduct && product) {
+      selectedIdRef.current = product.id;
+      try {
+        localStorage.setItem(
+          "~vogueMerch",
+          String(MERCH_PRODUCTS.findIndex((item) => item.id === product.id)),
+        );
+      } catch {
+        // Ignore storage errors.
+      }
+    }
   }, [isProduct, product]);
 
   useEffect(() => {
@@ -620,10 +499,11 @@ export default function MerchPage({ route }) {
   const backToMerch = useCallback(() => {
     startTransition({
       kind: "back",
-      run: () => goBack("/merch"),
+      run: () => navigate("/merch"),
     });
   }, [startTransition]);
 
+  if (isProduct && product) selectedIdRef.current = product.id;
   const initialIndex = Math.max(
     0,
     MERCH_PRODUCTS.findIndex((item) => item.id === selectedIdRef.current),
@@ -632,7 +512,7 @@ export default function MerchPage({ route }) {
   return (
     <>
       {isProduct ? (
-        <MerchProductView product={product} onBack={backToMerch} />
+        <MerchProductPage product={product} onBack={backToMerch} />
       ) : (
         <div className="merch-page">
           <MerchBackground />
