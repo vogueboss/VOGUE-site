@@ -67,6 +67,7 @@ function findRelease({ albums, singles }, route) {
 
 function ReleaseCard({ release }) {
   const [active, setActive] = useState(false);
+  const { playTrack } = usePlayer();
 
   // Hover follows the mouse pointer only and has no timers: active while the
   // pointer is over the card, inactive as soon as it leaves. Touch input is
@@ -81,10 +82,23 @@ function ReleaseCard({ release }) {
     setActive(false);
   }, []);
 
+  // A single card starts its track in the global player instead of opening
+  // the single page. Album cards keep the normal link navigation.
+  const handleClick = useCallback(
+    (event) => {
+      if (release.kind !== "single") return;
+      event.preventDefault();
+      const track = release.tracks[0];
+      if (track) playTrack(track.id);
+    },
+    [playTrack, release],
+  );
+
   return (
     <a
       className={`music-card${active ? " is-active" : ""}`}
       href={release.href}
+      onClick={handleClick}
       onPointerEnter={handlePointerEnter}
       onPointerLeave={handlePointerLeave}
     >
@@ -144,7 +158,7 @@ function MusicReleaseView({ release }) {
   }
 
   return (
-    <section className="music-release">
+    <section className={`music-release${release.kind === "album" ? " music-release--album" : ""}`}>
       <img
         className="music-release__cover"
         src={release.cover}
