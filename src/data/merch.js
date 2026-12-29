@@ -70,7 +70,7 @@ export const MERCH_PRODUCTS = [
       { label: "S", state: "available" },
       { label: "M", state: "selected" },
       { label: "L", state: "available" },
-      { label: "XL", state: "out" },
+      { label: "XL", state: "available" },
     ],
     cover: "/merch/vogue-hoodie/vogue-hoodie.jpg",
     views: {
