@@ -62,8 +62,10 @@ export default function App() {
     : isTour
       ? "app-shell page-tour"
       : isMerch
-        ? "app-shell page-merch"
-        : "app-shell page-home home-cinema";
+        ? `app-shell page-merch${route.type === "merch-product" ? " page-merch-product" : ""}`
+        : isHome
+          ? "app-shell page-home home-cinema"
+          : "app-shell";
 
   // MUSIC sub-pages, TOUR and MERCH share the same scrollable <main>; start each
   // one at the top.

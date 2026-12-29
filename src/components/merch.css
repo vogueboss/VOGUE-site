@@ -13,6 +13,10 @@
   overflow: hidden;
 }
 
+.app-shell.page-merch.page-merch-product main {
+  overflow-y: auto;
+}
+
 .merch-page {
   position: relative;
   width: 100%;
