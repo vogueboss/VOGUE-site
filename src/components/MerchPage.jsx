@@ -77,27 +77,18 @@ function ScrambleTitle({ text, token }) {
   const chars = Array.from(text);
 
   useLayoutEffect(() => {
-    // Split the title into words so they can be decoded one after another,
-    // from left to right. Spaces are kept as layout placeholders only.
-    const words = [];
-    let currentWord = [];
-    chars.forEach((char, index) => {
-      if (char === " ") {
-        if (currentWord.length) {
-          words.push(currentWord);
-          currentWord = [];
-        }
-        return;
-      }
-      const el = letterRefs.current[index];
-      const gl = glyphRefs.current[index];
-      if (el && gl) currentWord.push({ index, char, el, gl });
-    });
-    if (currentWord.length) words.push(currentWord);
-
-    const letters = words.flat();
+    const letters = chars
+      .map((char, index) => {
+        if (char === " " || char === "-") return null;
+        const el = letterRefs.current[index];
+        const gl = glyphRefs.current[index];
+        return el && gl ? { index, char, el, gl } : null;
+      })
+      .filter(Boolean);
 
     const reset = () => {
+      const title = titleRef.current;
+      if (title) title.style.clipPath = "none";
       letters.forEach(({ char, el, gl }) => {
         el.style.opacity = "1";
         el.style.transform = "none";
@@ -114,35 +105,20 @@ function ScrambleTitle({ text, token }) {
     const title = titleRef.current;
     if (!title || letters.length === 0) return undefined;
 
-    letters.forEach(({ el }) => {
-      el.style.opacity = "0";
+    letters.forEach(({ el, gl }) => {
+      el.style.opacity = "1";
       el.style.transform = "none";
+      gl.textContent = GLYPHS[Math.floor(Math.random() * GLYPHS.length)];
     });
+    title.style.clipPath = "inset(0 50% 0 50%)";
 
-    // Center-out motion: each ring of letters starts from the centre after the
-    // previous, inner ring has reached its final position.
-    const titleRect = title.getBoundingClientRect();
-    const centerX = titleRect.left + titleRect.width / 2;
-    const wordDuration = SCRAMBLE_MS / Math.max(1, words.length);
-    let wordOffset = 0;
-    for (const wordLetters of words) {
-      const visibleCount = wordLetters.length;
-      const distances = wordLetters.map((_, k) => (
-        Math.abs(k + 0.5 - visibleCount / 2) - 0.5
-      ));
-      const maxDistance = Math.max(0, ...distances);
-      const ringCount = maxDistance + 1;
-      const ringDuration = wordDuration / ringCount;
-      wordLetters.forEach((item, k) => {
-        const rect = item.el.getBoundingClientRect();
-        const letterCenter = rect.left + rect.width / 2;
-        item.shift = centerX - letterCenter;
-        item.startAt = wordOffset + distances[k] * ringDuration;
-        item.fixAt = item.startAt + ringDuration;
-      });
-      wordOffset += wordDuration;
-    }
-    const totalDuration = wordOffset;
+    const revealMs = SCRAMBLE_MS * 0.4;
+    const decodeMs = SCRAMBLE_MS * 0.6;
+    const slot = decodeMs / letters.length;
+    letters.forEach((item, k) => {
+      item.fixAt = revealMs + (k + 1) * slot;
+    });
+    const totalDuration = SCRAMBLE_MS;
 
     const start = performance.now();
     let lastRandom = 0;
@@ -159,12 +135,19 @@ function ScrambleTitle({ text, token }) {
       const elapsed = now - start;
       const randomTick = now - lastRandom >= 16;
       if (randomTick) lastRandom = now;
-      let allFixed = true;
 
+      if (elapsed < revealMs) {
+        const local = Math.min(1, elapsed / revealMs);
+        const eased = 1 - Math.pow(1 - local, 3);
+        const inset = (1 - eased) * 50;
+        title.style.clipPath = "inset(0 " + inset.toFixed(3) + "% 0 " + inset.toFixed(3) + "%)";
+      } else {
+        title.style.clipPath = "inset(0 0% 0 0%)";
+      }
+
+      let allFixed = true;
       for (const item of letters) {
         if (elapsed >= item.fixAt) {
-          item.el.style.opacity = "1";
-          item.el.style.transform = "none";
           item.gl.textContent = item.char;
           continue;
         }
@@ -172,16 +155,6 @@ function ScrambleTitle({ text, token }) {
         if (randomTick) {
           item.gl.textContent = GLYPHS[Math.floor(Math.random() * GLYPHS.length)];
         }
-        if (elapsed < item.startAt) {
-          item.el.style.opacity = "0";
-          item.el.style.transform = `translateX(${item.shift.toFixed(2)}px)`;
-          continue;
-        }
-        const fixDuration = item.fixAt - item.startAt;
-        const local = Math.min(1, Math.max(0, (elapsed - item.startAt) / fixDuration));
-        const eased = 1 - Math.pow(1 - local, 3);
-        item.el.style.opacity = String(Math.min(1, local * 3.5));
-        item.el.style.transform = `translateX(${(item.shift * (1 - eased)).toFixed(2)}px)`;
       }
 
       if (elapsed >= totalDuration || allFixed) {
@@ -193,7 +166,6 @@ function ScrambleTitle({ text, token }) {
     };
 
     rafRef.current = requestAnimationFrame(tick);
-    // Guarantees the final title even when animation frames are throttled.
     fallback = window.setTimeout(() => {
       cancelAnimationFrame(rafRef.current);
       finish();
@@ -209,15 +181,15 @@ function ScrambleTitle({ text, token }) {
     <h2 ref={titleRef} className="merch-title" aria-label={text} aria-live="polite">
       {chars.map((char, index) => (
         <span
-          key={`${char}:${index}`}
-          className={`merch-title__char${char === " " ? " is-space" : ""}`}
+          key={char + ":" + index}
+          className={"merch-title__char" + (char === " " ? " is-space" : "")}
           ref={(element) => {
             letterRefs.current[index] = element;
           }}
           aria-hidden="true"
         >
-          <span className="merch-title__sizer">{char === " " ? "\u00A0" : char}</span>
-          {char !== " " ? (
+          <span className="merch-title__sizer">{char === " " ? " " : char}</span>
+          {char !== " " && char !== "-" ? (
             <span
               className="merch-title__glyph"
               ref={(element) => {
