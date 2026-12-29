@@ -63,33 +63,40 @@ function VideoHero() {
   );
 }
 
-function MerchCard({ product }) {
-  const [active, setActive] = useState(false);
 
-  const handlePointerEnter = useCallback((event) => {
-    if (event.pointerType !== "mouse") return;
-    setActive(true);
-  }, []);
-
-  const handlePointerLeave = useCallback((event) => {
-    if (event.pointerType !== "mouse") return;
-    setActive(false);
-  }, []);
-
-  const handleClick = useCallback((event) => {
-    event.preventDefault();
-    navigate(`/merch/${product.slug}`);
-  }, [product.slug]);
-
+function MerchCard({ product, offset, cardSize, step, dragging, isActive, onSelect }) {
+  const distance = Math.min(Math.abs(offset), 2);
+  const scale = 1 - Math.min(distance, 1) * 0.22;
+  const opacity = distance >= 1.5 ? 0 : Math.max(0, 1 - distance * 0.45);
+  const rotateY = Math.max(-22, Math.min(22, -offset * 18));
+  const transform =
+    `translate(-50%, -50%) translateX(${(offset * step).toFixed(2)}px) `
+    + `scale(${scale.toFixed(3)}) rotateY(${rotateY.toFixed(2)}deg)`;
   const image = product.images?.[0];
+
+  const handleClick = (event) => {
+    event.preventDefault();
+    onSelect(event, product);
+  };
 
   return (
     <a
-      className={`merch-card${active ? " is-active" : ""}`}
+      className={`merch-card${isActive ? " is-active" : ""}`}
       href={`#/merch/${product.slug}`}
       onClick={handleClick}
-      onPointerEnter={handlePointerEnter}
-      onPointerLeave={handlePointerLeave}
+      onDragStart={(event) => event.preventDefault()}
+      style={{
+        width: `${cardSize}px`,
+        transform,
+        opacity,
+        zIndex: Math.round(20 - distance * 5),
+        transition: dragging
+          ? "none"
+          : "transform 0.58s cubic-bezier(0.22, 0.8, 0.24, 1), opacity 0.5s ease",
+      }}
+      aria-label={`${product.title} — ${product.category}`}
+      aria-current={isActive ? "true" : undefined}
+      tabIndex={isActive ? 0 : -1}
     >
       <div className="merch-card__media">
         {image ? (
@@ -102,14 +109,140 @@ function MerchCard({ product }) {
           />
         ) : null}
         <span className="merch-card__shade" aria-hidden="true" />
+        <div className="merch-card__caption">
+          <h2 className="merch-card__title">{product.title}</h2>
+          <p className="merch-card__category">{product.category}</p>
+        </div>
       </div>
-      <h2 className="merch-card__title">{product.title}</h2>
-      <p className="merch-card__category">{product.category}</p>
     </a>
   );
 }
 
 function MerchCatalog() {
+  const count = MERCH_PRODUCTS.length;
+  const viewportRef = useRef(null);
+  const [metrics, setMetrics] = useState({ card: 320, step: 256 });
+  const [position, setPosition] = useState(0);
+  const [dragDx, setDragDx] = useState(0);
+  const [dragging, setDragging] = useState(false);
+  const positionRef = useRef(0);
+  const dragRef = useRef(null);
+  const suppressClickRef = useRef(false);
+  const wheelLockRef = useRef(false);
+  const wheelTimerRef = useRef(0);
+
+  const activeIndex = ((Math.round(position) % count) + count) % count;
+
+  useEffect(() => {
+    positionRef.current = position;
+  }, [position]);
+
+  useEffect(() => {
+    const element = viewportRef.current;
+    if (!element) return undefined;
+    const measure = () => {
+      const containerWidth = element.clientWidth;
+      if (!containerWidth) return;
+      const viewportWidth = window.innerWidth || containerWidth;
+      const card = viewportWidth < 640
+        ? Math.max(200, Math.min(300, viewportWidth * 0.62))
+        : Math.max(260, Math.min(520, viewportWidth * 0.34));
+      setMetrics({ card, step: containerWidth / 2 });
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    const element = viewportRef.current;
+    if (!element) return undefined;
+    const onWheel = (event) => {
+      const delta = Math.abs(event.deltaY) >= Math.abs(event.deltaX) ? event.deltaY : event.deltaX;
+      if (Math.abs(delta) < 1) return;
+      // The wheel over the carousel switches products instead of scrolling the page.
+      event.preventDefault();
+      if (wheelLockRef.current || Math.abs(delta) < 4) return;
+      wheelLockRef.current = true;
+      const direction = delta > 0 ? 1 : -1;
+      setPosition((value) => Math.max(0, Math.min(count - 1, Math.round(value) + direction)));
+      window.clearTimeout(wheelTimerRef.current);
+      wheelTimerRef.current = window.setTimeout(() => {
+        wheelLockRef.current = false;
+      }, 550);
+    };
+    element.addEventListener("wheel", onWheel, { passive: false });
+    return () => {
+      element.removeEventListener("wheel", onWheel);
+      window.clearTimeout(wheelTimerRef.current);
+    };
+  }, []);
+
+  const handlePointerDown = (event) => {
+    if (event.pointerType === "mouse" && event.button !== 0) return;
+    dragRef.current = {
+      id: event.pointerId,
+      x: event.clientX,
+      startPos: positionRef.current,
+      moved: false,
+    };
+    try {
+      event.currentTarget.setPointerCapture(event.pointerId);
+    } catch {
+      // Pointer capture can fail on some touch devices; dragging still works.
+    }
+    setDragDx(0);
+    setDragging(true);
+  };
+
+  const handlePointerMove = (event) => {
+    const drag = dragRef.current;
+    if (!drag || drag.id !== event.pointerId) return;
+    const dx = event.clientX - drag.x;
+    if (Math.abs(dx) > 6) drag.moved = true;
+    setDragDx(dx);
+  };
+
+  const finishDrag = (event) => {
+    const drag = dragRef.current;
+    if (!drag || drag.id !== event.pointerId) return;
+    dragRef.current = null;
+    try {
+      event.currentTarget.releasePointerCapture(event.pointerId);
+    } catch {
+      // Ignore release errors.
+    }
+    if (drag.moved) {
+      suppressClickRef.current = true;
+      window.setTimeout(() => {
+        suppressClickRef.current = false;
+      }, 60);
+    }
+    const dx = drag.moved ? dragDx : 0;
+    const raw = drag.startPos - dx / metrics.step;
+    setDragDx(0);
+    setDragging(false);
+    setPosition(Math.max(0, Math.min(count - 1, Math.round(raw))));
+  };
+
+  const handleCardSelect = (event, product) => {
+    if (suppressClickRef.current) {
+      event.preventDefault();
+      return;
+    }
+    const index = MERCH_PRODUCTS.indexOf(product);
+    const delta = index - positionRef.current;
+    if (Math.abs(delta) > 0.01) {
+      // A side card first moves to the centre; only the centre card opens the product.
+      setPosition(Math.max(0, Math.min(count - 1, index)));
+      return;
+    }
+    navigate(`/merch/${product.slug}`);
+  };
+
+  const visualPosition = position - dragDx / metrics.step;
+
   return (
     <section className="merch-catalog" aria-labelledby="merch-catalog-title">
       <div className="merch-catalog__inner">
@@ -119,12 +252,32 @@ function MerchCatalog() {
           </h2>
           <p className="merch-catalog__categories">APPAREL · RECORDS · LIMITED OBJECTS</p>
         </header>
-        <div className="merch-grid">
-          {MERCH_PRODUCTS.map((product) => (
-            <MerchCard key={product.id} product={product} />
+      </div>
+      <div
+        ref={viewportRef}
+        className={`merch-carousel${dragging ? " is-dragging" : ""}`}
+        style={{ "--merch-card-size": `${metrics.card}px` }}
+        onPointerDown={handlePointerDown}
+        onPointerMove={handlePointerMove}
+        onPointerUp={finishDrag}
+        onPointerCancel={finishDrag}
+      >
+        <div className="merch-carousel__track">
+          {MERCH_PRODUCTS.map((product, index) => (
+            <MerchCard
+              key={product.id}
+              product={product}
+              offset={index - visualPosition}
+              cardSize={metrics.card}
+              step={metrics.step}
+              dragging={dragging}
+              isActive={index === activeIndex}
+              onSelect={handleCardSelect}
+            />
           ))}
         </div>
       </div>
+      <p className="merch-catalog__hint">DRAG · SCROLL · SWIPE</p>
     </section>
   );
 }
