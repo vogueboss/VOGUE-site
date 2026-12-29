@@ -14,7 +14,8 @@ function prefersReducedMotion() {
 }
 
 function formatMoney(value) {
-  return Number(value || 0).toFixed(2);
+  if (typeof value !== "number") return "—";
+  return `${new Intl.NumberFormat("ru-RU").format(value)} ₽`;
 }
 
 function selectedSizeFor(product, item) {
@@ -45,17 +46,18 @@ export default function BagPage() {
           if (!product) return null;
           const quantity = Math.min(9, Math.max(1, Number(item.quantity) || 1));
           const price =
-            typeof item.price === "number"
-              ? item.price
-              : typeof product.price === "number"
-                ? product.price
+            typeof product.price === "number"
+              ? product.price
+              : typeof item.price === "number"
+                ? item.price
                 : null;
           return {
             id: item.id,
             product,
             quantity,
             price,
-            size: selectedSizeFor(product, item),
+            size: item.size || selectedSizeFor(product, item),
+            key: `${item.id}::${item.size || selectedSizeFor(product, item) || ""}`,
           };
         })
         .filter(Boolean),
@@ -100,25 +102,26 @@ export default function BagPage() {
     }, 500);
   }, [subtotalText, totalText]);
 
-  const increment = useCallback((id, quantity) => {
-    updateQuantity(id, Math.min(9, quantity + 1));
+  const increment = useCallback((id, size, quantity) => {
+    updateQuantity(id, size, Math.min(9, quantity + 1));
   }, [updateQuantity]);
 
-  const decrement = useCallback((id, quantity) => {
-    updateQuantity(id, Math.max(1, quantity - 1));
+  const decrement = useCallback((id, size, quantity) => {
+    updateQuantity(id, size, Math.max(1, quantity - 1));
   }, [updateQuantity]);
 
-  const handleRemove = useCallback((id) => {
+  const handleRemove = useCallback((id, size) => {
+    const key = `${id}::${size || ""}`;
     setRemoving((current) => {
       const next = new Set(current);
-      next.add(id);
+      next.add(key);
       return next;
     });
     window.setTimeout(() => {
-      removeItem(id);
+      removeItem(id, size);
       setRemoving((current) => {
         const next = new Set(current);
-        next.delete(id);
+        next.delete(key);
         return next;
       });
     }, 320);
@@ -166,10 +169,10 @@ export default function BagPage() {
 
           <div className="bag-rows">
             {rows.map((row) => {
-              const isRemoving = removing.has(row.id);
+              const isRemoving = removing.has(row.key);
               return (
                 <article
-                  key={row.id}
+                  key={row.key}
                   className={`bag-row${isRemoving ? " is-removing" : ""}`}
                 >
                   <img
@@ -188,7 +191,7 @@ export default function BagPage() {
                     <button
                       type="button"
                       className="bag-qty__button"
-                      onClick={() => decrement(row.id, row.quantity)}
+                      onClick={() => decrement(row.id, row.size, row.quantity)}
                       disabled={row.quantity <= 1}
                       aria-label="Decrease quantity"
                     >
@@ -198,7 +201,7 @@ export default function BagPage() {
                     <button
                       type="button"
                       className="bag-qty__button"
-                      onClick={() => increment(row.id, row.quantity)}
+                      onClick={() => increment(row.id, row.size, row.quantity)}
                       disabled={row.quantity >= 9}
                       aria-label="Increase quantity"
                     >
@@ -211,7 +214,7 @@ export default function BagPage() {
                   <button
                     type="button"
                     className="bag-row__remove"
-                    onClick={() => handleRemove(row.id)}
+                    onClick={() => handleRemove(row.id, row.size)}
                     aria-label={`Remove ${row.product.title}`}
                   >
                     ✕

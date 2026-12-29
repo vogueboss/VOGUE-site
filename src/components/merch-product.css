@@ -213,6 +213,23 @@
   padding: 48px;
 }
 
+.merch-product-price {
+  margin: 18px 0 0;
+  font-family: var(--mono);
+  font-size: 16px;
+  letter-spacing: 0.08em;
+  color: #fff;
+}
+
+.merch-product-hint {
+  margin: 10px 0 0;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #c8102e;
+}
+
 .mono {
   font-family: var(--mono);
 }

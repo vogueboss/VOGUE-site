@@ -7,15 +7,26 @@ const CartContext = createContext({
   count: 0,
   addItem: () => {},
   removeItem: () => {},
+  updateQuantity: () => {},
   clear: () => {},
 });
+
+function normalizeItem(item) {
+  if (!item || typeof item !== "object") return null;
+  const id = item.id;
+  if (typeof id !== "string" || !id) return null;
+  const quantity = Math.min(9, Math.max(1, Math.round(Number(item.quantity) || 1)));
+  const size = typeof item.size === "string" && item.size ? item.size : null;
+  return { id, size, quantity };
+}
 
 export function CartProvider({ children }) {
   const [items, setItems] = useState(() => {
     try {
       const raw = window.localStorage.getItem(STORAGE_KEY);
       const parsed = raw ? JSON.parse(raw) : [];
-      return Array.isArray(parsed) ? parsed : [];
+      if (!Array.isArray(parsed)) return [];
+      return parsed.map(normalizeItem).filter(Boolean);
     } catch {
       return [];
     }
@@ -29,30 +40,50 @@ export function CartProvider({ children }) {
     }
   }, [items]);
 
-  const addItem = useCallback((product, quantity = 1) => {
+  const addItem = useCallback((product, quantityOrOptions = 1) => {
+    if (!product || !product.id) return;
+    let quantity = 1;
+    let size = null;
+    if (typeof quantityOrOptions === "number") {
+      quantity = quantityOrOptions;
+    } else if (quantityOrOptions && typeof quantityOrOptions === "object") {
+      quantity = quantityOrOptions.quantity ?? 1;
+      size = quantityOrOptions.size ?? null;
+    }
+    const nextQuantity = Math.min(9, Math.max(1, Math.round(Number(quantity) || 1)));
     setItems((current) => {
-      const existing = current.find((item) => item.id === product.id);
-      if (existing) {
-        return current.map((item) =>
-          item.id === product.id
-            ? { ...item, quantity: item.quantity + quantity }
+      const index = current.findIndex(
+        (item) => item.id === product.id && (item.size ?? null) === (size ?? null),
+      );
+      if (index >= 0) {
+        return current.map((item, i) =>
+          i === index
+            ? { ...item, quantity: Math.min(9, (item.quantity || 0) + nextQuantity) }
             : item,
         );
       }
-      return [...current, { id: product.id, quantity }];
+      return [...current, { id: product.id, size, quantity: nextQuantity }];
     });
   }, []);
 
-  const removeItem = useCallback((productId) => {
-    setItems((current) => current.filter((item) => item.id !== productId));
+  const removeItem = useCallback((productId, size) => {
+    setItems((current) =>
+      current.filter((item) => {
+        if (item.id !== productId) return true;
+        if (size === undefined) return false;
+        return (item.size ?? null) !== (size ?? null);
+      }),
+    );
   }, []);
 
-  const updateQuantity = useCallback((productId, quantity) => {
+  const updateQuantity = useCallback((productId, size, quantity) => {
     const nextQuantity = Math.min(9, Math.max(1, Math.round(Number(quantity) || 1)));
     setItems((current) =>
-      current.map((item) =>
-        item.id === productId ? { ...item, quantity: nextQuantity } : item,
-      ),
+      current.map((item) => {
+        if (item.id !== productId) return item;
+        if (size !== undefined && (item.size ?? null) !== (size ?? null)) return item;
+        return { ...item, quantity: nextQuantity };
+      }),
     );
   }, []);
 

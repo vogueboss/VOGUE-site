@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { goBack } from "../hooks/useHashRoute.js";
+import { useCart } from "../context/CartContext.jsx";
 import { shuffle } from "../utils/scramble.js";
 import "./merch-product.css";
 
@@ -57,14 +58,43 @@ export default function MerchProductPage({ product, onBack }) {
     const fallback = product?.cover || product?.images?.[0] || product?.image;
     return fallback ? [{ label: "FRONT", src: fallback }] : [];
   }, [product]);
-  const cta = product?.cta || product?.purchase?.label || "COMING SOON";
+  const cta = product?.cta || product?.purchase?.label || "ADD TO BAG";
   const hasRotation = views.length === 4;
+  const price = typeof product?.price === "number" ? product.price : null;
+
+  const { addItem } = useCart();
+  const [added, setAdded] = useState(false);
+  const [sizeHint, setSizeHint] = useState(false);
+  const addLockRef = useRef(false);
+
+  const formatPrice = useCallback((value) => {
+    if (typeof value !== "number") return "—";
+    return `${new Intl.NumberFormat("ru-RU").format(value)} ₽`;
+  }, []);
 
   const [selectedSize, setSelectedSize] = useState(
     sizes.find((size) => size.state === "selected")?.label ||
       sizes.find((size) => size.state !== "out")?.label ||
       null,
   );
+
+  const handleAddToBag = useCallback(() => {
+    if (addLockRef.current) return;
+    const requiresSize = sizes.length > 0;
+    if (requiresSize && !selectedSize) {
+      setSizeHint(true);
+      window.setTimeout(() => setSizeHint(false), 2000);
+      return;
+    }
+    addLockRef.current = true;
+    addItem(product, { size: selectedSize, quantity: 1 });
+    setAdded(true);
+    window.setTimeout(() => setAdded(false), 1500);
+    window.setTimeout(() => {
+      addLockRef.current = false;
+    }, 400);
+  }, [addItem, product, selectedSize, sizes.length]);
+
   const [missingImage, setMissingImage] = useState(null);
   const [ready, setReady] = useState(false);
 
@@ -373,8 +403,21 @@ export default function MerchProductPage({ product, onBack }) {
             </div>
           ) : null}
 
-          <button type="button" className="merch-product-button">
-            {cta}
+          {price !== null ? (
+            <p className="merch-product-price">{formatPrice(price)}</p>
+          ) : null}
+
+          {sizeHint ? (
+            <p className="merch-product-hint">Select a size</p>
+          ) : null}
+
+          <button
+            type="button"
+            className="merch-product-button"
+            onClick={handleAddToBag}
+            disabled={added}
+          >
+            {added ? "ADDED TO BAG" : cta}
           </button>
         </aside>
       </main>
