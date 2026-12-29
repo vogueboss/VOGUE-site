@@ -469,10 +469,6 @@ export default function MerchProductPage({ product, onBack }) {
             </div>
           ) : null}
 
-          {price !== null ? (
-            <p className="merch-product-price">{formatPrice(price)}</p>
-          ) : null}
-
           {sizeHint ? (
             <p className="merch-product-hint">Select a size</p>
           ) : null}
@@ -483,7 +479,12 @@ export default function MerchProductPage({ product, onBack }) {
             onClick={handleAddToBag}
             disabled={added}
           >
-            {added ? "ADDED TO BAG" : cta}
+            <span className="merch-product-button-label">
+              {added ? "ADDED TO BAG" : cta}
+            </span>
+            {price !== null ? (
+              <span className="merch-product-button-price">{formatPrice(price)}</span>
+            ) : null}
           </button>
         </aside>
       </main>
