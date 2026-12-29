@@ -61,7 +61,7 @@
 
 .global-header__cross {
   display: block;
-  height: clamp(38px, 3.4vw, 56px);
+  height: calc(clamp(38px, 3.4vw, 56px) * 1.05);
   width: auto;
   aspect-ratio: 435 / 705;
   background: #C8303F;
