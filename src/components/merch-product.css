@@ -1,6 +1,7 @@
 .merch-product-page {
   position: relative;
   min-height: 100%;
+  height: 100%;
   background: #000;
   color: #fff;
 }
@@ -22,17 +23,22 @@
 
 .merch-product-main {
   position: relative;
+  height: 100%;
   min-height: 100%;
 }
 
 .merch-product-stage {
   position: absolute;
-  left: calc(47.5vw - 33.35vh - 15px);
+  left: calc(47.5vw - 33.35vh);
   top: 50%;
   height: 70vh;
   aspect-ratio: 13 / 20;
   transform: translateY(-46%);
   z-index: 1;
+}
+
+.merch-product-stage:not(.is-ready) img {
+  opacity: 0 !important;
 }
 
 .merch-product-missing {
@@ -79,17 +85,18 @@
 
 .merch-product-view {
   position: absolute;
-  left: calc(47.5vw - 21.4vh - 15px);
+  left: calc(47.5vw - 21.4vh);
   bottom: 9vh;
   font-size: 12px;
   letter-spacing: 0.32em;
   white-space: pre;
   z-index: 2;
+  font-family: var(--mono);
 }
 
 .merch-product-info {
   position: absolute;
-  left: calc(52.5vw - 15px);
+  left: 52.5vw;
   top: 50%;
   transform: translateY(-50%);
   width: 380px;
@@ -104,6 +111,7 @@
   border-bottom: 1px solid #1d1d1d;
   padding-bottom: 12px;
   gap: 12px;
+  font-family: var(--mono);
 }
 
 .merch-product-title {
@@ -122,6 +130,7 @@
   border-collapse: collapse;
   font-size: 11px;
   margin: 26px 0;
+  font-family: var(--mono);
 }
 
 .merch-product-specs td {
@@ -225,6 +234,12 @@
 @media (max-width: 760px) {
   .merch-product-page {
     min-height: 100%;
+    height: auto;
+  }
+
+  .merch-product-main {
+    height: auto;
+    min-height: 0;
   }
 
   .merch-product-stage {

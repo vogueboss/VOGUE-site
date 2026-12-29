@@ -34,6 +34,10 @@ export function shuffle({ text = "", duration = 1, delay = 0, delayResolve = 0.2
     let out = "";
     for (let i = 0; i < text.length; i++) {
       let c = chars[i];
+      if (c === "\n") {
+        out += c;
+        continue;
+      }
       if (i >= shown) c = " ";
       if (c !== " " && i >= resolved) {
         c = GLYPHS[Math.floor(Math.random() * GLYPHS.length)];

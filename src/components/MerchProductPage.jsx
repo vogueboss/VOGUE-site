@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useRef, useState } from "react";
-import { goBack, navigate } from "../hooks/useHashRoute.js";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { goBack } from "../hooks/useHashRoute.js";
 import { shuffle } from "../utils/scramble.js";
 import "./merch-product.css";
 
@@ -42,18 +42,21 @@ export default function MerchProductPage({ product, onBack }) {
   const season = product?.season || "—";
   const specs = Array.isArray(product?.specs) ? product.specs : [];
   const sizes = Array.isArray(product?.sizes) ? product.sizes.map(normalizeSize) : [];
-  const views = Array.isArray(product?.views) && product.views.length
-    ? product.views
-    : product?.views && typeof product.views === "object"
-      ? [
-          { label: "FRONT", src: product.views.front },
-          { label: "LEFT", src: product.views.left },
-          { label: "BACK", src: product.views.back },
-          { label: "RIGHT", src: product.views.right },
-        ].filter((view) => view.src)
-      : product?.cover || product?.images?.[0] || product?.image
-        ? [{ label: "FRONT", src: product.cover || product.images?.[0] || product.image }]
-        : [];
+  const views = useMemo(() => {
+    if (Array.isArray(product?.views) && product.views.length) {
+      return product.views;
+    }
+    if (product?.views && typeof product.views === "object") {
+      return [
+        { label: "FRONT", src: product.views.front },
+        { label: "LEFT", src: product.views.left },
+        { label: "BACK", src: product.views.back },
+        { label: "RIGHT", src: product.views.right },
+      ].filter((view) => view.src);
+    }
+    const fallback = product?.cover || product?.images?.[0] || product?.image;
+    return fallback ? [{ label: "FRONT", src: fallback }] : [];
+  }, [product]);
   const cta = product?.cta || product?.purchase?.label || "COMING SOON";
   const hasRotation = views.length === 4;
 
@@ -63,6 +66,7 @@ export default function MerchProductPage({ product, onBack }) {
       null,
   );
   const [missingImage, setMissingImage] = useState(null);
+  const [ready, setReady] = useState(false);
 
   const stageRef = useRef(null);
   const titleRef = useRef(null);
@@ -103,15 +107,20 @@ export default function MerchProductPage({ product, onBack }) {
       }
 
       if (viewRef.current) {
-        shuffle({
-          text: `View — ${views[current].label}`,
-          duration: 0.7,
-          delayResolve: 0.2,
-          fps: 30,
-          onUpdate: (value) => {
-            if (viewRef.current) viewRef.current.innerText = value;
-          },
-        });
+        const viewText = `View — ${views[current].label}`;
+        if (reducedMotion) {
+          viewRef.current.innerText = viewText;
+        } else {
+          shuffle({
+            text: viewText,
+            duration: 0.7,
+            delayResolve: 0.2,
+            fps: 30,
+            onUpdate: (value) => {
+              if (viewRef.current) viewRef.current.innerText = value;
+            },
+          });
+        }
       }
 
       if (stageRef.current) {
@@ -121,37 +130,61 @@ export default function MerchProductPage({ product, onBack }) {
         );
       }
     },
-    [hasRotation, title, views],
+    [hasRotation, title, views, reducedMotion],
   );
 
   useEffect(() => {
     setMissingImage(null);
+    setReady(false);
   }, [product?.id]);
 
+  // Preload all four views; reveal the mannequin once the first image loads.
   useEffect(() => {
-    views.forEach((view) => {
+    let cancelled = false;
+    views.forEach((view, index) => {
       const image = new Image();
+      const handleLoad = () => {
+        if (cancelled) return;
+        if (index === 0) setReady(true);
+      };
+      const handleError = () => {
+        if (cancelled) return;
+        if (index === 0) {
+          setMissingImage(view.src);
+          console.error(`MERCH image failed to load: ${view.src}`);
+        }
+      };
+      image.onload = handleLoad;
+      image.onerror = handleError;
       image.src = view.src;
+      if (image.complete && image.naturalWidth > 0) {
+        handleLoad();
+      }
     });
+    return () => {
+      cancelled = true;
+    };
   }, [views]);
 
   useEffect(() => {
     if (titleRef.current) {
       titleRef.current.innerText = title;
-      shuffle({
-        text: title,
-        duration: 1,
-        delayResolve: 0.2,
-        fps: 30,
-        onUpdate: (value) => {
-          if (titleRef.current) titleRef.current.innerText = value;
-        },
-      });
+      if (!reducedMotion) {
+        shuffle({
+          text: title,
+          duration: 1,
+          delayResolve: 0.2,
+          fps: 30,
+          onUpdate: (value) => {
+            if (titleRef.current) titleRef.current.innerText = value;
+          },
+        });
+      }
     }
     if (viewRef.current) {
       viewRef.current.innerText = `View — ${views[0]?.label || "FRONT"}`;
     }
-  }, [title, views]);
+  }, [title, views, reducedMotion]);
 
   useEffect(() => {
     const onWheel = (event) => {
@@ -166,8 +199,24 @@ export default function MerchProductPage({ product, onBack }) {
 
     const onKeyDown = (event) => {
       if (!hasRotation) return;
-      if (["ArrowDown", "ArrowRight"].includes(event.key)) rotate(1);
-      if (["ArrowUp", "ArrowLeft"].includes(event.key)) rotate(-1);
+      const target = event.target;
+      if (
+        target &&
+        (target.tagName === "INPUT" ||
+          target.tagName === "TEXTAREA" ||
+          target.tagName === "SELECT" ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
+      if (["ArrowDown", "ArrowRight"].includes(event.key)) {
+        event.preventDefault();
+        rotate(1);
+      }
+      if (["ArrowUp", "ArrowLeft"].includes(event.key)) {
+        event.preventDefault();
+        rotate(-1);
+      }
     };
 
     window.addEventListener("wheel", onWheel, { passive: false });
@@ -208,14 +257,18 @@ export default function MerchProductPage({ product, onBack }) {
       <BackLink onClick={onBack} />
       <main className="merch-product-main">
         <section
-          className="merch-product-stage"
+          className={
+            "merch-product-stage" + (ready ? " is-ready" : "")
+          }
           ref={stageRef}
-          aria-label={`${title}, view: ${views[0].label}`}
+          aria-label={`${title}, view: ${views[0]?.label || "FRONT"}`}
           onTouchStart={handleTouchStart}
           onTouchEnd={handleTouchEnd}
         >
           {missingImage ? (
-            <p className="merch-product-missing mono">Image not found: {missingImage}</p>
+            <p className="merch-product-missing mono">
+              Image not found: {missingImage}
+            </p>
           ) : null}
           {hasRotation ? (
             views.map((view, index) => (
@@ -228,6 +281,9 @@ export default function MerchProductPage({ product, onBack }) {
                 src={view.src}
                 alt={`${title} — ${view.label}`}
                 draggable="false"
+                onLoad={() => {
+                  if (index === 0) setReady(true);
+                }}
                 onError={(event) => {
                   event.currentTarget.style.display = "none";
                   setMissingImage(view.src);
@@ -238,13 +294,14 @@ export default function MerchProductPage({ product, onBack }) {
           ) : (
             <img
               className="on"
-              src={views[0].src}
+              src={views[0]?.src}
               alt={title}
               draggable="false"
+              onLoad={() => setReady(true)}
               onError={(event) => {
                 event.currentTarget.style.display = "none";
-                setMissingImage(views[0].src);
-                console.error(`MERCH image failed to load: ${views[0].src}`);
+                setMissingImage(views[0]?.src);
+                console.error(`MERCH image failed to load: ${views[0]?.src}`);
               }}
             />
           )}
@@ -252,10 +309,12 @@ export default function MerchProductPage({ product, onBack }) {
 
         {hasRotation ? (
           <div className="merch-product-view mono" ref={viewRef}>
-            View — {views[0].label}
+            View — {views[0]?.label || "FRONT"}
           </div>
         ) : (
-          <div className="merch-product-view mono">View — {views[0].label}</div>
+          <div className="merch-product-view mono">
+            View — {views[0]?.label || "FRONT"}
+          </div>
         )}
 
         <aside className="merch-product-info">
@@ -288,6 +347,8 @@ export default function MerchProductPage({ product, onBack }) {
                   key={size.label}
                   role="radio"
                   aria-checked={selectedSize === size.label}
+                  aria-disabled={size.state === "out"}
+                  tabIndex={size.state === "out" ? -1 : 0}
                   className={
                     "merch-product-size" +
                     (size.state === "out" ? " is-out" : "") +
@@ -295,6 +356,15 @@ export default function MerchProductPage({ product, onBack }) {
                   }
                   onClick={() => {
                     if (size.state !== "out") setSelectedSize(size.label);
+                  }}
+                  onKeyDown={(event) => {
+                    if (
+                      (event.key === "Enter" || event.key === " ") &&
+                      size.state !== "out"
+                    ) {
+                      event.preventDefault();
+                      setSelectedSize(size.label);
+                    }
                   }}
                 >
                   {size.label}
