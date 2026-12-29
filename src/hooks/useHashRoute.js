@@ -44,6 +44,17 @@ function parseHash() {
     return { type: "music" };
   }
 
+  if (first === "merch") {
+    const parts = segments.slice(1);
+    if (parts[0] === "product" && parts[1]) {
+      return { type: "merch-product", slug: parts.slice(1).join("/") };
+    }
+    if (parts[0]) {
+      return { type: "merch-product", slug: parts.join("/") };
+    }
+    return { type: "merch" };
+  }
+
   if (segments.length === 1 && SECTIONS.includes(first)) {
     return { type: first };
   }

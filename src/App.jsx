@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import Header from "./components/Header.jsx";
 import Home from "./components/Home.jsx";
+import MerchPage from "./components/MerchPage.jsx";
 import MusicPage from "./components/MusicPage.jsx";
 import Player from "./components/Player.jsx";
 import SectionPlaceholder from "./components/SectionPlaceholder.jsx";
@@ -54,19 +55,22 @@ export default function App() {
   const isHome = route.type === "home";
   const isMusic = route.type.startsWith("music");
   const isTour = route.type === "tour";
+  const isMerch = route.type.startsWith("merch");
   const shellClass = isYear
     ? "app-shell"
     : isTour
       ? "app-shell page-tour"
-      : "app-shell page-home home-cinema";
+      : isMerch
+        ? "app-shell page-merch"
+        : "app-shell page-home home-cinema";
 
-  // MUSIC sub-pages and TOUR share the same scrollable <main>; start each one
-  // at the top.
+  // MUSIC sub-pages, TOUR and MERCH share the same scrollable <main>; start each
+  // one at the top.
   useLayoutEffect(() => {
-    if (!isMusic && !isTour) return;
+    if (!isMusic && !isTour && !isMerch) return;
     const main = mainRef.current;
     if (main) main.scrollTop = 0;
-  }, [isMusic, isTour, route.type, route.year, route.title, route.id]);
+  }, [isMusic, isTour, isMerch, route.type, route.year, route.title, route.id, route.slug]);
 
   return (
     <PlayerProvider>
@@ -88,6 +92,8 @@ export default function App() {
             <MusicPage route={route} />
           ) : isTour ? (
             <Tour />
+          ) : isMerch ? (
+            <MerchPage route={route} />
           ) : isYear ? (
             <YearPage year={route.year} key={route.year} />
           ) : (
