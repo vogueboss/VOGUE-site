@@ -12,6 +12,12 @@
   color: #fff;
 }
 
+/* MUSIC uses the shared rounded shell, but its content area must stay pure
+   black instead of the default wine island background. */
+.app-shell.page-music:not(.page-home) main {
+  background: #000;
+}
+
 /* MUSIC main page: Albums and Singles sections. */
 .music-home {
   display: flex;
