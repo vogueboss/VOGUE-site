@@ -96,7 +96,7 @@
   will-change: transform, opacity;
   border: 0;
   background: #050505;
-  transition: transform 1000ms ease, opacity 1000ms ease;
+  transition: none;
   cursor: grab;
 }
 
@@ -124,6 +124,45 @@
   pointer-events: none;
   user-select: none;
   -webkit-user-drag: none;
+}
+
+.merch-card__overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.55);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+  z-index: 2;
+}
+
+.merch-card__buy {
+  color: #fff;
+  font-family: var(--display);
+  font-size: clamp(0.72rem, 0.8vw, 0.95rem);
+  font-weight: 400;
+  letter-spacing: 0.28em;
+  padding-left: 0.28em;
+  line-height: 1;
+  text-transform: uppercase;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.45);
+}
+
+@media (hover: hover) {
+  .merch-card.is-active:hover .merch-card__overlay,
+  .merch-card.is-active:focus-visible .merch-card__overlay {
+    opacity: 1;
+  }
+}
+
+@media (hover: none) {
+  .merch-card.is-active:active .merch-card__overlay {
+    opacity: 1;
+    transition: none;
+  }
 }
 
 /* Caption above the center card. */

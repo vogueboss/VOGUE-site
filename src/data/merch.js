@@ -38,6 +38,26 @@ export const MERCH_PRODUCTS = [
     sizes: [],
     purchase: { status: "coming-soon", label: "COMING SOON" },
   },
+  {
+    id: "modern",
+    slug: "modern",
+    title: "MODERN",
+    category: "APPAREL",
+    images: ["/merch/modern.jpeg"],
+    description: "Details to be announced.",
+    sizes: [],
+    purchase: { status: "coming-soon", label: "COMING SOON" },
+  },
+  {
+    id: "bg",
+    slug: "bg",
+    title: "BG",
+    category: "APPAREL",
+    images: ["/merch/bg.png"],
+    description: "Details to be announced.",
+    sizes: [],
+    purchase: { status: "coming-soon", label: "COMING SOON" },
+  },
 ];
 
 export function findMerchProduct(slug) {

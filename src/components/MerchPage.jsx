@@ -252,15 +252,28 @@ function MerchCarousel({ items, initialIndex, onOpenProduct }) {
   const dragRef = useRef(null);
   const animRef = useRef(null);
   const suppressClickRef = useRef(false);
+  const virtualIndicesRef = useRef(items.map((_, index) => index));
 
   const render = useCallback(() => {
     const cards = cardRefs.current;
     if (!cards.length) return;
     const vw = window.innerWidth;
     const off = vw * 0.4675;
+    const virtualIndices = virtualIndicesRef.current;
     cards.forEach((card, index) => {
       if (!card) return;
-      const distance = wrapIndex(index - posRef.current, count);
+      let virtual = virtualIndices[index];
+      if (typeof virtual !== "number") virtual = index;
+      let distance = virtual - posRef.current;
+      while (distance < -1.5) {
+        virtual += count;
+        distance = virtual - posRef.current;
+      }
+      while (distance > 1.5) {
+        virtual -= count;
+        distance = virtual - posRef.current;
+      }
+      virtualIndices[index] = virtual;
       const absolute = Math.abs(distance);
       const scale =
         absolute <= 1
@@ -271,10 +284,13 @@ function MerchCarousel({ items, initialIndex, onOpenProduct }) {
           ? distance * off
           : Math.sign(distance) * (off + (absolute - 1) * vw * 0.3);
       const opacity =
-        absolute <= 1 ? 1 : Math.max(0, 1 - (absolute - 1) * 2);
+        absolute <= 1
+          ? 1 - absolute * 0.22
+          : Math.max(0, 0.78 - (absolute - 1) * 1.56);
       card.style.transform = `translateX(${x}px) scale(${scale})`;
       card.style.opacity = String(opacity);
       card.style.zIndex = String(Math.round(10 - absolute * 4));
+      card.classList.toggle("is-active", absolute < 0.5);
     });
   }, [count]);
 
@@ -288,7 +304,7 @@ function MerchCarousel({ items, initialIndex, onOpenProduct }) {
       }
       shuffle({
         text,
-        duration: 1,
+        duration: 0.75,
         delay: 0,
         delayResolve: 0.2,
         fps: 30,
@@ -304,7 +320,7 @@ function MerchCarousel({ items, initialIndex, onOpenProduct }) {
     (target) => {
       const from = posRef.current;
       const startTime = performance.now();
-      const duration = reducedMotion ? 300 : 1000;
+      const duration = reducedMotion ? 300 : 750;
       const nextIndex = ((Math.round(target) % count) + count) % count;
 
       if (nextIndex !== activeRef.current) {
@@ -502,6 +518,9 @@ function MerchCarousel({ items, initialIndex, onOpenProduct }) {
                 alt={product.title}
                 draggable="false"
               />
+              <span className="merch-card__overlay" aria-hidden="true">
+                <span className="merch-card__buy">BUY</span>
+              </span>
             </div>
           </button>
         ))}
