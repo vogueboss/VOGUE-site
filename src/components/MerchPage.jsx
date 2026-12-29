@@ -115,23 +115,30 @@ function ScrambleTitle({ text, token }) {
     if (!title || letters.length === 0) return undefined;
 
     letters.forEach(({ el }) => {
-      el.style.opacity = "1";
+      el.style.opacity = "0";
       el.style.transform = "none";
     });
 
-    // Decode the title strictly from left to right. Every letter stays in its
-    // own position from the first frame and keeps scrambling until its own
-    // slot in the sequence is reached.
+    // Center-out motion: each ring of letters starts from the centre after the
+    // previous, inner ring has reached its final position.
+    const titleRect = title.getBoundingClientRect();
+    const centerX = titleRect.left + titleRect.width / 2;
     const wordDuration = SCRAMBLE_MS / Math.max(1, words.length);
     let wordOffset = 0;
     for (const wordLetters of words) {
-      const count = Math.max(1, wordLetters.length);
-      const step = wordDuration / count;
-      const fixDuration = step;
+      const visibleCount = wordLetters.length;
+      const distances = wordLetters.map((_, k) => (
+        Math.abs(k + 0.5 - visibleCount / 2) - 0.5
+      ));
+      const maxDistance = Math.max(0, ...distances);
+      const ringCount = maxDistance + 1;
+      const ringDuration = wordDuration / ringCount;
       wordLetters.forEach((item, k) => {
-        item.shift = 0;
-        item.startAt = wordOffset + k * step;
-        item.fixAt = item.startAt + fixDuration;
+        const rect = item.el.getBoundingClientRect();
+        const letterCenter = rect.left + rect.width / 2;
+        item.shift = centerX - letterCenter;
+        item.startAt = wordOffset + distances[k] * ringDuration;
+        item.fixAt = item.startAt + ringDuration;
       });
       wordOffset += wordDuration;
     }
@@ -165,8 +172,16 @@ function ScrambleTitle({ text, token }) {
         if (randomTick) {
           item.gl.textContent = GLYPHS[Math.floor(Math.random() * GLYPHS.length)];
         }
-        item.el.style.opacity = "1";
-        item.el.style.transform = "none";
+        if (elapsed < item.startAt) {
+          item.el.style.opacity = "0";
+          item.el.style.transform = `translateX(${item.shift.toFixed(2)}px)`;
+          continue;
+        }
+        const fixDuration = item.fixAt - item.startAt;
+        const local = Math.min(1, Math.max(0, (elapsed - item.startAt) / fixDuration));
+        const eased = 1 - Math.pow(1 - local, 3);
+        item.el.style.opacity = String(Math.min(1, local * 3.5));
+        item.el.style.transform = `translateX(${(item.shift * (1 - eased)).toFixed(2)}px)`;
       }
 
       if (elapsed >= totalDuration || allFixed) {
