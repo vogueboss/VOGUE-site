@@ -192,6 +192,51 @@ function MerchProductView({ product, onBack }) {
   );
 }
 
+function MerchBackground() {
+  const [videoSrc, setVideoSrc] = useState(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    const extensions = ["mp4", "webm", "mov", "m4v", "ogv"];
+    (async () => {
+      for (const extension of extensions) {
+        const url = `/merch/merch.${extension}`;
+        try {
+          const response = await fetch(url, { method: "HEAD" });
+          if (!cancelled && response.ok) {
+            setVideoSrc(url);
+            return;
+          }
+        } catch {
+          // Try the next supported extension.
+        }
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  if (!videoSrc) return null;
+
+  return (
+    <div className="merch-background" aria-hidden="true">
+      <video
+        className="merch-background__video"
+        src={videoSrc}
+        muted
+        loop
+        playsInline
+        autoPlay
+        preload="auto"
+        disablePictureInPicture
+        tabIndex={-1}
+      />
+      <span className="merch-background__shade" />
+    </div>
+  );
+}
+
 function MerchCarousel({ items, initialIndex, onOpenProduct }) {
   const count = items.length;
   const reducedMotion = prefersReducedMotion();
@@ -571,6 +616,7 @@ export default function MerchPage({ route }) {
         <MerchProductView product={product} onBack={backToMerch} />
       ) : (
         <div className="merch-page">
+          <MerchBackground />
           <MerchCarousel
             items={MERCH_PRODUCTS}
             initialIndex={initialIndex}

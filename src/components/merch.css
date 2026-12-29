@@ -418,3 +418,33 @@
     transition: none;
   }
 }
+
+/* ---------- Background video ---------- */
+
+.merch-background {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  background: #000;
+  pointer-events: none;
+}
+
+.merch-background__video {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  background: #000;
+  pointer-events: none;
+}
+
+.merch-background__shade {
+  position: absolute;
+  inset: 0;
+  background: rgba(10, 10, 20, 0.12);
+  pointer-events: none;
+}
