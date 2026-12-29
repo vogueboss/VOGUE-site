@@ -177,7 +177,9 @@ function ScrambleTitle({ text, token }) {
           item.gl.textContent = GLYPHS[Math.floor(Math.random() * GLYPHS.length)];
         }
         if (elapsed < item.startAt) {
-          item.el.style.opacity = "0";
+          // Keep not-yet-decoded letters visible and clustered at the centre,
+          // so every word is filled with scrambling glyphs from the start.
+          item.el.style.opacity = "1";
           item.el.style.transform = `translateX(${item.shift.toFixed(2)}px)`;
           continue;
         }

@@ -11,6 +11,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  min-height: clamp(38px, 3.4vw, 56px);
   padding: 0 clamp(20px, 4vw, 48px);
   background: transparent;
   color: #FFFFFF;
@@ -44,9 +45,9 @@
 }
 
 .global-header__cross-link {
-  position: fixed;
-  top: 50%;
+  position: absolute;
   left: 50%;
+  top: 50%;
   transform: translate(-50%, -50%);
   z-index: 90;
   display: block;
@@ -55,7 +56,7 @@
 
 .global-header__cross {
   display: block;
-  height: clamp(78px, 9vw, 150px);
+  height: clamp(38px, 3.4vw, 56px);
   width: auto;
   aspect-ratio: 435 / 705;
   background: #C8303F;
