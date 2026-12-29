@@ -47,6 +47,14 @@
   aspect-ratio: 13 / 20;
   transform: translateY(-46%);
   z-index: 1;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.merch-product-stage.is-dragging {
+  cursor: grabbing;
 }
 
 .merch-product-stage:not(.is-ready) img {

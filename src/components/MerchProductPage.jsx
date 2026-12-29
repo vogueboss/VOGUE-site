@@ -65,7 +65,9 @@ export default function MerchProductPage({ product, onBack }) {
   const { addItem } = useCart();
   const [added, setAdded] = useState(false);
   const [sizeHint, setSizeHint] = useState(false);
+  const [dragging, setDragging] = useState(false);
   const addLockRef = useRef(false);
+  const dragRef = useRef(null);
 
   const formatPrice = useCallback((value) => {
     if (typeof value !== "number") return "—";
@@ -257,6 +259,63 @@ export default function MerchProductPage({ product, onBack }) {
     };
   }, [hasRotation, rotate]);
 
+  const handleDragStart = useCallback((event) => {
+    if (event.pointerType === "touch") return;
+    if (event.button !== 0) return;
+    dragRef.current = {
+      id: event.pointerId,
+      x: event.clientX,
+      moved: false,
+    };
+    setDragging(true);
+    try {
+      event.currentTarget.setPointerCapture(event.pointerId);
+    } catch {
+      // Pointer capture can fail; dragging still works.
+    }
+    event.preventDefault();
+  }, []);
+
+  const handleDragMove = useCallback(
+    (event) => {
+      const drag = dragRef.current;
+      if (!drag || drag.id !== event.pointerId) return;
+      const dx = event.clientX - drag.x;
+      if (Math.abs(dx) < 50) return;
+      rotate(dx < 0 ? 1 : -1);
+      drag.x = event.clientX;
+      drag.moved = true;
+      event.preventDefault();
+    },
+    [rotate],
+  );
+
+  const handleDragEnd = useCallback((event) => {
+    const drag = dragRef.current;
+    if (!drag) return;
+    if (event && drag.id !== event.pointerId) return;
+    dragRef.current = null;
+    setDragging(false);
+    try {
+      if (event) event.currentTarget.releasePointerCapture(event.pointerId);
+    } catch {
+      // Ignore release errors.
+    }
+  }, []);
+
+  useEffect(() => {
+    const reset = () => {
+      dragRef.current = null;
+      setDragging(false);
+    };
+    window.addEventListener("pointerup", reset);
+    window.addEventListener("pointercancel", reset);
+    return () => {
+      window.removeEventListener("pointerup", reset);
+      window.removeEventListener("pointercancel", reset);
+    };
+  }, []);
+
   const handleTouchStart = useCallback((event) => {
     touchStartRef.current = event.touches[0]?.clientX ?? null;
   }, []);
@@ -288,12 +347,17 @@ export default function MerchProductPage({ product, onBack }) {
       <main className="merch-product-main">
         <section
           className={
-            "merch-product-stage" + (ready ? " is-ready" : "")
+            "merch-product-stage" + (ready ? " is-ready" : "") + (dragging ? " is-dragging" : "")
           }
           ref={stageRef}
           aria-label={`${title}, view: ${views[0]?.label || "FRONT"}`}
+          onPointerDown={handleDragStart}
+          onPointerMove={handleDragMove}
+          onPointerUp={handleDragEnd}
+          onPointerCancel={handleDragEnd}
           onTouchStart={handleTouchStart}
           onTouchEnd={handleTouchEnd}
+          onDragStart={(event) => event.preventDefault()}
         >
           {missingImage ? (
             <p className="merch-product-missing mono">
