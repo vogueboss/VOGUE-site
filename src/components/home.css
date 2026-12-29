@@ -9,8 +9,9 @@
   margin: 0;
   padding-bottom: 0;
   overflow-x: hidden;
-  overflow-y: auto;
-  overscroll-behavior: contain;
+  overflow-y: hidden;
+  overscroll-behavior: none;
+  touch-action: none;
   scrollbar-width: none;
 }
 
