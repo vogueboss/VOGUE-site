@@ -42,10 +42,18 @@ export default function MerchProductPage({ product, onBack }) {
   const season = product?.season || "—";
   const specs = Array.isArray(product?.specs) ? product.specs : [];
   const sizes = Array.isArray(product?.sizes) ? product.sizes.map(normalizeSize) : [];
-  const views =
-    Array.isArray(product?.views) && product.views.length
-      ? product.views
-      : [{ label: "FRONT", src: product?.images?.[0] || product?.image }];
+  const views = Array.isArray(product?.views) && product.views.length
+    ? product.views
+    : product?.views && typeof product.views === "object"
+      ? [
+          { label: "FRONT", src: product.views.front },
+          { label: "LEFT", src: product.views.left },
+          { label: "BACK", src: product.views.back },
+          { label: "RIGHT", src: product.views.right },
+        ].filter((view) => view.src)
+      : product?.cover || product?.images?.[0] || product?.image
+        ? [{ label: "FRONT", src: product.cover || product.images?.[0] || product.image }]
+        : [];
   const cta = product?.cta || product?.purchase?.label || "COMING SOON";
   const hasRotation = views.length === 4;
 
@@ -95,10 +103,14 @@ export default function MerchProductPage({ product, onBack }) {
       }
 
       if (viewRef.current) {
-        shuffle(viewRef.current, `View — ${views[current].label}`, {
+        shuffle({
+          text: `View — ${views[current].label}`,
           duration: 0.7,
           delayResolve: 0.2,
           fps: 30,
+          onUpdate: (value) => {
+            if (viewRef.current) viewRef.current.innerText = value;
+          },
         });
       }
 
@@ -113,12 +125,31 @@ export default function MerchProductPage({ product, onBack }) {
   );
 
   useEffect(() => {
+    setMissingImage(null);
+  }, [product?.id]);
+
+  useEffect(() => {
+    views.forEach((view) => {
+      const image = new Image();
+      image.src = view.src;
+    });
+  }, [views]);
+
+  useEffect(() => {
     if (titleRef.current) {
       titleRef.current.innerText = title;
-      shuffle(titleRef.current, title, { duration: 1, delayResolve: 0.2, fps: 30 });
+      shuffle({
+        text: title,
+        duration: 1,
+        delayResolve: 0.2,
+        fps: 30,
+        onUpdate: (value) => {
+          if (titleRef.current) titleRef.current.innerText = value;
+        },
+      });
     }
     if (viewRef.current) {
-      viewRef.current.innerText = `View — ${views[0].label}`;
+      viewRef.current.innerText = `View — ${views[0]?.label || "FRONT"}`;
     }
   }, [title, views]);
 

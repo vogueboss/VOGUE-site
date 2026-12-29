@@ -383,7 +383,7 @@ function MerchCarousel({ items, initialIndex, onOpenProduct }) {
             <div className="merch-card__media">
               <img
                 className="merch-card__image"
-                src={product.images?.[0] || product.image}
+                src={product.cover || product.images?.[0] || product.image}
                 alt={product.title}
                 draggable="false"
               />
