@@ -3,7 +3,18 @@ import { goBack, navigate } from "../hooks/useHashRoute.js";
 import { MERCH_PRODUCTS, findMerchProduct } from "../data/merch.js";
 import "./merch.css";
 
-function VideoHero() {
+const SETTLE_MS = 600;
+const GLYPHS = Array.from("ABCDEFGHKMNRSTWXZ0123456789");
+
+function prefersReducedMotion() {
+  return (
+    typeof window !== "undefined" &&
+    typeof window.matchMedia === "function" &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  );
+}
+
+function MerchBackground() {
   const videoRef = useRef(null);
   const [blocked, setBlocked] = useState(false);
 
@@ -36,10 +47,10 @@ function VideoHero() {
   }, [blocked, tryPlay]);
 
   return (
-    <section className="merch-hero" aria-labelledby="merch-hero-title">
+    <div className="merch-background" aria-hidden="true">
       <video
         ref={videoRef}
-        className="merch-hero__video"
+        className="merch-background__video"
         src="/covers/merch.mp4"
         muted
         loop
@@ -48,27 +59,99 @@ function VideoHero() {
         preload="auto"
         disablePictureInPicture
         tabIndex={-1}
-        aria-hidden="true"
         onPlaying={() => setBlocked(false)}
         onError={() => setBlocked(false)}
       />
-      <span className="merch-hero__shade" aria-hidden="true" />
-      <div className="merch-hero__content">
-        <h1 id="merch-hero-title" className="merch-hero__title">
-          VOGUE OBJECTS
-        </h1>
-        <p className="merch-hero__subtitle">COLLECTION 001</p>
-      </div>
-    </section>
+      <span className="merch-background__shade" />
+    </div>
   );
 }
 
+function ScrambleTitle({ text, token }) {
+  const [display, setDisplay] = useState(text);
+  const previousTextRef = useRef(text);
+  const rafRef = useRef(0);
 
-function MerchCard({ product, offset, cardSize, step, dragging, isActive, onSelect }) {
+  useEffect(() => {
+    const previousText = previousTextRef.current;
+    previousTextRef.current = text;
+
+    if (!token || prefersReducedMotion()) {
+      setDisplay(text);
+      return undefined;
+    }
+
+    const length = text.length;
+    const start = performance.now();
+    const duration = 520;
+    let finishTimer = 0;
+
+    const tick = (now) => {
+      const progress = Math.min(1, (now - start) / duration);
+      let next = "";
+      for (let index = 0; index < length; index += 1) {
+        const char = text[index];
+        if (char === " ") {
+          next += " ";
+          continue;
+        }
+        const fixAt = 0.28 + (index / Math.max(1, length - 1)) * 0.58;
+        if (progress >= fixAt) {
+          next += char;
+        } else if (progress < 0.18 && previousText[index] && previousText[index] !== " ") {
+          next += previousText[index];
+        } else {
+          next += GLYPHS[Math.floor(Math.random() * GLYPHS.length)];
+        }
+      }
+      setDisplay(next);
+      if (progress < 1) {
+        rafRef.current = requestAnimationFrame(tick);
+      } else {
+        window.clearTimeout(finishTimer);
+        setDisplay(text);
+      }
+    };
+
+    cancelAnimationFrame(rafRef.current);
+    rafRef.current = requestAnimationFrame(tick);
+    // Guarantees the final title even when animation frames are throttled.
+    finishTimer = window.setTimeout(() => {
+      cancelAnimationFrame(rafRef.current);
+      setDisplay(text);
+    }, duration + 120);
+    return () => {
+      cancelAnimationFrame(rafRef.current);
+      window.clearTimeout(finishTimer);
+    };
+  }, [text, token]);
+
+  return (
+    <h2 className="merch-title" aria-live="polite">
+      {display}
+    </h2>
+  );
+}
+
+function cyclicOffset(index, position, count) {
+  let delta = (index - position) % count;
+  if (delta > count / 2) delta -= count;
+  if (delta <= -count / 2) delta += count;
+  return delta;
+}
+
+function MerchCard({
+  product,
+  offset,
+  step,
+  dragging,
+  isActive,
+  onSelect,
+}) {
   const distance = Math.min(Math.abs(offset), 2);
   const scale = 1 - Math.min(distance, 1) * 0.22;
-  const opacity = distance >= 1.5 ? 0 : Math.max(0, 1 - distance * 0.45);
-  const rotateY = Math.max(-22, Math.min(22, -offset * 18));
+  const opacity = distance >= 1.5 ? 0 : Math.max(0, 1 - distance * 0.18);
+  const rotateY = Math.max(-18, Math.min(18, -offset * 13));
   const transform =
     `translate(-50%, -50%) translateX(${(offset * step).toFixed(2)}px) `
     + `scale(${scale.toFixed(3)}) rotateY(${rotateY.toFixed(2)}deg)`;
@@ -86,7 +169,6 @@ function MerchCard({ product, offset, cardSize, step, dragging, isActive, onSele
       onClick={handleClick}
       onDragStart={(event) => event.preventDefault()}
       style={{
-        width: `${cardSize}px`,
         transform,
         opacity,
         zIndex: Math.round(20 - distance * 5),
@@ -94,7 +176,7 @@ function MerchCard({ product, offset, cardSize, step, dragging, isActive, onSele
           ? "none"
           : "transform 0.58s cubic-bezier(0.22, 0.8, 0.24, 1), opacity 0.5s ease",
       }}
-      aria-label={`${product.title} — ${product.category}`}
+      aria-label={`${product.title} — Купить`}
       aria-current={isActive ? "true" : undefined}
       tabIndex={isActive ? 0 : -1}
     >
@@ -104,50 +186,59 @@ function MerchCard({ product, offset, cardSize, step, dragging, isActive, onSele
             className="merch-card__image"
             src={image}
             alt={product.title}
-            loading="lazy"
             draggable="false"
+            onDragStart={(event) => event.preventDefault()}
           />
         ) : null}
-        <span className="merch-card__shade" aria-hidden="true" />
-        <div className="merch-card__caption">
-          <h2 className="merch-card__title">{product.title}</h2>
-          <p className="merch-card__category">{product.category}</p>
-        </div>
+        <span className="merch-card__overlay" aria-hidden="true">
+          <span className="merch-card__buy">Купить</span>
+        </span>
       </div>
     </a>
   );
 }
 
-function MerchCatalog() {
+function MerchCarousel() {
   const count = MERCH_PRODUCTS.length;
   const viewportRef = useRef(null);
-  const [metrics, setMetrics] = useState({ card: 320, step: 256 });
+  const [metrics, setMetrics] = useState({ card: 320, step: 400 });
   const [position, setPosition] = useState(0);
   const [dragDx, setDragDx] = useState(0);
   const [dragging, setDragging] = useState(false);
+  const [titleIndex, setTitleIndex] = useState(0);
+  const [titleToken, setTitleToken] = useState(0);
+
   const positionRef = useRef(0);
+  const metricsRef = useRef(metrics);
   const dragRef = useRef(null);
   const suppressClickRef = useRef(false);
-  const wheelLockRef = useRef(false);
-  const wheelTimerRef = useRef(0);
+  const lockRef = useRef(false);
+  const lockTimerRef = useRef(0);
+  const titleTimerRef = useRef(0);
 
   const activeIndex = ((Math.round(position) % count) + count) % count;
+  const lastActiveRef = useRef(activeIndex);
 
   useEffect(() => {
     positionRef.current = position;
   }, [position]);
 
   useEffect(() => {
+    metricsRef.current = metrics;
+  }, [metrics]);
+
+  useEffect(() => {
     const element = viewportRef.current;
     if (!element) return undefined;
     const measure = () => {
-      const containerWidth = element.clientWidth;
-      if (!containerWidth) return;
-      const viewportWidth = window.innerWidth || containerWidth;
-      const card = viewportWidth < 640
-        ? Math.max(200, Math.min(300, viewportWidth * 0.62))
-        : Math.max(260, Math.min(520, viewportWidth * 0.34));
-      setMetrics({ card, step: containerWidth / 2 });
+      const width = element.clientWidth;
+      const height = element.clientHeight;
+      if (!width || !height) return;
+      const mobile = width < 720;
+      const card = mobile
+        ? Math.min(width * 0.5, height * 0.42)
+        : Math.min(height * 0.56, width * 0.4, 760);
+      setMetrics({ card, step: width / 2 });
     };
     measure();
     const observer = new ResizeObserver(measure);
@@ -156,35 +247,63 @@ function MerchCatalog() {
   }, []);
 
   useEffect(() => {
+    return () => {
+      window.clearTimeout(lockTimerRef.current);
+      window.clearTimeout(titleTimerRef.current);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (lastActiveRef.current === activeIndex) return undefined;
+    lastActiveRef.current = activeIndex;
+    window.clearTimeout(titleTimerRef.current);
+    const delay = prefersReducedMotion() ? 0 : SETTLE_MS;
+    titleTimerRef.current = window.setTimeout(() => {
+      setTitleIndex(activeIndex);
+      setTitleToken((value) => value + 1);
+    }, delay);
+    return () => window.clearTimeout(titleTimerRef.current);
+  }, [activeIndex]);
+
+  const lockInteractions = useCallback((duration) => {
+    lockRef.current = true;
+    window.clearTimeout(lockTimerRef.current);
+    lockTimerRef.current = window.setTimeout(() => {
+      lockRef.current = false;
+    }, duration);
+  }, []);
+
+  const stepBy = useCallback((direction) => {
+    if (lockRef.current) return;
+    setPosition((value) => Math.round(value) + direction);
+    lockInteractions(prefersReducedMotion() ? 0 : SETTLE_MS + 40);
+  }, [lockInteractions]);
+
+  useEffect(() => {
     const element = viewportRef.current;
     if (!element) return undefined;
     const onWheel = (event) => {
       const delta = Math.abs(event.deltaY) >= Math.abs(event.deltaX) ? event.deltaY : event.deltaX;
       if (Math.abs(delta) < 1) return;
-      // The wheel over the carousel switches products instead of scrolling the page.
       event.preventDefault();
-      if (wheelLockRef.current || Math.abs(delta) < 4) return;
-      wheelLockRef.current = true;
-      const direction = delta > 0 ? 1 : -1;
-      setPosition((value) => Math.max(0, Math.min(count - 1, Math.round(value) + direction)));
-      window.clearTimeout(wheelTimerRef.current);
-      wheelTimerRef.current = window.setTimeout(() => {
-        wheelLockRef.current = false;
-      }, 550);
+      if (Math.abs(delta) < 4) return;
+      stepBy(delta > 0 ? 1 : -1);
     };
     element.addEventListener("wheel", onWheel, { passive: false });
-    return () => {
-      element.removeEventListener("wheel", onWheel);
-      window.clearTimeout(wheelTimerRef.current);
-    };
-  }, []);
+    return () => element.removeEventListener("wheel", onWheel);
+  }, [stepBy]);
 
   const handlePointerDown = (event) => {
     if (event.pointerType === "mouse" && event.button !== 0) return;
+    if (lockRef.current) return;
     dragRef.current = {
       id: event.pointerId,
       x: event.clientX,
+      y: event.clientY,
+      pointerType: event.pointerType,
+      axis: null,
       startPos: positionRef.current,
+      dx: 0,
       moved: false,
     };
     try {
@@ -192,6 +311,7 @@ function MerchCatalog() {
     } catch {
       // Pointer capture can fail on some touch devices; dragging still works.
     }
+    event.currentTarget.classList.add("is-dragging");
     setDragDx(0);
     setDragging(true);
   };
@@ -200,7 +320,20 @@ function MerchCatalog() {
     const drag = dragRef.current;
     if (!drag || drag.id !== event.pointerId) return;
     const dx = event.clientX - drag.x;
+    const dy = event.clientY - drag.y;
+
+    if (drag.pointerType === "touch" && !drag.axis) {
+      if (Math.abs(dy) > Math.abs(dx) && Math.abs(dy) > 6) {
+        dragRef.current = null;
+        setDragging(false);
+        event.currentTarget.classList.remove("is-dragging");
+        return;
+      }
+      if (Math.abs(dx) > 6) drag.axis = "x";
+    }
+
     if (Math.abs(dx) > 6) drag.moved = true;
+    drag.dx = dx;
     setDragDx(dx);
   };
 
@@ -208,6 +341,7 @@ function MerchCatalog() {
     const drag = dragRef.current;
     if (!drag || drag.id !== event.pointerId) return;
     dragRef.current = null;
+    event.currentTarget.classList.remove("is-dragging");
     try {
       event.currentTarget.releasePointerCapture(event.pointerId);
     } catch {
@@ -217,13 +351,14 @@ function MerchCatalog() {
       suppressClickRef.current = true;
       window.setTimeout(() => {
         suppressClickRef.current = false;
-      }, 60);
+      }, 160);
     }
-    const dx = drag.moved ? dragDx : 0;
-    const raw = drag.startPos - dx / metrics.step;
+    const dx = drag.moved ? drag.dx : 0;
+    const raw = drag.startPos - dx / metricsRef.current.step;
     setDragDx(0);
     setDragging(false);
-    setPosition(Math.max(0, Math.min(count - 1, Math.round(raw))));
+    setPosition(Math.round(raw));
+    lockInteractions(prefersReducedMotion() ? 0 : SETTLE_MS + 40);
   };
 
   const handleCardSelect = (event, product) => {
@@ -231,54 +366,37 @@ function MerchCatalog() {
       event.preventDefault();
       return;
     }
-    const index = MERCH_PRODUCTS.indexOf(product);
-    const delta = index - positionRef.current;
-    if (Math.abs(delta) > 0.01) {
-      // A side card first moves to the centre; only the centre card opens the product.
-      setPosition(Math.max(0, Math.min(count - 1, index)));
-      return;
-    }
     navigate(`/merch/${product.slug}`);
   };
 
-  const visualPosition = position - dragDx / metrics.step;
+  const visualPosition = position - dragDx / metricsRef.current.step;
+  const currentTitle = MERCH_PRODUCTS[titleIndex]?.title || "";
 
   return (
-    <section className="merch-catalog" aria-labelledby="merch-catalog-title">
-      <div className="merch-catalog__inner">
-        <header className="merch-catalog__head">
-          <h2 id="merch-catalog-title" className="merch-catalog__title">
-            OBJECTS FOR THE UNDERGROUND
-          </h2>
-          <p className="merch-catalog__categories">APPAREL · RECORDS · LIMITED OBJECTS</p>
-        </header>
+    <div
+      ref={viewportRef}
+      className="merch-carousel"
+      style={{ "--merch-card-size": `${metrics.card}px` }}
+      onPointerDown={handlePointerDown}
+      onPointerMove={handlePointerMove}
+      onPointerUp={finishDrag}
+      onPointerCancel={finishDrag}
+    >
+      <ScrambleTitle text={currentTitle} token={titleToken} />
+      <div className="merch-carousel__track">
+        {MERCH_PRODUCTS.map((product, index) => (
+          <MerchCard
+            key={product.id}
+            product={product}
+            offset={cyclicOffset(index, visualPosition, count)}
+            step={metrics.step}
+            dragging={dragging}
+            isActive={index === activeIndex}
+            onSelect={handleCardSelect}
+          />
+        ))}
       </div>
-      <div
-        ref={viewportRef}
-        className={`merch-carousel${dragging ? " is-dragging" : ""}`}
-        style={{ "--merch-card-size": `${metrics.card}px` }}
-        onPointerDown={handlePointerDown}
-        onPointerMove={handlePointerMove}
-        onPointerUp={finishDrag}
-        onPointerCancel={finishDrag}
-      >
-        <div className="merch-carousel__track">
-          {MERCH_PRODUCTS.map((product, index) => (
-            <MerchCard
-              key={product.id}
-              product={product}
-              offset={index - visualPosition}
-              cardSize={metrics.card}
-              step={metrics.step}
-              dragging={dragging}
-              isActive={index === activeIndex}
-              onSelect={handleCardSelect}
-            />
-          ))}
-        </div>
-      </div>
-      <p className="merch-catalog__hint">DRAG · SCROLL · SWIPE</p>
-    </section>
+    </div>
   );
 }
 
@@ -385,8 +503,8 @@ export default function MerchPage({ route }) {
 
   return (
     <div className="merch-page">
-      <VideoHero />
-      <MerchCatalog />
+      <MerchBackground />
+      <MerchCarousel />
     </div>
   );
 }
