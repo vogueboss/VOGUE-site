@@ -1,6 +1,6 @@
 @font-face {
-  font-family: "Bebas Neue Book";
-  src: url("/fonts/BebasNeue-Book.ttf") format("truetype");
+  font-family: "SlimSansSerif";
+  src: url("/fonts/SlimSansSerif.ttf") format("truetype");
   font-weight: 400;
   font-style: normal;
   font-display: swap;
@@ -21,9 +21,9 @@
   --accent: #C8303F;
   --player-bg: #0E0A0B;
   --track-empty: #2B2224;
-  --display: "Bebas Neue Book", "Arial Narrow", Arial, sans-serif;
-  --text-font: "Bebas Neue Book", "Arial Narrow", Arial, sans-serif;
-  --mono: "Bebas Neue Book", "Arial Narrow", Arial, sans-serif;
+  --display: "SlimSansSerif", "Arial Narrow", Arial, sans-serif;
+  --text-font: "SlimSansSerif", "Arial Narrow", Arial, sans-serif;
+  --mono: "SlimSansSerif", "Arial Narrow", Arial, sans-serif;
 
   /* Desktop adaptive system. Scope: 1200px and wider (1280+ with a
      scrollbar), matching the JS breakpoint of the mobile player at 1199px.
