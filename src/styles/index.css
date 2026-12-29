@@ -7084,17 +7084,15 @@ input.mplayer-seek-range::-moz-range-thumb {
 
 /* Unified page entrance animation. */
 .page-enter {
-  animation: page-enter 500ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: page-enter 300ms cubic-bezier(0.25, 0.1, 0.25, 1) both;
 }
 
 @keyframes page-enter {
   from {
     opacity: 0;
-    transform: translateY(14px);
   }
   to {
     opacity: 1;
-    transform: none;
   }
 }
 

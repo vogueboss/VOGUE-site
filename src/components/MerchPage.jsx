@@ -422,7 +422,7 @@ export default function MerchPage({ route }) {
   const actionRef = useRef(null);
   const transitionTimerRef = useRef(0);
   const reducedMotion = prefersReducedMotion();
-  const fadeDuration = reducedMotion ? 0 : 500;
+  const fadeDuration = reducedMotion ? 0 : 300;
 
   useEffect(() => {
     if (isProduct && product) {
