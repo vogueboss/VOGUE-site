@@ -35,6 +35,20 @@
   z-index: 1;
 }
 
+.merch-product-missing {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #666;
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  pointer-events: none;
+  z-index: 2;
+}
+
 .merch-product-stage img {
   position: absolute;
   inset: 0;

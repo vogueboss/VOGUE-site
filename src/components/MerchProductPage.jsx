@@ -54,6 +54,7 @@ export default function MerchProductPage({ product, onBack }) {
       sizes.find((size) => size.state !== "out")?.label ||
       null,
   );
+  const [missingImage, setMissingImage] = useState(null);
 
   const stageRef = useRef(null);
   const titleRef = useRef(null);
@@ -182,6 +183,9 @@ export default function MerchProductPage({ product, onBack }) {
           onTouchStart={handleTouchStart}
           onTouchEnd={handleTouchEnd}
         >
+          {missingImage ? (
+            <p className="merch-product-missing mono">Image not found: {missingImage}</p>
+          ) : null}
           {hasRotation ? (
             views.map((view, index) => (
               <img
@@ -193,6 +197,11 @@ export default function MerchProductPage({ product, onBack }) {
                 src={view.src}
                 alt={`${title} — ${view.label}`}
                 draggable="false"
+                onError={(event) => {
+                  event.currentTarget.style.display = "none";
+                  setMissingImage(view.src);
+                  console.error(`MERCH image failed to load: ${view.src}`);
+                }}
               />
             ))
           ) : (
@@ -201,6 +210,11 @@ export default function MerchProductPage({ product, onBack }) {
               src={views[0].src}
               alt={title}
               draggable="false"
+              onError={(event) => {
+                event.currentTarget.style.display = "none";
+                setMissingImage(views[0].src);
+                console.error(`MERCH image failed to load: ${views[0].src}`);
+              }}
             />
           )}
         </section>
