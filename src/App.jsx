@@ -3,6 +3,7 @@ import Header from "./components/Header.jsx";
 import GlobalHeader from "./components/GlobalHeader.jsx";
 import Home from "./components/Home.jsx";
 import MerchPage from "./components/MerchPage.jsx";
+import BagPage from "./components/BagPage.jsx";
 import MusicPage from "./components/MusicPage.jsx";
 import StemPlayer from "./components/StemPlayer.jsx";
 import SectionPlaceholder from "./components/SectionPlaceholder.jsx";
@@ -57,6 +58,7 @@ export default function App() {
   const isMusic = route.type.startsWith("music");
   const isTour = route.type === "tour";
   const isMerch = route.type.startsWith("merch");
+  const isBag = route.type === "cart";
   const shellClass = isYear
     ? "app-shell"
     : isTour
@@ -72,7 +74,7 @@ export default function App() {
   // MUSIC sub-pages, TOUR and MERCH share the same scrollable <main>; start each
   // one at the top.
   useLayoutEffect(() => {
-    if (!isMusic && !isTour && !isMerch) return;
+    if (!isMusic && !isTour && !isMerch && !isBag) return;
     const main = mainRef.current;
     if (main) main.scrollTop = 0;
   }, [isMusic, isTour, isMerch, route.type, route.year, route.title, route.id, route.slug]);
@@ -99,6 +101,8 @@ export default function App() {
             <Tour />
           ) : isMerch ? (
             <MerchPage route={route} />
+          ) : isBag ? (
+            <BagPage />
           ) : isYear ? (
             <YearPage year={route.year} key={route.year} />
           ) : (
