@@ -5,6 +5,7 @@ import MusicPage from "./components/MusicPage.jsx";
 import Player from "./components/Player.jsx";
 import SectionPlaceholder from "./components/SectionPlaceholder.jsx";
 import SiteNav from "./components/SiteNav.jsx";
+import Tour from "./components/Tour.jsx";
 import VogueNavigator from "./components/VogueNavigator.jsx";
 import YearPage from "./components/YearPage.jsx";
 import { PlayerProvider } from "./context/PlayerContext.jsx";
@@ -52,14 +53,20 @@ export default function App() {
   const isYear = route.type === "year";
   const isHome = route.type === "home";
   const isMusic = route.type.startsWith("music");
-  const shellClass = isYear ? "app-shell" : "app-shell page-home home-cinema";
+  const isTour = route.type === "tour";
+  const shellClass = isYear
+    ? "app-shell"
+    : isTour
+      ? "app-shell page-tour"
+      : "app-shell page-home home-cinema";
 
-  // MUSIC sub-pages share the same scrollable <main>; start each one at the top.
+  // MUSIC sub-pages and TOUR share the same scrollable <main>; start each one
+  // at the top.
   useLayoutEffect(() => {
-    if (!isMusic) return;
+    if (!isMusic && !isTour) return;
     const main = mainRef.current;
     if (main) main.scrollTop = 0;
-  }, [isMusic, route.type, route.year, route.title, route.id]);
+  }, [isMusic, isTour, route.type, route.year, route.title, route.id]);
 
   return (
     <PlayerProvider>
@@ -79,6 +86,8 @@ export default function App() {
             <Home />
           ) : isMusic ? (
             <MusicPage route={route} />
+          ) : isTour ? (
+            <Tour />
           ) : isYear ? (
             <YearPage year={route.year} key={route.year} />
           ) : (
