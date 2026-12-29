@@ -66,6 +66,7 @@
   perspective: 1200px;
   cursor: grab;
   touch-action: pan-y;
+  pointer-events: none;
   user-select: none;
   -webkit-user-select: none;
 }
@@ -98,6 +99,7 @@
   background: #050505;
   transition: none;
   cursor: grab;
+  pointer-events: auto;
 }
 
 .merch-card:focus-visible {
@@ -152,14 +154,14 @@
 }
 
 @media (hover: hover) {
-  .merch-card.is-active:hover .merch-card__overlay,
-  .merch-card.is-active:focus-visible .merch-card__overlay {
+  .merch-card:hover .merch-card__overlay,
+  .merch-card:focus-visible .merch-card__overlay {
     opacity: 1;
   }
 }
 
 @media (hover: none) {
-  .merch-card.is-active:active .merch-card__overlay {
+  .merch-card:active .merch-card__overlay {
     opacity: 1;
     transition: none;
   }
@@ -195,7 +197,7 @@
   top: 0;
   bottom: 0;
   width: 24vw;
-  z-index: 9;
+  z-index: 1;
   background: none;
   border: 0;
   cursor: pointer;
