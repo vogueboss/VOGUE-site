@@ -148,11 +148,14 @@
   opacity: 1;
 }
 
-/* BACK: text link in the top-left corner, in place of a header bar. */
+/* BACK: text link in the top-left corner, in place of a header bar.
+   Its left edge lines up with the ALBUMS heading: the fixed link has to
+   include the <main> island margin, which is 15px on small screens and
+   scales with --u1 on desktop. */
 .music-back {
   position: fixed;
   top: calc(56px + clamp(22px, 2.2vw, 44px));
-  left: var(--music-pad);
+  left: calc(var(--music-pad) + 15px);
   z-index: 41;
   display: inline-block;
   color: #fff;
@@ -172,6 +175,12 @@
 .music-back:focus-visible {
   outline: 2px solid #fff;
   outline-offset: 4px;
+}
+
+@media (min-width: 1200px) {
+  .music-back {
+    left: calc(var(--music-pad) + var(--u1) * 0.005859375);
+  }
 }
 
 /* SHOW ALL pages: compact grid of every release. */
