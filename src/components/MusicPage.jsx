@@ -194,7 +194,6 @@ function AlbumReleaseView({ release }) {
       </div>
       <div className="album-page__info">
         <h1 className="album-page__title">{release.title}</h1>
-        <p className="album-page__brand">VOGUE</p>
         <ol className="album-page__tracks">
           {release.tracks.map((track, index) => (
             <AlbumTrackRow
