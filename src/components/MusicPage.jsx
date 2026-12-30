@@ -111,7 +111,10 @@ function ReleaseCard({ release }) {
         draggable="false"
       />
       <span className="music-card__shade" aria-hidden="true" />
-      <span className="music-card__title">{release.title}</span>
+      <span className="music-card__title">
+        <span className="music-card__name">{release.title}</span>
+        <span className="music-card__year">{release.year}</span>
+      </span>
     </a>
   );
 }
