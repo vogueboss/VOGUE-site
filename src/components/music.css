@@ -355,7 +355,7 @@
 }
 
 .album-page__title {
-  margin: 0 0 61.6px;
+  margin: 0 0 52.8px;
   color: #e9e6e1;
   font-family: var(--display);
   font-size: 70.4px;
@@ -374,6 +374,10 @@
 
 .album-page__item {
   border-top: 1.1px solid #1f1f1f;
+}
+
+.album-page__item:first-child {
+  border-top: 0;
 }
 
 .album-page__item:last-child {
@@ -435,7 +439,9 @@
   transition: color 0.2s;
 }
 
+.album-page__track:hover .album-page__num,
 .album-page__track:hover .album-page__name,
+.album-page__track:hover .album-page__dur,
 .album-page__track.is-current .album-page__name,
 .album-page__track.is-current .album-page__num,
 .album-page__track.is-current .album-page__dur {
