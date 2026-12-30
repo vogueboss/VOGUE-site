@@ -169,6 +169,11 @@
   color: #a8a39b;
 }
 
+/* Expanded state: track title is 10% larger than the base 9.45px. */
+.stem-disc:not(.is-closed) .stem-title {
+  font-size: 10.395px;
+}
+
 .stem-bar {
   position: relative;
   width: 100%;
