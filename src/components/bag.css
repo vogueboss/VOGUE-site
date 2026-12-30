@@ -41,7 +41,7 @@
 
 .bag-count {
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 13.2px;
   letter-spacing: 0.18em;
   text-transform: uppercase;
   color: rgba(255, 255, 255, 0.7);
@@ -89,7 +89,7 @@
 .bag-row__title {
   margin: 0;
   font-family: var(--display);
-  font-size: 18px;
+  font-size: 21.6px;
   font-weight: 400;
   line-height: 1.2;
   letter-spacing: 0.02em;
@@ -99,7 +99,7 @@
 .bag-row__meta {
   margin: 6px 0 0;
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: 12px;
   line-height: 1.4;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -111,7 +111,7 @@
   align-items: center;
   gap: 10px;
   font-family: var(--mono);
-  font-size: 12px;
+  font-size: 14.4px;
   letter-spacing: 0.12em;
 }
 
@@ -122,7 +122,7 @@
   place-items: center;
   border: 1px solid rgba(255, 255, 255, 0.22);
   color: #fff;
-  font-size: 14px;
+  font-size: 16.8px;
   line-height: 1;
   transition: border-color 0.2s ease, color 0.2s ease, background 0.2s ease;
 }
@@ -143,7 +143,7 @@
 .bag-row__price {
   margin: 0;
   font-family: var(--mono);
-  font-size: 12px;
+  font-size: 14.4px;
   letter-spacing: 0.08em;
   text-align: right;
   min-width: 72px;
@@ -151,7 +151,7 @@
 
 .bag-row__remove {
   color: rgba(255, 255, 255, 0.55);
-  font-size: 14px;
+  font-size: 16.8px;
   line-height: 1;
   transition: color 0.2s ease;
 }
@@ -175,14 +175,14 @@
 
 .bag-summary__label {
   font-family: var(--display);
-  font-size: 18px;
+  font-size: 21.6px;
   font-weight: 400;
   letter-spacing: 0.04em;
 }
 
 .bag-summary__season {
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 13.2px;
   letter-spacing: 0.18em;
   color: rgba(255, 255, 255, 0.7);
 }
@@ -194,7 +194,7 @@
   gap: 24px;
   padding: 12px 0;
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 13.2px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: rgba(255, 255, 255, 0.72);
@@ -208,7 +208,7 @@
   margin-top: 4px;
   padding-top: 16px;
   border-top: 1px solid rgba(255, 255, 255, 0.14);
-  font-size: 13px;
+  font-size: 15.6px;
   color: #fff;
 }
 
@@ -222,7 +222,7 @@
   color: #fff;
   background: transparent;
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 13.2px;
   letter-spacing: 0.18em;
   text-transform: uppercase;
   display: flex;
@@ -260,7 +260,7 @@
 .bag-summary__note {
   margin: 14px 0 0;
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: 12px;
   letter-spacing: 0.12em;
   color: rgba(255, 255, 255, 0.45);
   text-align: center;
@@ -273,7 +273,7 @@
 .bag-empty__title {
   margin: 0;
   font-family: var(--display);
-  font-size: clamp(24px, 2.4vw, 36px);
+  font-size: clamp(28.8px, 2.88vw, 43.2px);
   font-weight: 300;
   letter-spacing: 0.02em;
 }
@@ -282,7 +282,7 @@
   display: inline-block;
   margin-top: 18px;
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 13.2px;
   letter-spacing: 0.18em;
   text-transform: uppercase;
   color: rgba(255, 255, 255, 0.75);
