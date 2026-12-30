@@ -302,12 +302,193 @@
   letter-spacing: 0.08em;
 }
 
+/* Album page: split layout. Cover column sticks while the track list scrolls.
+   All rules are scoped to .album-page and do not touch other pages, HEADER,
+   BACK or the STEM Player. */
+.album-page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 7vw;
+  align-items: start;
+  width: 100%;
+  max-width: 1500px;
+  margin: 0 auto;
+  padding: 128px 8vw 120px;
+  text-align: left;
+}
+
+.album-page__media {
+  position: sticky;
+  top: 128px;
+  width: 100%;
+  max-width: min(560px, 64vh);
+  min-width: 0;
+}
+
+.album-page__cover {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  background: #050505;
+  user-select: none;
+}
+
+.album-page__meta {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  margin-top: 18px;
+  color: #8a8784;
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+
+.album-page__info {
+  min-width: 0;
+}
+
+.album-page__title {
+  margin: 0 0 6px;
+  color: #e9e6e1;
+  font-family: var(--display);
+  font-size: 64px;
+  font-weight: 300;
+  letter-spacing: 0.06em;
+  line-height: 0.9;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+
+.album-page__brand {
+  margin: 0 0 36px;
+  color: #8a8784;
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+
+.album-page__tracks {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.album-page__item {
+  border-top: 1px solid #1f1f1f;
+}
+
+.album-page__item:last-child {
+  border-bottom: 1px solid #1f1f1f;
+}
+
+.album-page__track {
+  display: flex;
+  align-items: baseline;
+  gap: 18px;
+  width: 100%;
+  padding: 13px 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: color 0.2s, padding 0.25s;
+}
+
+.album-page__track:hover {
+  padding-left: 6px;
+}
+
+.album-page__track:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+.album-page__num {
+  flex: 0 0 18px;
+  width: 18px;
+  color: #4a4846;
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  line-height: 1.4;
+  transition: color 0.2s;
+}
+
+.album-page__name {
+  flex: 1 1 auto;
+  min-width: 0;
+  color: #8a8784;
+  font-family: var(--text-font);
+  font-size: 19px;
+  font-weight: 400;
+  line-height: 1.2;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+  transition: color 0.2s;
+}
+
+.album-page__dur {
+  flex: 0 0 auto;
+  margin-left: auto;
+  color: #4a4846;
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 10px;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.album-page__track:hover .album-page__name,
+.album-page__track.is-current .album-page__name,
+.album-page__track.is-current .album-page__num {
+  color: #e9e6e1;
+}
+
+@media (max-width: 820px) {
+  .album-page {
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+    padding: 116px 18px 120px;
+  }
+
+  .album-page__media {
+    position: static;
+    top: auto;
+    max-width: none;
+  }
+
+  .album-page__title {
+    font-size: clamp(32px, 10vw, 64px);
+  }
+
+  .album-page__track {
+    gap: 12px;
+  }
+
+  .album-page__name {
+    font-size: 17px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .music-section__show-all,
   .music-card__shade,
   .music-card__title,
   .music-back,
-  .music-release__track {
+  .music-release__track,
+  .album-page__track,
+  .album-page__num,
+  .album-page__name {
     transition: none;
   }
 

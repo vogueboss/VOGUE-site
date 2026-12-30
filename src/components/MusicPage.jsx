@@ -1,7 +1,8 @@
 import { useCallback, useMemo, useState } from "react";
 import { getCatalog } from "../data/catalog.js";
 import { usePlayer } from "../context/PlayerContext.jsx";
-import { encodeMediaPath } from "../utils/media.js";
+import { encodeMediaPath, formatTime, padIndex } from "../utils/media.js";
+import { useDuration } from "../hooks/useDurations.js";
 import { goBack, navigate } from "../hooks/useHashRoute.js";
 import "./music.css";
 
@@ -146,6 +147,70 @@ function MusicListing({ title, releases }) {
   );
 }
 
+// Album page track row: number, title and duration in one clickable row.
+// Duration comes from the shared durations store; an unknown duration shows
+// an empty value instead of a 0:00 placeholder.
+function AlbumTrackRow({ track, index, active, onSelect }) {
+  const duration = useDuration(track.src);
+  const durationLabel = Number.isFinite(duration) && duration > 0 ? formatTime(duration) : "";
+  const label = `${active ? "Pause" : "Play"}: ${track.title}`;
+
+  return (
+    <li className="album-page__item">
+      <button
+        type="button"
+        className={`album-page__track${active ? " is-current" : ""}`}
+        onClick={() => onSelect(track, active)}
+        aria-label={label}
+      >
+        <span className="album-page__num">{padIndex(index)}</span>
+        <span className="album-page__name">{track.title}</span>
+        <span className="album-page__dur">{durationLabel}</span>
+      </button>
+    </li>
+  );
+}
+
+function AlbumReleaseView({ release }) {
+  const { currentTrack, playTrack, toggle } = usePlayer();
+  const onSelect = (track, active) => {
+    if (active) toggle();
+    else playTrack(track.id);
+  };
+
+  return (
+    <section className="album-page">
+      <div className="album-page__media">
+        <img
+          className="album-page__cover"
+          src={release.cover}
+          alt={release.title}
+          draggable="false"
+        />
+        <div className="album-page__meta">
+          <span>ALBUM · {release.year}</span>
+          <span>{release.tracks.length} TRACKS</span>
+        </div>
+      </div>
+      <div className="album-page__info">
+        <h1 className="album-page__title">{release.title}</h1>
+        <p className="album-page__brand">VOGUE</p>
+        <ol className="album-page__tracks">
+          {release.tracks.map((track, index) => (
+            <AlbumTrackRow
+              key={`${track.id}:${index}`}
+              track={track}
+              index={index + 1}
+              active={currentTrack?.id === track.id}
+              onSelect={onSelect}
+            />
+          ))}
+        </ol>
+      </div>
+    </section>
+  );
+}
+
 function MusicReleaseView({ release }) {
   const { currentTrack, isPlaying, playTrack, toggle } = usePlayer();
 
@@ -157,8 +222,12 @@ function MusicReleaseView({ release }) {
     );
   }
 
+  if (release.kind === "album") {
+    return <AlbumReleaseView release={release} />;
+  }
+
   return (
-    <section className={`music-release${release.kind === "album" ? " music-release--album" : ""}`}>
+    <section className="music-release">
       <img
         className="music-release__cover"
         src={release.cover}
