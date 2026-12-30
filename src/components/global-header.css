@@ -68,8 +68,8 @@
   top: 50%;
   transform: translate(-50%, -50%);
   display: block;
-  width: 110%;
-  height: 110%;
+  width: 121%;
+  height: 121%;
   background: #C8303F;
   -webkit-mask: url("/decorative/cross.png") center / 100% 100% no-repeat;
   mask: url("/decorative/cross.png") center / 100% 100% no-repeat;
