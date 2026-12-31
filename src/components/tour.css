@@ -186,7 +186,7 @@
 
 .tour-table th {
   padding: 0 16px 14px 0;
-  border-bottom: 1px solid #fff;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.5);
   color: rgba(255, 255, 255, 0.5);
   font-size: clamp(0.62rem, 0.55vw, 0.82rem);
   font-weight: 400;
@@ -198,7 +198,7 @@
 
 .tour-table td {
   padding: clamp(16px, 1.4vw, 26px) 16px clamp(16px, 1.4vw, 26px) 0;
-  border-bottom: 1px solid #fff;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.5);
   color: rgba(255, 255, 255, 0.72);
   font-size: clamp(0.78rem, 0.95vw, 1.25rem);
   letter-spacing: 0.04em;
@@ -290,7 +290,7 @@
     grid-template-columns: minmax(0, 1fr) auto;
     gap: 6px 16px;
     padding: 18px 0;
-    border-bottom: 1px solid #fff;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.5);
   }
 
   .tour-table td {
