@@ -33,47 +33,70 @@
   min-height: 100dvh;
   overflow: hidden;
   background: #000;
+  /* Keep the knockout blend inside the hero only. */
+  isolation: isolate;
 }
 
 .tour-hero__video {
   position: absolute;
   inset: 0;
+  z-index: 0;
   display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
   object-position: center;
   background: #000;
+  filter: brightness(2) contrast(1.1);
+  transform: scale(1.05);
+  transform-origin: center;
+  animation: tour-hero-zoom 14s ease-in-out infinite alternate;
+  will-change: transform;
   pointer-events: none;
 }
 
-.tour-hero__shade {
+@keyframes tour-hero-zoom {
+  from {
+    transform: scale(1.05);
+  }
+  to {
+    transform: scale(1.15);
+  }
+}
+
+/* Black mask over the video: the black area hides the video, and the white
+   title letters let it show through (multiply). */
+.tour-hero__mask {
   position: absolute;
   inset: 0;
-  background:
-    radial-gradient(ellipse at center, rgba(0, 0, 0, 0.28) 0%, rgba(0, 0, 0, 0.5) 100%),
-    linear-gradient(to bottom, rgba(0, 0, 0, 0.38) 0%, rgba(0, 0, 0, 0) 28%, rgba(0, 0, 0, 0) 62%, rgba(0, 0, 0, 0.55) 100%);
+  z-index: 1;
+  background: #000;
+  mix-blend-mode: multiply;
   pointer-events: none;
 }
 
 .tour-hero__title {
   position: absolute;
-  top: 50%;
+  top: calc(50% - 2vh);
   left: 50%;
   transform: translate(-50%, -50%);
+  width: 100%;
   margin: 0;
-  padding-left: 0.32em;
+  padding: 0;
   color: #fff;
-  font-family: var(--display);
-  font-size: clamp(2rem, 5vw, 5rem);
-  font-weight: 400;
-  line-height: 1;
-  letter-spacing: 0.32em;
+  font-family: "Sofia Sans Extra Condensed", "Arial Narrow", Arial, sans-serif;
+  font-size: min(21.5vw, 40vh);
+  font-weight: 900;
+  line-height: 0.82;
+  letter-spacing: -0.01em;
   text-transform: uppercase;
   text-align: center;
   white-space: nowrap;
-  text-shadow: 0 2px 24px rgba(0, 0, 0, 0.45);
   pointer-events: none;
+}
+
+.tour-hero__title span {
+  display: block;
 }
 
 .tour-hero__scroll {
@@ -296,6 +319,11 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .tour-hero__video {
+    animation: none;
+    transform: scale(1.05);
+  }
+
   .tour-hero__scroll,
   .tour-table tbody tr {
     transition: none;

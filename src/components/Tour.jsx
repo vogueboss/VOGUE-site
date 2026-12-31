@@ -188,6 +188,7 @@ export default function Tour() {
           ref={videoRef}
           className="tour-hero__video"
           src="/covers/tour.mp4"
+          poster="/covers/tour-poster.jpg"
           muted
           loop
           playsInline
@@ -199,10 +200,11 @@ export default function Tour() {
           onPlaying={() => setBlocked(false)}
           onError={() => setBlocked(false)}
         />
-        <span className="tour-hero__shade" aria-hidden="true" />
-        <h1 id="tour-hero-title" className="tour-hero__title">
-          DARKNESS TOUR
-        </h1>
+        <div className="tour-hero__mask">
+          <h1 id="tour-hero-title" className="tour-hero__title">
+            <span>DARKNESS</span> <span>TOUR</span>
+          </h1>
+        </div>
         <button
           type="button"
           className="tour-hero__scroll"

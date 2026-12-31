@@ -6,6 +6,16 @@
   font-display: swap;
 }
 
+/* TOUR hero knockout title. Block display keeps the title invisible until
+   the font is ready, so its size and position never jump. */
+@font-face {
+  font-family: "Sofia Sans Extra Condensed";
+  src: url("/fonts/SofiaSansExtraCondensed-Black.woff2") format("woff2");
+  font-weight: 900;
+  font-style: normal;
+  font-display: block;
+}
+
 :root {
   --bg: #000;
   --bg-raised: #101010;
