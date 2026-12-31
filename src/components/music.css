@@ -417,7 +417,7 @@
   display: flex;
   align-items: baseline;
   width: 100%;
-  margin: 0 0 20px;
+  margin: 0 0 26px;
   color: #8a8784;
   font-family: "IBM Plex Mono", monospace;
   font-size: 11px;
@@ -432,7 +432,7 @@
 }
 
 .album-page__title {
-  margin: 0 0 16px;
+  margin: 0 0 22px;
   color: #e9e6e1;
   font-family: var(--display);
   font-size: var(--album-title-size);
@@ -536,11 +536,11 @@
   }
 
   .album-page__title {
-    margin-bottom: 6px;
+    margin-bottom: 12px;
   }
 
   .album-page__meta {
-    margin-bottom: 7.5px;
+    margin-bottom: 14px;
   }
 }
 
