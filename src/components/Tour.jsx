@@ -1,15 +1,17 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import "./tour.css";
 
-// Demo tour dates. They are placeholders for the layout and are not real
-// concerts; the page shows this notice above the table.
+// DARKNESS TOUR dates. Existing dates are kept for the first six cities;
+// Samara has no confirmed date yet, so the project's missing-value dash is
+// used instead of an invented date.
 const DATES = [
-  { date: "27.02.2027", city: "Berlin", venue: "Halle 7", tickets: "TBA" },
-  { date: "06.03.2027", city: "Paris", venue: "Salle 9", tickets: "TBA" },
-  { date: "20.03.2027", city: "London", venue: "Room 12", tickets: "TBA" },
-  { date: "03.04.2027", city: "Warsaw", venue: "Club 5", tickets: "TBA" },
-  { date: "17.04.2027", city: "Prague", venue: "Depo 3", tickets: "TBA" },
-  { date: "08.05.2027", city: "Vienna", venue: "Saal 2", tickets: "TBA" },
+  { date: "27.02.2027", city: "Moscow", venue: "BASE Club" },
+  { date: "06.03.2027", city: "Saint Petersburg", venue: "A2 Green Concert" },
+  { date: "20.03.2027", city: "Novosibirsk", venue: "Podzemka" },
+  { date: "03.04.2027", city: "Yekaterinburg", venue: "Tele-Club" },
+  { date: "17.04.2027", city: "Kazan", venue: "Werk" },
+  { date: "08.05.2027", city: "Nizhny Novgorod", venue: "MILO Concert Hall" },
+  { date: "—", city: "Samara", venue: "Metelitsa-S" },
 ];
 
 export default function Tour() {
@@ -223,7 +225,6 @@ export default function Tour() {
             <h2 id="tour-dates-title" className="tour-dates__title">
               Tour dates
             </h2>
-            <p className="tour-dates__note">Demo dates — not real concerts</p>
           </header>
 
           <table className="tour-table">
@@ -242,7 +243,13 @@ export default function Tour() {
                   <td data-label="City">{row.city}</td>
                   <td data-label="Venue">{row.venue}</td>
                   <td data-label="Tickets">
-                    <span className="tour-table__tickets">{row.tickets}</span>
+                    <button
+                      type="button"
+                      className="tour-table__tickets"
+                      aria-label={`Buy tickets — ${row.city}`}
+                    >
+                      BUY
+                    </button>
                   </td>
                 </tr>
               ))}

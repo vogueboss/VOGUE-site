@@ -176,16 +176,6 @@
   text-transform: uppercase;
 }
 
-.tour-dates__note {
-  margin: 0;
-  color: rgba(255, 255, 255, 0.5);
-  font-family: var(--text-font);
-  font-size: clamp(0.66rem, 0.55vw, 0.82rem);
-  letter-spacing: 0.22em;
-  line-height: 1;
-  text-transform: uppercase;
-}
-
 .tour-table {
   width: 100%;
   border-collapse: collapse;
@@ -246,12 +236,27 @@
   padding: 6px 14px;
   border: 1px solid rgba(255, 255, 255, 0.18);
   border-radius: 999px;
+  background: none;
   color: rgba(255, 255, 255, 0.62);
+  font-family: inherit;
   font-size: clamp(0.62rem, 0.55vw, 0.82rem);
+  font-weight: 400;
   letter-spacing: 0.22em;
   line-height: 1;
   text-transform: uppercase;
   white-space: nowrap;
+  cursor: pointer;
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+.tour-table__tickets:hover {
+  color: #fff;
+  border-color: rgba(255, 255, 255, 0.6);
+}
+
+.tour-table__tickets:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 4px;
 }
 
 /* Narrow screens: each row becomes a compact stacked card, with the column
@@ -325,7 +330,8 @@
   }
 
   .tour-hero__scroll,
-  .tour-table tbody tr {
+  .tour-table tbody tr,
+  .tour-table__tickets {
     transition: none;
   }
 }
