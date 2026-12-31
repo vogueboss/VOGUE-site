@@ -218,7 +218,7 @@ function AlbumReleaseView({ release }) {
       <div className="album-page__info">
         <h1 className="album-page__title">{release.title}</h1>
         <div className="album-page__meta">
-          <span>ALBUM · {release.year} · {release.tracks.length} TRACKS</span>
+          <span>ALBUM · {release.year}</span>
         </div>
         <ol className="album-page__tracks">
           {release.tracks.map((track, index) => (
