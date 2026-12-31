@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import "./tour.css";
+import TourTicketsDrawer from "./TourTicketsDrawer.jsx";
 
 // DARKNESS TOUR dates. Existing dates are kept for the first six cities;
 // Samara has no confirmed date yet, so the project's missing-value dash is
@@ -22,6 +23,7 @@ export default function Tour() {
   const lockTimerRef = useRef(0);
   const touchStartYRef = useRef(null);
   const [blocked, setBlocked] = useState(false);
+  const [ticketRow, setTicketRow] = useState(null);
 
   const tryPlay = useCallback(() => {
     const video = videoRef.current;
@@ -238,7 +240,7 @@ export default function Tour() {
             </thead>
             <tbody>
               {DATES.map((row) => (
-                <tr key={`${row.date}:${row.city}`}>
+                <tr key={`${row.date}:${row.city}`} className={ticketRow?.city === row.city ? "is-selected" : undefined}>
                   <td data-label="Date">{row.date}</td>
                   <td data-label="City">{row.city}</td>
                   <td data-label="Venue">{row.venue}</td>
@@ -246,9 +248,10 @@ export default function Tour() {
                     <button
                       type="button"
                       className="tour-table__tickets"
-                      aria-label={`Buy tickets — ${row.city}`}
+                      aria-label={`${row.date === "—" ? "Notify me" : "Buy tickets"} — ${row.city}`}
+                      onClick={() => setTicketRow(row)}
                     >
-                      BUY
+                      {row.date === "—" ? "NOTIFY" : "BUY"}
                     </button>
                   </td>
                 </tr>
@@ -257,6 +260,8 @@ export default function Tour() {
           </table>
         </div>
       </section>
+
+      {ticketRow ? <TourTicketsDrawer row={ticketRow} onClose={() => setTicketRow(null)} /> : null}
     </div>
   );
 }
