@@ -127,27 +127,30 @@ function MusicSection({ title, releases, href }) {
   );
   const filtered =
     selectedYear === "ALL" ? releases : releases.filter((release) => release.year === selectedYear);
+  const showAllHref = selectedYear === "ALL" ? href : `${href}?year=${selectedYear}`;
 
   return (
     <section className="music-section">
       <div className="music-section__head">
         <h2 className="music-section__title">{title}</h2>
-        <a className="music-section__show-all" href={href}>
+      </div>
+      <div className="music-section__controls">
+        <div className="music-filters" role="group" aria-label={`${title} year filter`}>
+          {["ALL", ...years].map((option) => (
+            <button
+              key={option}
+              type="button"
+              className={`music-filter${selectedYear === option ? " is-active" : ""}`}
+              aria-pressed={selectedYear === option}
+              onClick={() => setSelectedYear(option)}
+            >
+              {option}
+            </button>
+          ))}
+        </div>
+        <a className="music-section__show-all" href={showAllHref}>
           SHOW ALL
         </a>
-      </div>
-      <div className="music-filters" role="group" aria-label={`${title} year filter`}>
-        {["ALL", ...years].map((option) => (
-          <button
-            key={option}
-            type="button"
-            className={`music-filter${selectedYear === option ? " is-active" : ""}`}
-            aria-pressed={selectedYear === option}
-            onClick={() => setSelectedYear(option)}
-          >
-            {option}
-          </button>
-        ))}
       </div>
       <div className="music-grid">
         {filtered.slice(0, HOME_LIMIT).map((release) => (
@@ -301,19 +304,21 @@ export default function MusicPage({ route }) {
   const type = route?.type || "music";
 
   if (type === "music-albums") {
+    const visibleAlbums = route.year ? albums.filter((release) => release.year === route.year) : albums;
     return (
       <div className="music-root page-enter" key="music-albums">
         <BackLink onBack={() => navigate("/music")} />
-        <MusicListing title="Albums" releases={albums} />
+        <MusicListing title="Albums" releases={visibleAlbums} />
       </div>
     );
   }
 
   if (type === "music-singles") {
+    const visibleSingles = route.year ? singles.filter((release) => release.year === route.year) : singles;
     return (
       <div className="music-root page-enter" key="music-singles">
         <BackLink onBack={() => navigate("/music")} />
-        <MusicListing title="Singles" releases={singles} />
+        <MusicListing title="Singles" releases={visibleSingles} />
       </div>
     );
   }

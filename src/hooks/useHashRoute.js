@@ -15,14 +15,16 @@ function safeDecode(value) {
 //   #/                       home
 //   #/<year>                 year page
 //   #/music                  MUSIC main page
-//   #/music/albums           all albums
-//   #/music/singles          all singles
+//   #/music/albums[?year=YYYY]   all albums, optionally one year
+//   #/music/singles[?year=YYYY]  all singles, optionally one year
 //   #/music/album/<year>/<title>   one album
 //   #/music/single/<id>            one single
 //   #/merch, #/tour          section placeholder
 function parseHash() {
   const raw = window.location.hash.replace(/^#/, "") || "/";
-  const path = raw.split("?")[0];
+  const [path, query = ""] = raw.split("?");
+  const yearParam = new URLSearchParams(query).get("year");
+  const yearFilter = yearParam && /^\d{4}$/.test(yearParam) ? Number(yearParam) : null;
   const segments = path.split("/").filter(Boolean).map(safeDecode);
   const first = segments[0]?.toLowerCase();
 
@@ -33,8 +35,8 @@ function parseHash() {
 
   if (first === "music") {
     const parts = segments.slice(1);
-    if (parts[0] === "albums") return { type: "music-albums" };
-    if (parts[0] === "singles") return { type: "music-singles" };
+    if (parts[0] === "albums") return { type: "music-albums", year: yearFilter };
+    if (parts[0] === "singles") return { type: "music-singles", year: yearFilter };
     if (parts[0] === "album" && parts[1]) {
       return { type: "music-album", year: Number(parts[1]), title: parts.slice(2).join("/") };
     }

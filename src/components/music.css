@@ -69,12 +69,19 @@
 
 /* Year filters under the ALBUMS and SINGLES headings. Same type as
    SHOW ALL; the active year is full white, inactive years are muted. */
+.music-section__controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: clamp(10px, 0.9vw, 20px);
+  margin: 0 0 clamp(16px, 1.4vw, 30px);
+}
+
 .music-filters {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
   gap: clamp(10px, 0.9vw, 20px);
-  margin: 0 0 clamp(16px, 1.4vw, 30px);
 }
 
 .music-filter {
