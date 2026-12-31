@@ -198,7 +198,7 @@
 
 .tour-table td {
   padding: clamp(16px, 1.4vw, 26px) 16px clamp(16px, 1.4vw, 26px) 0;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.5);
+  border-bottom: 0;
   color: rgba(255, 255, 255, 0.72);
   font-size: clamp(0.78rem, 0.95vw, 1.25rem);
   letter-spacing: 0.04em;
@@ -218,6 +218,7 @@
 .tour-table th:nth-child(4) { text-align: right; padding-right: 0; }
 
 .tour-table tbody tr {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.5);
   transition: background 0.2s ease;
 }
 
