@@ -348,11 +348,14 @@
 
 /* Album page: split layout. Cover column sticks while the track list scrolls.
    All rules are scoped to .album-page and do not touch other pages, HEADER,
-   BACK or the STEM Player. */
+   BACK or the STEM Player. The two grid columns are equal halves of the
+   centered page box, so the gap between them is always centered on the
+   screen's vertical axis (the red header cross). */
 .album-page {
+  --album-title-size: 70.4px;
   display: grid;
-  grid-template-columns: minmax(0, 616px) minmax(640px, 1fr);
-  gap: 7.7vw;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 6vw;
   align-items: start;
   width: 100%;
   max-width: 1800px;
@@ -402,7 +405,7 @@
   margin: 0 0 52.8px;
   color: #e9e6e1;
   font-family: var(--display);
-  font-size: 70.4px;
+  font-size: var(--album-title-size);
   font-weight: 300;
   letter-spacing: 0.066em;
   line-height: 0.99;
@@ -492,13 +495,29 @@
   color: #e9e6e1;
 }
 
+/* Desktop split layout only. The cover sits at the right edge of the left
+   half, so the gap stays centered; the top padding equals the font's top
+   leading, which aligns the top of the cover with the visible top of the
+   title letters. The title sits closer to the track list than on mobile. */
+@media (min-width: 821px) {
+  .album-page__media {
+    justify-self: end;
+    padding-top: calc(var(--album-title-size) * 0.132784);
+  }
+
+  .album-page__title {
+    margin-bottom: 38.4px;
+  }
+}
+
 /* On narrower desktops the full 10% padding and column gap leave too little
    room for the widest album title. Keep the split layout, the cover size and
    the single-line title; the horizontal padding grows with the viewport up
-   to the full 8.8vw, and the column gap stays narrow. */
+   to the full 8.8vw, and the column gap stays narrow. The gap shrinks near
+   1280px so the longest title stays inside the main island. */
 @media (min-width: 821px) and (max-width: 1709px) {
   .album-page {
-    gap: 2.5vw;
+    gap: clamp(8px, calc(100vw - 1272px), 2vw);
     padding-left: clamp(25.6px, calc(29.05vw - 346.3px), 8.8vw);
     padding-right: clamp(25.6px, calc(29.05vw - 346.3px), 8.8vw);
   }
@@ -513,11 +532,8 @@
 
 @media (min-width: 821px) and (max-width: 1279px) {
   .album-page {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  }
-
-  .album-page__title {
-    font-size: clamp(28px, 4.8vw, 61.4px);
+    --album-title-size: clamp(28px, 4.8vw, 61.4px);
+    gap: 2vw;
   }
 }
 
