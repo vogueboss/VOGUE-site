@@ -120,6 +120,14 @@ function ReleaseCard({ release }) {
 }
 
 function MusicSection({ title, releases, href }) {
+  const [selectedYear, setSelectedYear] = useState("ALL");
+  const years = useMemo(
+    () => [...new Set(releases.map((release) => release.year))].sort((a, b) => b - a),
+    [releases],
+  );
+  const filtered =
+    selectedYear === "ALL" ? releases : releases.filter((release) => release.year === selectedYear);
+
   return (
     <section className="music-section">
       <div className="music-section__head">
@@ -128,8 +136,21 @@ function MusicSection({ title, releases, href }) {
           SHOW ALL
         </a>
       </div>
+      <div className="music-filters" role="group" aria-label={`${title} year filter`}>
+        {["ALL", ...years].map((option) => (
+          <button
+            key={option}
+            type="button"
+            className={`music-filter${selectedYear === option ? " is-active" : ""}`}
+            aria-pressed={selectedYear === option}
+            onClick={() => setSelectedYear(option)}
+          >
+            {option}
+          </button>
+        ))}
+      </div>
       <div className="music-grid">
-        {releases.slice(0, HOME_LIMIT).map((release) => (
+        {filtered.slice(0, HOME_LIMIT).map((release) => (
           <ReleaseCard key={release.key} release={release} />
         ))}
       </div>

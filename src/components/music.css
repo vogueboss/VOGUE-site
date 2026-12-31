@@ -67,7 +67,39 @@
   color: #fff;
 }
 
+/* Year filters under the ALBUMS and SINGLES headings. Same type as
+   SHOW ALL; the active year is full white, inactive years are muted. */
+.music-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: clamp(10px, 0.9vw, 20px);
+  margin: 0 0 clamp(16px, 1.4vw, 30px);
+}
+
+.music-filter {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: rgba(255, 255, 255, 0.72);
+  font-family: var(--text-font);
+  font-size: clamp(0.66rem, 0.55vw, 0.82rem);
+  font-weight: 400;
+  letter-spacing: 0.22em;
+  line-height: 1;
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 0.25s ease;
+}
+
+.music-filter:hover,
+.music-filter.is-active {
+  color: #fff;
+}
+
 .music-section__show-all:focus-visible,
+.music-filter:focus-visible,
 .music-listing__title:focus-visible {
   outline: 2px solid #fff;
   outline-offset: 4px;
@@ -569,6 +601,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .music-section__show-all,
+  .music-filter,
   .music-card__shade,
   .music-card__title,
   .music-back,
