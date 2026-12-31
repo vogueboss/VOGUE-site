@@ -7,6 +7,10 @@ export const MERCH_CATEGORIES = [
   "LIMITED OBJECTS",
 ];
 
+// Fixed shipping cost for every order, in roubles. This is the single source
+// for delivery totals and shipping labels across the site.
+export const SHIPPING_COST = 1000;
+
 export const MERCH_PRODUCTS = [
   {
     id: "traumatized-vinyl",

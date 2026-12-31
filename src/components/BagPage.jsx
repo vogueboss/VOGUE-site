@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useCart } from "../context/CartContext.jsx";
-import { MERCH_PRODUCTS, findMerchProduct } from "../data/merch.js";
+import { MERCH_PRODUCTS, SHIPPING_COST, findMerchProduct } from "../data/merch.js";
 import { shuffle } from "../utils/scramble.js";
 import { navigate } from "../hooks/useHashRoute.js";
 import "./bag.css";
@@ -66,8 +66,10 @@ export default function BagPage() {
 
   const hasAnyPrice = rows.some((row) => row.price !== null);
   const subtotal = rows.reduce((sum, row) => sum + (row.price || 0) * row.quantity, 0);
-  const total = subtotal;
+  const shipping = SHIPPING_COST;
+  const total = subtotal + shipping;
   const subtotalText = hasAnyPrice ? formatMoney(subtotal) : "—";
+  const shippingText = formatMoney(shipping);
   const totalText = hasAnyPrice ? formatMoney(total) : "—";
   const itemCount = rows.reduce((sum, row) => sum + row.quantity, 0) || count;
 
@@ -238,7 +240,7 @@ export default function BagPage() {
           </div>
           <div className="bag-summary__row">
             <span>Shipping</span>
-            <span>At checkout</span>
+            <span>{shippingText}</span>
           </div>
           <div className="bag-summary__row bag-summary__row--total">
             <span>Total</span>
