@@ -391,23 +391,23 @@
    centered page box, so the gap between them is always centered on the
    screen's vertical axis (the red header cross). */
 .album-page {
-  --album-title-size: 70.4px;
+  --album-title-size: 80.96px;
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 6vw;
+  gap: 6.9vw;
   align-items: start;
   width: 100%;
-  max-width: 1800px;
+  max-width: 2070px;
   margin: 0 auto;
-  padding: 140.8px 8.8vw 132px;
+  padding: 161.92px 10.12vw 151.8px;
   text-align: left;
 }
 
 .album-page__media {
   position: sticky;
-  top: 140.8px;
+  top: 161.92px;
   width: 100%;
-  max-width: min(616px, 70.4vh);
+  max-width: min(708.4px, 80.96vh);
   min-width: 0;
 }
 
@@ -424,10 +424,10 @@
   display: flex;
   align-items: baseline;
   width: 100%;
-  margin: 0 0 32px;
+  margin: 0 0 36.8px;
   color: #8a8784;
   font-family: "IBM Plex Mono", monospace;
-  font-size: 11px;
+  font-size: 12.65px;
   letter-spacing: 0.198em;
   line-height: 1.54;
   text-transform: uppercase;
@@ -439,7 +439,7 @@
 }
 
 .album-page__title {
-  margin: 0 0 22px;
+  margin: 0 0 25.3px;
   color: #e9e6e1;
   font-family: var(--display);
   font-size: var(--album-title-size);
@@ -471,9 +471,9 @@
 .album-page__track {
   display: flex;
   align-items: baseline;
-  gap: 19.8px;
+  gap: 22.77px;
   width: 100%;
-  padding: 14.3px 0;
+  padding: 16.445px 0;
   border: 0;
   background: none;
   color: inherit;
@@ -484,16 +484,16 @@
 }
 
 .album-page__track:focus-visible {
-  outline: 2.2px solid #fff;
-  outline-offset: 2.2px;
+  outline: 2.53px solid #fff;
+  outline-offset: 2.53px;
 }
 
 .album-page__num {
-  flex: 0 0 19.8px;
-  width: 19.8px;
+  flex: 0 0 22.77px;
+  width: 22.77px;
   color: #4a4846;
   font-family: "IBM Plex Mono", monospace;
-  font-size: 11px;
+  font-size: 12.65px;
   letter-spacing: 0.11em;
   line-height: 1.54;
   transition: color 0.2s;
@@ -504,7 +504,7 @@
   min-width: 0;
   color: #8a8784;
   font-family: var(--text-font);
-  font-size: 20.9px;
+  font-size: 24.035px;
   font-weight: 400;
   line-height: 1.32;
   text-transform: uppercase;
@@ -517,7 +517,7 @@
   margin-left: auto;
   color: #4a4846;
   font-family: "IBM Plex Mono", monospace;
-  font-size: 11px;
+  font-size: 12.65px;
   line-height: 1.54;
   white-space: nowrap;
   transition: color 0.2s;
@@ -543,11 +543,11 @@
   }
 
   .album-page__title {
-    margin-bottom: 12px;
+    margin-bottom: 13.8px;
   }
 
   .album-page__meta {
-    margin-bottom: 20px;
+    margin-bottom: 23px;
   }
 }
 
@@ -558,9 +558,9 @@
    1280px so the longest title stays inside the main island. */
 @media (min-width: 821px) and (max-width: 1709px) {
   .album-page {
-    gap: clamp(8px, calc(100vw - 1272px), 2vw);
-    padding-left: clamp(25.6px, calc(29.05vw - 346.3px), 8.8vw);
-    padding-right: clamp(25.6px, calc(29.05vw - 346.3px), 8.8vw);
+    gap: clamp(9.2px, calc(115vw - 1462.8px), 2.3vw);
+    padding-left: clamp(29.44px, calc(33.4075vw - 398.245px), 10.12vw);
+    padding-right: clamp(29.44px, calc(33.4075vw - 398.245px), 10.12vw);
   }
 }
 
@@ -573,8 +573,8 @@
 
 @media (min-width: 821px) and (max-width: 1279px) {
   .album-page {
-    --album-title-size: clamp(28px, 4.8vw, 61.4px);
-    gap: 2vw;
+    --album-title-size: clamp(32.2px, 5.52vw, 70.61px);
+    gap: 2.3vw;
   }
 }
 
@@ -582,8 +582,8 @@
   .album-page {
     display: flex;
     flex-direction: column;
-    gap: 30.8px;
-    padding: 127.6px 19.8px 132px;
+    gap: 35.42px;
+    padding: 146.74px 22.77px 151.8px;
   }
 
   .album-page__media {
@@ -593,16 +593,16 @@
   }
 
   .album-page__title {
-    font-size: clamp(24px, 8vw, 70.4px);
+    font-size: clamp(27.6px, 9.2vw, 80.96px);
   }
 
   .album-page__track {
-    gap: 13.2px;
-    padding-right: 14px;
+    gap: 15.18px;
+    padding-right: 16.1px;
   }
 
   .album-page__name {
-    font-size: 18.7px;
+    font-size: 21.505px;
   }
 }
 
